@@ -46,10 +46,4 @@ The author is in brackets. No brackets means the mod's own files name nobody. Ve
 | **Homes, jobs, food** | Homestead (seven), Bank Heist Mod, EatMe (Vausito) |
 | **Radio, streets, picture** | Spotify for GTA VI (MenfaMAN), Street Names (darthpotato), District Logos, Sharper Far Textures |
 
-## Keep this private
-
-Many of these mods may not be shared, and some say so plainly. That is why this repo stays private. Players get HustleCity by itself, from its own public page.
-
-Thank you to everyone named above. This game would be a lot emptier without them.
-
 <sub>Fan-made, not by Rockstar Games or Take-Two Interactive.</sub>
