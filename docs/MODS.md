@@ -31,7 +31,7 @@ Read from the mods' own files, not from memory.
 | Mod | Version | Made by | What it does | Good to know |
 |---|---|---|---|---|
 | **They Started It** | 1.0.1 | *not found yet* | Hitting back is no crime when they started it |  |
-| **VIbrant** | 0.15.7 | Proper | Brighter police lights and sirens | Its keys clash, fix is written |
+| **VIbrant** | 0.15.7 | Proper | Brighter police lights and sirens | On the wheel in a police car |
 | **Quit Freaking Out (Calmer NPC Vehicle Reactions)** |  | *not found yet* | People stop diving away from passing cars | No licence given |
 | **Realistic Traffic and Pedestrian Density** | 0.9.0 | not named in its own files | Rush hours, quiet nights | MIT |
 
@@ -78,7 +78,9 @@ Read from the mods' own files, not from memory.
 
 | Mod | Version | Made by | What it does | Good to know |
 |---|---|---|---|---|
-| **Subwoofer++ (MTX)** | 1.5.1 | Azzerrtix (name on LibertyCity) | Boxes, bass and rattle in 96 cars, F8 | Changed a lot by us |
+| **Subwoofer++ (MTX)** | 1.5.1 | Azzerrtix (name on LibertyCity) | Boxes, bass and rattle in 96 cars, F8 | Changed a lot by us. Our own helper plugin (hc_subwoofer) in place of its own, which Windows Defender flagged. Needs .NET 10 Desktop Runtime |
+| **Valoria Real Vehicles** | 2.0.0 | [Valoria Mods](https://github.com/Biscuitfr/gta6-real-vehicles-pack-valoria) | BMW M4, Testarossa, GT3 RS and Taycan in place of four game cars |  |
+| **Realistic Rain on Glass** | 1.0 | Mixmad | Drops on the glass that move with your speed | Take it out before you update VODKA |
 | **Tuned Exhaust** | 2.1.1 | kziox | Pops, bangs and flames | On the wheel: Mods, Exhaust |
 | **Flash to Pass** | 6.5 | Nosee | High beams move traffic, Mouse 4 |  |
 | **Auto Indicators** |  | LoronsoDev | Turn signals by themselves |  |
@@ -128,8 +130,7 @@ So that nobody tries them again and wonders why they are gone. Where a mod left 
 | Leonida News | [Audacity6L](https://github.com/Audacity6L/Leonida-News) | Needs another loader. The model for our own news |
 | RadioVolume | *not found yet* | Spotify has its own volume |
 | Vrais Logos 1.9 | *not found yet* | Taken out. The real car names stay, they come from HustleCity's side |
-| Realistic Rain on Glass 1.0 | Mixmad | Not in the game any more, reason unknown |
 | Nissan GT-R R35 Rocket Bunny 1.1 | zVipeer | Downloaded, never put in. Needs s21carloader |
 | Phone-kit, Wallet, VI Menu | [dazacode](https://github.com/dazacode/phone-kit) | Our own phone comes first |
 | Bayside and Y Hotel safehouses | [sjackp](https://github.com/sjackp) | Downloaded, never put in |
-| Valoria real vehicles, Christmas weather | [Valoria Mods](https://github.com/Biscuitfr/gta6-real-vehicles-pack-valoria) | Downloaded, never put in |
+| Valoria Christmas weather | [Valoria Mods](https://github.com/Biscuitfr/gta6-real-vehicles-pack-valoria) | Downloaded, never put in |

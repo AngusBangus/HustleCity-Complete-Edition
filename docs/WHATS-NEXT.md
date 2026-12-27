@@ -1,21 +1,16 @@
 # What comes next
 
-## Now: a stable build
+## Now: a stable build, then polish
 
-**Still broken** (full list in [bugs](sheets/bugs.md)):
-- Cops don't always reach you when you pull over.
-- After a ticket, cops ignore you for a minute.
-- The garage list can show the wrong car.
-- Messages: customers always look unread, and you can't go from one to the next.
-- Messages is slow. The game itself stops for a moment there.
-- "VISE menu" on the wheel opens Kerosene.
-- Golf clubs can't be picked up.
-- VIbrant's police keys clash with others.
+**Still open** (full list in [bugs](sheets/bugs.md)):
+- In heavy traffic a cop can still fail to reach you when you pull over.
+- Messages is slow. The cause is being looked for.
 
-Repairs for most of these are written. They still have to be seen working in the game.
+**Repaired and in the game since December 27, to be tried in play:** cops after a ticket, the garage pictures, going from customer to customer, both menus on the wheel, golf clubs, VIbrant's keys.
 
 ## The road
 1. **Stable.** Two sessions of 30 minutes without a crash or anything that feels wrong.
-2. **Public update 0.2.0** of HustleCity.
-3. **One installer for everything**, in this repo: all mods, keys and settings, one .exe.
-4. **New things for HustleCity:** [coming next](sheets/coming-next.md).
+2. **Polish pass.** Every page, menu and prompt looked at, fewer presses, the last hitches. No new features in it.
+3. **Public update 0.2.0** of HustleCity.
+4. **One installer for everything**, in this repo: all mods, keys and settings, one .exe.
+5. **New things for HustleCity:** [coming next](sheets/coming-next.md).

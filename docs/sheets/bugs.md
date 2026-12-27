@@ -6,21 +6,21 @@
 
 | Bug | What happens | What is known |
 |---|---|---|
-| Cops never reach you | You speed, pull over, and nobody comes | The police car stays too far away, or stands still down the road. A repair is written |
-| Cops ignore you after a ticket | You speed off right after a stop and they do nothing | For 60 seconds after a stop no police car sees anything. New rule written: small things stay free for a moment, big ones count right away |
-| Garage list shows the wrong car | Two cards on top of each other, and after an empty slot the picture is one car off | The second card is Kerosene's ScooterBros Preview, which can be switched off. The wrong car is repaired, not tested |
-| Messages: always marked new | You can't go from customer to customer, and they always look unread | A repair for VISE 1.1.0 is written, not tested |
-| "VISE menu" on the wheel opens Kerosene | The wheel still presses F4, which is Kerosene's key now | VISE is on Home. A repair is written, and Kerosene gets its own spot |
-| Messages app is slow | Slower than every other app on the phone, also without our own texts | The game itself stops for a moment each time something opens there |
+| Messages app is slow | Slower than every other app on the phone, also without our own texts | A first cure brought nothing. The cause is open |
 | Game may be slow | Low frame rate in busy places | The processor is the limit. A small stutter every 5 seconds came from our own mod and is fixed |
-| Golf clubs can't be picked up | The E ring starts to fill but never finishes | Holding E doesn't send "pick up" in this key setup |
-| VIbrant's controls clash | Police lights and sirens use buttons that already do something else | Written, not tested: they go on the wheel in a police car |
-| Rename Messages in TRAP | It is a log of everything now | A new name is still to be picked |
+| Rename Messages in TRAP | It is a log of everything now | It becomes Ledger. Done, comes with the next build |
 
 ## Fixed, test it
 
 | Bug | What happened | What was done |
 |---|---|---|
+| Cops never reach you | You speed, pull over, and nobody comes | When his car is lost, another one is sent. In heavy traffic he can still get stuck |
+| Cops ignore you after a ticket | You speed off right after a stop and they do nothing | Small things stay free for a moment, big ones count right away |
+| Garage list shows the wrong car | Two cards on top of each other, and after an empty slot the picture is one car off | The right car on all 10 rows. An empty slot is not tested |
+| Messages: always marked new | You can't go from customer to customer, and they always look unread | From customer to customer works, and the mark goes when you close and reopen the app |
+| "VISE menu" on the wheel opens Kerosene | The wheel still presses F4, which is Kerosene's key now | Both menus open from the wheel |
+| Golf clubs can't be picked up | The E ring starts to fill but never finishes | Hold E with nobody near and the club list opens |
+| VIbrant's controls clash | Police lights and sirens use buttons that already do something else | Siren tones, lights and horn are on the wheel in a police car |
 | TRAP is hard to reach | Other apps took the free places on page 1 | TRAP is on page 1. Tuned Exhaust is on the wheel: Mods, Exhaust |
 | A joint didn't count | Smoked in the car, and the cop smelled nothing | The pack was moving things in the same moment and hid it |
 | Nobody at a gang leader's marker | You go there and nobody is there | The leader whose marker you stand at shows up |
