@@ -84,7 +84,6 @@ Read from the mods' own files, not from memory.
 | **Auto Indicators** |  | LoronsoDev | Turn signals by themselves |  |
 | **Brakes** |  | *not found yet* | Better braking |  |
 | **Garage Lens** | 0.5.1 | not named in its own files | Car pictures in the garage list | MIT. Helped by our plugin |
-| **Vrais Logos** | 1.9 | *not found yet* | Real badges and car names | Its files are called `carswap`. Not for sharing |
 | **Realistic Trunks** | 1.0.0 | *not found yet* | More stash bags in big trunks | **Take the extra bags out before you remove it** |
 | **Sleeping Around, RV Camper** |  | [sjackp](https://github.com/sjackp/sleeping-around-rv-camper) | A camper you can live in | All rights reserved |
 
@@ -128,6 +127,7 @@ So that nobody tries them again and wonders why they are gone. Where a mod left 
 | Police Ecology Optimize | [Frost-Flash](https://github.com/Frost-Flash/PoliceEcologyOptimize) | Changes the same police code as ours |
 | Leonida News | [Audacity6L](https://github.com/Audacity6L/Leonida-News) | Needs another loader. The model for our own news |
 | RadioVolume | *not found yet* | Spotify has its own volume |
+| Vrais Logos 1.9 | *not found yet* | Taken out. The real car names stay, they come from HustleCity's side |
 | Realistic Rain on Glass 1.0 | Mixmad | Not in the game any more, reason unknown |
 | Nissan GT-R R35 Rocket Bunny 1.1 | zVipeer | Downloaded, never put in. Needs s21carloader |
 | Phone-kit, Wallet, VI Menu | [dazacode](https://github.com/dazacode/phone-kit) | Our own phone comes first |
