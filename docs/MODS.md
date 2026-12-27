@@ -123,7 +123,7 @@ So that nobody tries them again and wonders why they are gone. Where a mod left 
 | GPS Tools | *not found yet* | Crashed the game |
 | Bloodworks (VX) | *not found yet* | The whole screen went black |
 | Quick Draw | Our own | Taken out, the game's own way is better |
-| Sentinel Guard | *not found yet* | Its remote sits on Spotify's keys |
+| Sentinel Guard | Odesseet | Its remote sits on Spotify's keys |
 | Vice Harbor Butcher | *not found yet* | Swaps VISE for its own build. Ideas only |
 | Police Ecology Optimize | [Frost-Flash](https://github.com/Frost-Flash/PoliceEcologyOptimize) | Changes the same police code as ours |
 | Leonida News | [Audacity6L](https://github.com/Audacity6L/Leonida-News) | Needs another loader. The model for our own news |
