@@ -42,7 +42,7 @@ The author is in brackets. No brackets means the mod's own files name nobody. Ve
 | **Fighting and guns** | Total Pain, Fight Club VI (eyedeuh), Selector (eyedeuh), Southpaw (eyedeuh), Brutal Fistfights VI, Gore VI, Muzzle Blast (Fath), Enhanced Muzzle Flash, Enhanced Penetration, Bullet Impacts, Gun Echo, Fire Rate Fix (kGierek), Real Gun Names, Lights Out (bside) |
 | **Moving and emotes** | Slide (undefined20m), VI Emotes, Sit Anywhere, Sprint Indoors and Hotel Fast Travel |
 | **Clothes and looks** | Leonida Outfitters (SirReborn), Outfit Bag, Extended Trunk Outfits, Back Seat Bags, Modmee Character Editor (Modmee contributors), Wear Hat, Mask and Glasses Together |
-| **Cars** | Subwoofer++ MTX (Azzerrtix), Tuned Exhaust (kziox), Flash to Pass (Nosee), Auto Indicators (LoronsoDev), Brakes, Garage Lens, Realistic Trunks, Sleeping Around RV Camper (sjackp) |
+| **Cars** | Subwoofer++ MTX (Azzerrtix), Tuned Exhaust (kziox), Flash to Pass (Nosee), Auto Indicators (LoronsoDev), Brakes, Garage Lens, Realistic Trunks, Sleeping Around RV Camper (sjackp), Valoria Real Vehicles (Valoria Mods), Realistic Rain on Glass (Mixmad) |
 | **Homes, jobs, food** | Homestead (seven), Bank Heist Mod, EatMe (Vausito) |
 | **Radio, streets, picture** | Spotify for GTA VI (MenfaMAN), Street Names (darthpotato), District Logos, Sharper Far Textures |
 
