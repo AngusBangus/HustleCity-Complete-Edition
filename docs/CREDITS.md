@@ -29,17 +29,13 @@ Ideas we took, with no code: **DutchxArms** (K9-VI, the police dog), **Maxello1*
 
 **Clothes and looks:** SirReborn (Leonida Outfitters), Vausito (Extended Trunk Outfits), ZBGC (Back Seat Bags), the Modmee contributors (Modmee Character Editor), Yuskay0 (Wear Hat, Mask and Glasses Together).
 
-**Cars:** Azzerrtix (Subwoofer++), BSC of Valoria Mods with Kagasaki, Ricy, VTDAT23 and others (Valoria Real Vehicles), robin00795 (Real Car Logos), Mixmad (Realistic Rain on Glass), KZIOX (Tuned Exhaust), Nosee (Flash to Pass), LoronsoDev (Auto Indicators), GreyTheImp and contributors (Garage Lens), Tokochev23 (Realistic Trunks).
+**Cars:** Azzerrtix (Subwoofer++), BSC of Valoria Mods with Kagasaki, Ricy, VTDAT23 and others (Valoria Real Vehicles), robin00795 (Real Car Logos), Paraxyoz (Brakes), Mixmad (Realistic Rain on Glass), KZIOX (Tuned Exhaust), Nosee (Flash to Pass), LoronsoDev (Auto Indicators), GreyTheImp and contributors (Garage Lens), Tokochev23 (Realistic Trunks).
 
 **Homes, jobs, food, weather:** noburu ([No Honor](https://github.com/noburuboer/gta6-no-honor)), seven (Homestead), sjackp (RV Camper, Bayside Safehouse, Y Hotel Safehouse), SIEMIPIER (Bank Heist Mod), Vausito (EatMe), BSC and kGierek (Valoria Weather).
 
 **Radio, streets, picture:** MenfaMAN (Spotify for GTA VI), DarthPotato (Street Names), clemtho (District Logos), YourDevil54 (Sharper Far Textures).
 
 Some of these names come from one page only. [MODS.md](MODS.md) says which ones: they are marked "Likely".
-
-## Still looking for
-
-We do not know who made **Brakes** (0.1.3, four brake kits in the car shop). For **Enhanced Penetration** we are not certain. Thank you, whoever you are.
 
 ## What may be passed on
 

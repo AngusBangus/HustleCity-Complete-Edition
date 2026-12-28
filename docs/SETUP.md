@@ -323,6 +323,25 @@ Your criminal profile stays Professional.
 - Version we use: 1.1.0
 - Where it goes: The mod's own readme says so.
 
+### Tuned Exhaust
+
+Pops, bangs and flames.
+
+- Author: KZIOX
+- Page: https://libertycity.net/files/gta-6/251323-kziox-tuned-exhaust.html
+- Version we use: 2.1.1
+- Where it goes: The mod's own readme says so.
+
+### Brakes
+
+Four brake kits in the car shop.
+
+- Author: Paraxyoz
+- Page: https://libertycity.net/files/gta-6/251161-brake-tuning-in-vehicle-workshops.html
+- Version we use: 0.1.3
+- Where it goes: The VODKA folder: plugins.
+- The page calls it Brake Tuning in Vehicle Workshops.
+
 ### Realistic Traffic and Pedestrian Density
 
 Rush hours, quiet nights.
@@ -342,18 +361,16 @@ Sit down, F6.
 - Version we use: 5.3-ground
 - Where it goes: The VODKA folder: mods.
 - Settings: SitKey F6, UseController 0, ShowNativePrompt 0.
-- We could not read its licence yet.
+- LibertyCity has another mod with the same name, by FonZodiFonzi. We use the one on GitHub.
 
 ### Without a page
 
 We use these too, but know no page of the author. We neither pack nor link them.
 
 - **EatMe** 1.0.0 (Vausito): order food on the phone
-- **Tuned Exhaust** 2.1.1 (KZIOX): pops, bangs and flames
 - **Lights Out** 1.0.0 (bside): night vision goggles, hold left
 - **Realistic Rain on Glass** 1.0 (Mixmad): drops on the glass that move with your speed
-- **Brakes** 0.1.3 (not known to us): four brake kits in the car shop
-- **Enhanced Penetration** 1.2.1 (Freebuff in its file): bullets go through thin cover
+- **Enhanced Penetration** 1.2.1 (PXRPLEXUS): bullets go through thin cover
 
 ## 6. Our small changes
 
