@@ -69,7 +69,7 @@ Other words:
 |---|---|---|---|---|---|---|
 | **Slide** | 0.36.0 | [undefined20m](https://github.com/undefined20m/slide-mod-vi) | Slide while running | Changed by us | Sure: its LICENSE | Yes, MIT, keep the licence text |
 | **VI Emotes** | 2.0.1 | [skicarver522 and contributors](https://github.com/skicarver522/VI-Emotes) | Emote wheel, dances | Changed by us: mouse, names, bigger. Built on a Red Dead Redemption 2 emote mod | Sure: the owner, Dec 28, 12:12, and its project page, the same plugin version 1.0.64 | The code yes, MIT. The dances and music come from other games: do not share those |
-| **Sit Anywhere** | 5.3-ground | [sifou1234-CLOUD](https://github.com/sifou1234-CLOUD/SitAnywhere) and contributors | Sit down, F6 | Our file is the ground-only 5.3, the one on GitHub | Sure: its project page has the same version text; the owner, Dec 28: "Credit the github" | Yes, MIT, keep the licence text |
+| **Sit Anywhere** | 5.3-ground | [sifou1234-CLOUD](https://github.com/sifou1234-CLOUD/SitAnywhere) and contributors | Sit down, F6 | Our file is the ground-only 5.3, the one on GitHub. Not the same as FonZodiFonzi's "Sit Anywhere" on [LibertyCity](https://libertycity.net/files/gta-6/251513-sit-anywhere-sit-on-sofas-chairs.html): that download is 10 KB, our plugin is 349 KB | Sure: its project page has the same version text; the owner, Dec 28: "Credit the github" | Yes, MIT, keep the licence text |
 | **Sprint Indoors and Hotel Fast Travel** | 1.0.0 | [Derksniff](https://gitlab.com/Derksniff/gta6-sprint-indoors-hotel-fast-travel) and contributors | Run indoors, travel between hotels |  | Sure: the owner, Dec 28, 12:12, and its project page | Yes, MIT, keep the licence text |
 
 ## Clothes and looks
