@@ -32,7 +32,7 @@ try {
     if ($drive.AvailableFreeSpace -lt $need) { throw "Not enough space on $($drive.Name)" }
     $b.Pack($made, $name, (Get-Date -Format 'yyyy-MM-dd HH:mm'), (Get-Progress))
     $b.Verify($made)
-    Complete-Result $b $made 'Put-Backup-Back.exe' (Join-Path $PSScriptRoot 'README.md')
+    $made = Complete-Result $b $made 'Put-Backup-Back.exe' (Join-Path $PSScriptRoot 'README.md')
     Write-Host "Done: $made. Keep it to yourself: your saves and settings are in it."
 }
 finally { Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction SilentlyContinue }

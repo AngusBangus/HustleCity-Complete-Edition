@@ -61,6 +61,16 @@
         "air": "0",
         "heat": "0"
       }
+    },
+    {
+      "mod": "Sit Anywhere 5.3-ground",
+      "path": "mods/SitAnywhere.ini",
+      "what": "keyboard only",
+      "set": {
+        "SitKey": "F6",
+        "UseController": "0",
+        "ShowNativePrompt": "0"
+      }
     }
   ]
 }

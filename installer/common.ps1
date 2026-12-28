@@ -30,9 +30,12 @@ function Get-Folder([string]$Path) {
 
 # the new, empty folder the result goes into; never inside a folder that is read
 function New-Result([string]$Out, [string]$Name, [string[]]$NotIn) {
-    $o = [IO.Path]::GetFullPath((Join-Path $Out $Name)).TrimEnd('\')
+    $final = [IO.Path]::GetFullPath((Join-Path $Out $Name)).TrimEnd('\')
+    if (Test-Path -LiteralPath $final) { throw "That is there already: $final. Move it away or pick another name." }
+    $o = $final + '.incomplete'      # gets its real name when everything in it is checked
+    $o = [IO.Path]::GetFullPath($o).TrimEnd('\')
     foreach ($d in $NotIn) { if (($o + '\').StartsWith($d + '\', [StringComparison]::OrdinalIgnoreCase)) { throw "The result must not lie inside $d" } }
-    if (Test-Path -LiteralPath $o) { throw "That is there already: $o. Move it away or pick another name." }
+    if (Test-Path -LiteralPath $o) { throw "An unfinished one is there: $o. Move it away first." }
     New-Item -ItemType Directory -Path $o | Out-Null
     $o
 }
@@ -60,9 +63,13 @@ function Complete-Result($Builder, [string]$Made, [string]$ExeName, [string]$Gui
     $json = [CompleteEdition.Manifest]::Write($Builder.M)
     [void][CompleteEdition.Manifest]::Read($json)
     [IO.File]::WriteAllText("$Made\manifest.json", $json, $utf8)
-    Copy-Item -LiteralPath $Guide -Destination "$Made\SETUP.txt"
+    $text = [IO.File]::ReadAllText($Guide).Replace("`r`n", "`n").Replace("`n", "`r`n")
+    [IO.File]::WriteAllText("$Made\SETUP.txt", $text, $utf8)
     Invoke-Csc @('/target:winexe', "/out:$Made\$ExeName", '/r:System.Drawing.dll', '/r:System.Windows.Forms.dll', "/resource:$Made\manifest.json,manifest.json", "/resource:$Made\SETUP.txt,SETUP.txt", "$($script:Src)\Core.cs", "$($script:Src)\Window.cs")
     $sums = foreach ($f in (Get-ChildItem -LiteralPath $Made -File | Sort-Object Name)) { [CompleteEdition.Files]::Sha($f.FullName) + '  ' + $f.Name }
     [IO.File]::WriteAllText("$Made\SHA256SUMS.txt", (($sums -join "`n") + "`n"), $utf8)
     foreach ($f in (Get-ChildItem -LiteralPath $Made -File)) { Write-Host ('{0,9:N1} MB  {1}' -f ($f.Length / 1MB), $f.Name) }
+    $final = $Made -replace '\.incomplete$', ''
+    [IO.Directory]::Move($Made, $final)
+    $final
 }

@@ -6,7 +6,7 @@ The C# and the PowerShell were written on a machine without Windows and have **n
 
 1. `local-backup\backup.ps1 -To <other drive> -List`: "SELF TEST GOOD" must be there. No Spotify `data`, `cache`, `auth.json`, `credentials` in it.
 2. Without `-List`. Then **Check my files** in the program it made: all good.
-3. Put it back into a **copy** of the VODKA folder, never first into the real one: change one `.ini`, delete one `.dll`, Put it back, compare hashes, Undo that. The program also knows the real saves folder: leave the tick for saves and progress off in this test.
+3. Put it back into a **copy** of the VODKA folder, never first into the real one: change one `.ini`, delete one `.dll`, Put it back, compare hashes, Undo that. The program also knows the real saves folder: leave the tick for saves and progress off in this test. Then once with the tick, only up to the question: it must name the newer saves with their dates. **Cancel.**
 
 ## The public pack
 
@@ -14,6 +14,7 @@ The C# and the PowerShell were written on a machine without Windows and have **n
    - "not in its author's download": another version, or a file we changed. Find out which. Do not just add it to `changed`.
    - "no .ini in its download": start that mod once in a clean folder and see what it writes.
    - A personal thing: take it out of the file. `-FalseAlarm` only after reading the line.
+   - Truekeys: `python installer\name_changes.py <the author's truekeys.ini> <ours> > installer\ours\truekeys-changes.json`, then write a reason into every line and take out personal taste. Without it the build stops.
    - Truekeys: are all its files in the game folder called `truekeys*`? If not, name them in `gameFiles`.
    - HustleCity's wheel opens VISE on Home and Kerosene on F4 in this edition (`edit` in `pack.json`).
 5. Build. Read `manifest.json`. Unpack a part and search it for names yourself, too.

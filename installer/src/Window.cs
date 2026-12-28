@@ -1,5 +1,5 @@
 // The window of the installer and of the backup tool, and the same without one for tests:
-//   <exe> /install|/changes|/check|/uninstall /vodka <folder> /game <folder> /log <file> [/progress yes]
+//   <exe> /install|/changes|/check|/uninstall /vodka <folder> /game <folder> /log <file> [/progress yes] [/older-over-newer yes]
 // Exit codes: 0 good, 1 something is wrong (see the log), 2 stopped by an error.
 using System;
 using System.Collections.Generic;
@@ -52,6 +52,7 @@ namespace CompleteEdition
             {
                 Setup s = new Setup(Manifest.Read(Resource("manifest.json")), AppDomain.CurrentDomain.BaseDirectory, o["/vodka"], o["/game"]);
                 s.Log = delegate(string t) { log.AppendLine(t); };
+                s.OverNewer = o.ContainsKey("/older-over-newer") && o["/older-over-newer"] == "yes";
                 if (what == "/install") { foreach (string n in s.Notes()) log.AppendLine("Note: " + n); s.WithProgress = o.ContainsKey("/progress") && o["/progress"] == "yes"; log.AppendLine("Put in: " + s.Install()); }
                 if (what == "/changes") log.AppendLine("Changed: " + s.AddChanges());
                 if (what == "/uninstall") log.AppendLine("Taken out: " + s.Uninstall());
@@ -87,6 +88,7 @@ namespace CompleteEdition
         readonly TextBox vodka = new TextBox(), game = new TextBox(), log = new TextBox();
         readonly Button install = new Button(), check = new Button(), remove = new Button(), steps = new Button(), links = new Button(), changes = new Button();
         readonly CheckBox progress = new CheckBox();
+        bool overNewer;      // only the question below sets it, for one run
         readonly ProgressBar bar = new ProgressBar();
         readonly Label now = new Label();
         readonly BackgroundWorker work = new BackgroundWorker();
@@ -94,7 +96,7 @@ namespace CompleteEdition
         public Window(Manifest manifest, string byHandText)
         {
             m = manifest;
-            byHand = byHandText;
+            byHand = byHandText.Replace("\r\n", "\n").Replace("\n", "\r\n");     // the box shows only these as new lines
             Text = m.Edition + " " + m.Version;
             Font = new Font("Segoe UI", 9f);
             ClientSize = new Size(760, 600);
@@ -223,7 +225,7 @@ namespace CompleteEdition
                 b.AppendLine("1. 'From their authors': get VODKA there first.  2. Install.  3. Get the other mods you want.  4. 'Add our small changes'.");
                 b.AppendLine("Your saves and progress are not touched. Settings files you have already stay yours.");
             }
-            b.AppendLine("What gets replaced is kept in VODKA\\_backups\\Complete-Edition.");
+            b.AppendLine("What gets replaced is kept in VODKA\\_backups\\" + (m.Local ? "Backup-Restore." : "Complete-Edition."));
             b.AppendLine();
             foreach (KeyValuePair<string, long[]> k in by) b.AppendLine(k.Key + ": " + k.Value[0] + " files, " + (k.Value[1] / 1048576.0).ToString("0.0") + " MB");
             log.Text = b.ToString();
@@ -234,6 +236,7 @@ namespace CompleteEdition
         {
             Setup s = new Setup(m, AppDomain.CurrentDomain.BaseDirectory, vodka.Text.Trim(), game.Text.Trim());
             s.WithProgress = progress.Checked;
+            s.OverNewer = overNewer;
             return s;
         }
 
@@ -261,10 +264,11 @@ namespace CompleteEdition
                 Setup s = Make();
                 List<string> bad = s.Problems();
                 if (bad.Count > 0) { log.Text = string.Join("\r\n", bad.ToArray()) + "\r\n"; return; }
+                overNewer = false;
                 List<string> notes = s.Notes();
                 string t = "Put " + m.Files.Count + " files into\r\n" + vodka.Text + "\r\n" + game.Text + "\r\n\r\nEverything that gets replaced is kept." + (m.Local ? "" : " Settings files that are there stay.");
                 if (notes.Count > 0) t += "\r\n\r\nGood to know:\r\n- " + string.Join("\r\n- ", notes.ToArray());
-                if (MessageBox.Show(this, t, Text, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) == DialogResult.OK) Run("install");
+                if (MessageBox.Show(this, t, Text, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) == DialogResult.OK && (!progress.Checked || AskNewer(s.NewerProgress(), "are newer than the ones in this backup"))) Run("install");
             }
             catch (Exception e) { Say(e.Message); }
         }
@@ -277,9 +281,23 @@ namespace CompleteEdition
                 List<string> bad = Make().UninstallProblems();
                 if (bad.Count > 0) { log.Text = string.Join("\r\n", bad.ToArray()) + "\r\n"; return; }
                 string t = m.Local ? "Go back to how it was before the backup was put in?" : "Take out everything this installer put in, and put back what was there before?\r\n\r\nRealistic Trunks: take the extra bags out of your trunks in the game first, and save.";
-                if (MessageBox.Show(this, t, Text, MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) == DialogResult.OK) Run("uninstall");
+                if (MessageBox.Show(this, t, Text, MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) == DialogResult.OK && (!m.Local || AskNewer(Make().PlayedSince(), "were written after the backup was put back"))) Run("uninstall");
             }
             catch (Exception e) { Say(e.Message); }
+        }
+
+        // Yes: the older ones go over them. No: these stay, the rest goes on. Cancel: nothing at all.
+        bool AskNewer(List<string> newer, string how)
+        {
+            overNewer = false;
+            if (newer.Count == 0) return true;
+            string t = newer.Count + " of your saves and progress files " + how + ":\r\n\r\n";
+            for (int i = 0; i < newer.Count && i < 15; i++) t += newer[i] + "\r\n";
+            if (newer.Count > 15) t += "... and " + (newer.Count - 15) + " more\r\n";
+            t += "\r\nPut the OLDER ones in their place? You lose what you played since then (it is set aside, not deleted).\r\n\r\nYes: older ones in. No: these stay as they are. Cancel: do nothing.";
+            DialogResult r = MessageBox.Show(this, t, Text, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+            overNewer = r == DialogResult.Yes;
+            return r != DialogResult.Cancel;
         }
 
         void Run(string what)
@@ -308,6 +326,7 @@ namespace CompleteEdition
 
         void Finished(object sender, RunWorkerCompletedEventArgs e)
         {
+            overNewer = false;
             Buttons(true);
             now.Text = e.Error == null ? "Done" : "Stopped";
             if (e.Error != null) Say("Stopped: " + e.Error.Message);

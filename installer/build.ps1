@@ -65,7 +65,7 @@ try {
     $b.Pack($made, 'HustleCity-Complete-Edition', $Version, (Get-Progress))
     $b.Verify($made)
     $b.PackSources("$made\HustleCity-Complete-Edition.sources.zip")
-    Complete-Result $b $made 'HustleCity-Complete-Edition.exe' (Join-Path $PSScriptRoot '..\docs\SETUP.md')
+    $made = Complete-Result $b $made 'HustleCity-Complete-Edition.exe' (Join-Path $PSScriptRoot '..\docs\SETUP.md')
     Write-Host "Done: $made. Nothing is online. Next: installer\TEST-PLAN.md"
 }
 finally { Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction SilentlyContinue }

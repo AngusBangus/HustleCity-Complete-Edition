@@ -47,15 +47,13 @@ Settings files you already have stay yours. That goes for `truekeys.ini` in the 
 |---|---|---|---|---|
 | [VISE](https://github.com/letilav0/VISE) | 1.1.0 | letilav0 | MIT | Settings only |
 | [ViceHook](https://github.com/0x000NULL/vicehook) | 0.31.0 | Ethan Aldrich (0x000NULL) | MIT | Our own build of 0.31.0 |
-| [Truekeys](https://github.com/FiveNine/truekeys) | 0.5.2 | FiveNine | GPL-3.0 | truekeys.ini: our key setup |
+| [Truekeys](https://github.com/FiveNine/truekeys) | 0.5.2 | FiveNine | GPL-3.0 | truekeys.ini: our key setup, each change named in installer/ours/truekeys-changes.json |
 | [Kerosene](https://github.com/ACDevkit/Kerosene) | 0.15.0-alpha | ACDevkit and contributors | MIT |  |
 | HustleCity | 0.2.0 | built on VICEHUSTLING by sylvester; CREDITS.txt names everybody | CC-BY-NC-4.0; the traffic stops in it GPL-3.0 |  |
 | [Outfit-Bag, the bags and charms](https://github.com/1FalseMemory/Outfit-Bag) | 2.0.0 | 1FalseMemory | MIT |  |
 | [VIbrant](https://github.com/properrrr/VIbrant) | 0.15.7 | Proper | GPL-3.0 |  |
-| [Realistic Traffic and Pedestrian Density](https://libertycity.net/files/gta-6/251481-realistic-traffic-pedestrian-density.html) | 0.9.0 | 204lama | MIT |  |
 | [Fire Rate Fix](https://github.com/kGierek/fire-rate-fix) | 1.0.0 | kGierek (lagman) | GPL-3.0 | Settings only |
 | [Slide](https://github.com/undefined20m/slide-mod-vi) | 0.36.0 | undefined20m | MIT | No slide while the phone is out; it tells our roll when a slide begins |
-| [Sit Anywhere](https://github.com/sifou1234-CLOUD/SitAnywhere) | 5.3-ground | sifou1234-CLOUD and contributors | MIT | Settings only |
 | [Sprint Indoors and Hotel Fast Travel](https://gitlab.com/Derksniff/gta6-sprint-indoors-hotel-fast-travel) | 1.0.0 | Derksniff and contributors | MIT |  |
 | [Extended Trunk Outfits](https://github.com/Vausito/extended-trunk-outfits) | 1.0.1 | Vausito | MIT |  |
 | [Back Seat Bags](https://github.com/ZBGC/Back-Seat-Bags) | 1.0.0 | ZBGC | MIT |  |
@@ -325,6 +323,27 @@ Your criminal profile stays Professional.
 - Version we use: 1.1.0
 - Where it goes: The mod's own readme says so.
 
+### Realistic Traffic and Pedestrian Density
+
+Rush hours, quiet nights.
+
+- Author: 204lama
+- Page: https://libertycity.net/files/gta-6/251481-realistic-traffic-pedestrian-density.html
+- Version we use: 0.9.0
+- Where it goes: The VODKA folder: plugins.
+- Its page names no licence, so it comes from there.
+
+### Sit Anywhere
+
+Sit down, F6.
+
+- Author: sifou1234-CLOUD and contributors
+- Page: https://github.com/sifou1234-CLOUD/SitAnywhere
+- Version we use: 5.3-ground
+- Where it goes: The VODKA folder: mods.
+- Settings: SitKey F6, UseController 0, ShowNativePrompt 0.
+- We could not read its licence yet.
+
 ### Without a page
 
 We use these too, but know no page of the author. We neither pack nor link them.
@@ -348,6 +367,7 @@ Press **Add our small changes** once the mods are in. It changes only the files 
 - **Brutal Fistfights VI 0.5.6:** toned down (settings)
 - **Gore VI 0.6:** toned down (settings)
 - **Muzzle Blast 1.2:** less smoke in front of the sight (settings)
+- **Sit Anywhere 5.3-ground:** keyboard only (settings)
 
 ## 7. Leonida Outfitters, last
 

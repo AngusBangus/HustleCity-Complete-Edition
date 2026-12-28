@@ -30,6 +30,7 @@ namespace CompleteEdition
         public string Part;
         public bool Keep;        // a settings file: one that is there already is never replaced
         public bool Progress;    // backup tool only: saves and progress, put back only when asked for
+        public string Time = "";  // backup tool only: when it was last written (UTC, sortable)
         public string Entry { get { return Root + "/" + Path; } }
     }
 
@@ -157,6 +158,7 @@ namespace CompleteEdition
                 f.Part = Str(p, "part");
                 f.Keep = Yes(p, "keep");
                 f.Progress = Yes(p, "progress");
+                f.Time = Str(p, "time");
                 CheckPath(f.Root, f.Path, m.Local);
                 if (seen.ContainsKey(f.Entry)) throw new InvalidDataException("Twice in the list: " + f.Entry);
                 seen[f.Entry] = true;
@@ -219,7 +221,7 @@ namespace CompleteEdition
             {
                 FileItem f = m.Files[i];
                 b.Append((i > 0 ? "," : "") + "\n{\"root\":" + js.Serialize(f.Root) + ",\"path\":" + js.Serialize(f.Path) + ",\"size\":" + f.Size + ",\"sha256\":" + js.Serialize(f.Sha)
-                    + ",\"mod\":" + js.Serialize(f.Mod) + ",\"part\":" + js.Serialize(f.Part) + (f.Keep ? ",\"keep\":true" : "") + (f.Progress ? ",\"progress\":true" : "") + "}");
+                    + ",\"mod\":" + js.Serialize(f.Mod) + ",\"part\":" + js.Serialize(f.Part) + (f.Keep ? ",\"keep\":true" : "") + (f.Progress ? ",\"progress\":true" : "") + (f.Time.Length > 0 ? ",\"time\":" + js.Serialize(f.Time) : "") + "}");
             }
             b.Append("\n]}\n");
             return b.ToString();
@@ -364,6 +366,45 @@ namespace CompleteEdition
         }
     }
 
+    // Named changes to a file with repeated keys (truekeys.ini): a whole line in a section becomes another one.
+    public static class Lines
+    {
+        static string Bare(string line)     // without its note, single spaces
+        {
+            return Regex.Replace(Regex.Replace(line, @"(^|\s)#.*$", ""), @"\s+", " ").Trim();
+        }
+
+        public static string Change(string text, List<object> changes, List<string> wrong)
+        {
+            List<string> lines = new List<string>(text.Replace("\r\n", "\n").Split('\n'));
+            foreach (object o in changes)
+            {
+                Dictionary<string, object> d = (Dictionary<string, object>)o;
+                string section = Manifest.Str(d, "section"), was = Bare(Manifest.Str(d, "was")), becomes = Manifest.Str(d, "becomes");
+                if (Manifest.Str(d, "why").Trim().Length == 0) { wrong.Add("no reason given for [" + section + "] " + was + " -> " + becomes); continue; }
+                string now = "";
+                int at = -1, hits = 0, end = section.Length == 0 ? 0 : -1;
+                for (int i = 0; i < lines.Count; i++)
+                {
+                    string t = Bare(lines[i]);
+                    if (t.StartsWith("[") && t.EndsWith("]")) { now = t.Substring(1, t.Length - 2); if (string.Equals(now, section, StringComparison.OrdinalIgnoreCase)) end = i + 1; continue; }
+                    if (!string.Equals(now, section, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (t.Length > 0) end = i + 1;
+                    if (was.Length > 0 && t == was) { at = i; hits++; }
+                }
+                if (was.Length == 0)
+                {
+                    if (end < 0) wrong.Add("no section [" + section + "]");
+                    else lines.Insert(end, becomes);
+                }
+                else if (hits != 1) wrong.Add("[" + section + "] " + was + ": there " + hits + " times");
+                else if (becomes.Length == 0) lines.RemoveAt(at);
+                else lines[at] = becomes;
+            }
+            return string.Join("\r\n", lines.ToArray());
+        }
+    }
+
     public class CheckResult
     {
         public int Good;
@@ -375,12 +416,12 @@ namespace CompleteEdition
     public class Setup
     {
         public const string ExtraFolder = "Complete Edition";
-        const string Own = "_backups/Complete-Edition";
 
         readonly Manifest m;
         readonly string parts;
         readonly Dictionary<string, string> roots = new Dictionary<string, string>();
         public bool WithProgress;                                      // backup tool: also saves and progress
+        public bool OverNewer;                                         // ... also over ones that are newer. Only after a plain yes
         public Action<string> Log = delegate(string s) { };
         public Action<int, string> Progress = delegate(int percent, string what) { };
         public Action<string> Step = delegate(string where) { };      // the self test breaks in here
@@ -413,7 +454,12 @@ namespace CompleteEdition
             return f.TrimEnd('\\', '/');
         }
 
+        // The installer and the backup tool each have a folder and a mark of their own, and never undo what the other did.
+        string Tool { get { return m.Local ? "backup" : "edition"; } }
+        string Own { get { return m.Local ? "_backups/Backup-Restore" : "_backups/Complete-Edition"; } }
         string OwnFolder { get { return Path.Combine(roots["vodka"], Own.Replace('/', Path.DirectorySeparatorChar)); } }
+        string OtherFolder { get { return Path.Combine(roots["vodka"], "_backups", m.Local ? "Complete-Edition" : "Backup-Restore"); } }
+        string OtherName { get { return m.Local ? "the Complete Edition installer" : "the backup tool (Put-Backup-Back.exe)"; } }
 
         string Target(string root, string path)
         {
@@ -445,7 +491,7 @@ namespace CompleteEdition
                 if (!f.Exists) l.Add("Missing beside the installer: " + p.Name);
                 else if (f.Length != p.Size) l.Add("Not complete, download it again: " + p.Name);
             }
-            if (l.Count == 0) l.AddRange(OtherFolders());
+            if (l.Count == 0) { l.AddRange(OtherFolders()); l.AddRange(OtherTool(false)); }
             return l;
         }
 
@@ -457,12 +503,88 @@ namespace CompleteEdition
                 foreach (string s in File.ReadAllLines(Path.Combine(run, "journal.txt")))
                 {
                     string[] c = s.Split('\t');
+                    if (c[0] == "TOOL" && c.Length > 1 && c[1] != Tool) l.Add("This was put in by " + OtherName + ", not by this program: " + run);
                     if (c.Length < 3 || c[0] != "ROOT") continue;
                     if (!roots.ContainsKey(c[1]) || Same(roots[c[1]], c[2])) continue;
                     string t = "What is in this VODKA folder was put in together with another folder. Pick that one: " + c[2];
                     if (!l.Contains(t)) l.Add(t);
                 }
             return l;
+        }
+
+        // What the other program put in after us has to go first, or old files would land on top of its work.
+        List<string> OtherTool(bool undo)
+        {
+            List<string> l = new List<string>();
+            List<string> theirs = RunsIn(OtherFolder), ours = Runs();
+            foreach (string run in theirs)
+                if (!Finished(run)) l.Add("An install by " + OtherName + " was cut off. Start that one first, it repairs it.");
+            if (undo && theirs.Count > 0 && ours.Count > 0 && Number(theirs[0]) > Number(ours[0]))
+                l.Add("Files were put in by " + OtherName + " after this. Undo that there first.");
+            return l;
+        }
+
+        static int Number(string run)
+        {
+            int n;
+            return int.TryParse(Path.GetFileName(run).Split('-')[0], out n) ? n : 0;
+        }
+
+        static bool Finished(string run)
+        {
+            string[] lines = File.ReadAllLines(Path.Combine(run, "journal.txt"));
+            return lines.Length > 0 && lines[lines.Length - 1].StartsWith("DONE\t");
+        }
+
+        static string When(string file) { return File.GetLastWriteTimeUtc(file).ToString("yyyy-MM-dd HH:mm:ss"); }
+
+        // Saves and progress that would go although they are newer than what comes: name, date now, date of the backup.
+        public List<string> NewerProgress()
+        {
+            List<string> l = new List<string>();
+            foreach (FileItem f in m.Files)
+            {
+                if (!f.Progress) continue;
+                string t = Target(f.Root, f.Path);
+                if (File.Exists(t) && IsNewer(f, t)) l.Add(f.Entry + "   now: " + When(t) + "   backup: " + f.Time + " (UTC)");
+            }
+            return l;
+        }
+
+        static bool IsNewer(FileItem f, string t)
+        {
+            if (new FileInfo(t).Length == f.Size && Files.Sha(t) == f.Sha) return false;
+            return f.Time.Length == 0 || string.CompareOrdinal(When(t), f.Time) > 0;
+        }
+
+        // Saves and progress that were written after the backup was put back: undoing would put older ones there.
+        public List<string> PlayedSince()
+        {
+            List<string> l = new List<string>();
+            foreach (string run in Runs())
+                foreach (string s in File.ReadAllLines(Path.Combine(run, "journal.txt")))
+                {
+                    string[] c = s.Split('\t');
+                    if (c.Length < 5 || c[4] != "P") continue;
+                    string t = Target(c[1], c[2]);
+                    if (!File.Exists(t) || Files.Sha(t) == c[3]) continue;
+                    string b = BackupOf(run, c[1], c[2]);
+                    l.Add(c[1] + "/" + c[2] + "   now: " + When(t) + "   before: " + (File.Exists(b) ? When(b) + " (UTC)" : "none"));
+                }
+            return l;
+        }
+
+        // The old limit of Windows. Said before anything is copied.
+        void CheckLengths(List<FileItem> todo)
+        {
+            List<string> l = new List<string>();
+            foreach (FileItem f in todo)
+            {
+                string p = f.Path.Replace('/', Path.DirectorySeparatorChar);
+                int most = Math.Max(roots[f.Root].Length + 1 + p.Length, OwnFolder.Length + "/000001-20260101-000000/changed/".Length + f.Root.Length + 1 + p.Length) + Files.Half.Length;
+                if (most >= 248) l.Add(f.Entry);
+            }
+            if (l.Count > 0) throw new PathTooLongException("These paths get too long for Windows. Use a VODKA folder with a shorter path:\r\n" + string.Join("\r\n", l.ToArray()));
         }
 
         // Worth knowing, does not stop anything.
@@ -529,12 +651,14 @@ namespace CompleteEdition
                 {
                     if (new FileInfo(t).Length == f.Size && Files.Sha(t) == f.Sha) continue;
                     if (f.Keep && !m.Local) { Log("Your own settings stay: " + f.Path); continue; }
+                    if (f.Progress && !OverNewer && IsNewer(f, t)) { Log("Newer than the backup, so it stays: " + f.Entry); continue; }
                 }
                 todo.Add(f);
                 bytes += f.Size;
             }
             if (todo.Count == 0) { Log("Everything is in place already."); return 0; }
-            Free(roots["vodka"], bytes + (200L << 20));
+            CheckLengths(todo);
+            long need = bytes + (200L << 20);
             Dictionary<string, long> others = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
             foreach (FileItem f in todo)
             {
@@ -543,7 +667,10 @@ namespace CompleteEdition
                 long n;
                 others.TryGetValue(drive, out n);
                 others[drive] = n + f.Size;
+                string there = Target(f.Root, f.Path);
+                if (File.Exists(there)) need += new FileInfo(there).Length;     // the old one is kept on VODKA's drive
             }
+            Free(roots["vodka"], need);
             foreach (KeyValuePair<string, long> k in others) Free(k.Key, k.Value + (50L << 20));
 
             string run = NewRun();
@@ -593,6 +720,8 @@ namespace CompleteEdition
                 Log(c.Mod + ": " + c.What);
             }
             if (todo.Count == 0) { Directory.Delete(run, true); return 0; }
+            try { CheckLengths(todo); }
+            catch { Directory.Delete(run, true); throw; }
             PutAll(todo, run, stage);
             return todo.Count;
         }
@@ -602,16 +731,13 @@ namespace CompleteEdition
             using (FileStream s = File.OpenRead(file)) return s.ReadByte() == 0xEF && s.ReadByte() == 0xBB && s.ReadByte() == 0xBF;
         }
 
-        // Numbered, so that the order does not hang on the clock.
+        // Numbered through both programs, so that the order does not hang on the clock.
         string NewRun()
         {
             int last = 0;
-            if (Directory.Exists(OwnFolder))
-                foreach (string d in Directory.GetDirectories(OwnFolder))
-                {
-                    int n;
-                    if (int.TryParse(Path.GetFileName(d).Split('-')[0], out n)) last = Math.Max(last, n);
-                }
+            foreach (string folder in new string[] { OwnFolder, OtherFolder })
+                if (Directory.Exists(folder))
+                    foreach (string d in Directory.GetDirectories(folder)) last = Math.Max(last, Number(d));
             string run = Path.Combine(OwnFolder, (last + 1).ToString("D6") + "-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss"));
             Target("vodka", Own);
             Directory.CreateDirectory(Path.Combine(run, "new"));
@@ -671,6 +797,8 @@ namespace CompleteEdition
                             sha = Files.CopySha(a, b);
                             b.Flush(true);
                         }
+                        DateTime time;
+                        if (DateTime.TryParseExact(f.Time, "yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal, out time)) File.SetLastWriteTimeUtc(t, time);
                         if (sha != f.Sha) throw new InvalidDataException("Damaged: " + f.Entry);
                         done += f.Size;
                         Progress(30 + (int)(done * 45 / Math.Max(1, bytes)), "Unpacking " + f.Mod);
@@ -683,12 +811,12 @@ namespace CompleteEdition
         {
             bool[] had = new bool[todo.Count];
             Dictionary<string, bool> planned = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
-            Dictionary<string, bool> used = new Dictionary<string, bool>();
             using (FileStream s = new FileStream(journal, FileMode.CreateNew, FileAccess.Write))
             using (StreamWriter j = new StreamWriter(s, new UTF8Encoding(false)))
             {
-                j.WriteLine("ROOT\tvodka\t" + roots["vodka"] + "\t");
-                j.WriteLine("ROOT\tgame\t" + roots["game"] + "\t");
+                j.WriteLine("TOOL\t" + Tool + "\t\t");
+                foreach (string k in new string[] { "vodka", "game", "saves", "launcher" })
+                    if (roots.ContainsKey(k) && (m.Local || k == "vodka" || k == "game")) j.WriteLine("ROOT\t" + k + "\t" + roots[k] + "\t");
                 for (int i = 0; i < todo.Count; i++)
                 {
                     FileItem f = todo[i];
@@ -703,7 +831,7 @@ namespace CompleteEdition
                         j.WriteLine("DIR\t" + f.Root + "\t" + (d.Length > r.Length ? d.Substring(r.Length + 1).Replace('\\', '/') : "") + "\t");
                     }
                     had[i] = File.Exists(t);
-                    j.WriteLine((had[i] ? "OLD" : "NEW") + "\t" + f.Root + "\t" + f.Path + "\t" + f.Sha);
+                    j.WriteLine((had[i] ? "OLD" : "NEW") + "\t" + f.Root + "\t" + f.Path + "\t" + f.Sha + (f.Progress ? "\tP" : ""));
                 }
                 j.Flush();
                 s.Flush(true);
@@ -731,11 +859,13 @@ namespace CompleteEdition
         }
 
         // The installs that are in now, the newest first.
-        List<string> Runs()
+        List<string> Runs() { return RunsIn(OwnFolder); }
+
+        static List<string> RunsIn(string folder)
         {
             List<string> l = new List<string>();
-            if (Directory.Exists(OwnFolder))
-                foreach (string d in Directory.GetDirectories(OwnFolder))
+            if (Directory.Exists(folder))
+                foreach (string d in Directory.GetDirectories(folder))
                     if (File.Exists(Path.Combine(d, "journal.txt"))) l.Add(d);
             l.Sort(StringComparer.Ordinal);
             l.Reverse();
@@ -750,8 +880,7 @@ namespace CompleteEdition
                     if (!File.Exists(Path.Combine(d, "journal.txt")) && Directory.Exists(Path.Combine(d, "new"))) Directory.Delete(Path.Combine(d, "new"), true);
             foreach (string run in Runs())
             {
-                string[] lines = File.ReadAllLines(Path.Combine(run, "journal.txt"));
-                if (lines.Length > 0 && lines[lines.Length - 1].StartsWith("DONE\t")) continue;
+                if (Finished(run)) continue;
                 Log("An earlier install was cut off. Putting that back first.");
                 Undo(run);
             }
@@ -764,6 +893,7 @@ namespace CompleteEdition
             List<string> runs = Runs();
             if (runs.Count == 0) l.Add("This program has put nothing into that folder.");
             l.AddRange(OtherFolders());
+            l.AddRange(OtherTool(true));
             bool outfitters = File.Exists(Path.Combine(roots["vodka"], "mods", "WardrobeStudio.asi")) || Directory.Exists(Path.Combine(roots["game"], "pack", "wardrobe000"));
             bool loaderGoes = false;
             foreach (string run in runs)
@@ -778,8 +908,14 @@ namespace CompleteEdition
             Stop(UninstallProblems());
             int n = 0;
             List<string> runs = Runs();
+            List<string> theirs = RunsIn(OtherFolder);
             for (int i = 0; i < runs.Count; i++)
             {
+                if (theirs.Count > 0 && Number(theirs[0]) > Number(runs[i]))
+                {
+                    Log("There is more to take out, but files were put in between by " + OtherName + ". Undo that there, then run this again.");
+                    break;
+                }
                 Progress(i * 100 / runs.Count, "Taking out " + Path.GetFileName(runs[i]));
                 n += Undo(runs[i]);     // stops here when a file is locked: an older install must not be undone over a newer one
             }
@@ -797,7 +933,7 @@ namespace CompleteEdition
             for (int i = lines.Length - 1; i >= 0; i--)
             {
                 string[] c = lines[i].Split('\t');
-                if (c.Length < 4 || c[0] == "DONE" || c[0] == "ROOT") continue;
+                if (c.Length < 4 || c[0] == "DONE" || c[0] == "ROOT" || c[0] == "TOOL") continue;
                 try
                 {
                     if (UndoLine(run, c)) n++;
@@ -831,10 +967,15 @@ namespace CompleteEdition
             {
                 File.SetAttributes(t, FileAttributes.Normal);
                 if (Files.Sha(t) == c[3]) File.Delete(t);
+                else if (c.Length > 4 && c[4] == "P" && !OverNewer)
+                {
+                    Log("Written since the backup was put back, so it stays: " + c[2] + (c[0] == "OLD" ? ". The one from before: " + b : ""));
+                    return false;
+                }
                 else
                 {
                     // changed since, by you or by the game: set aside, never thrown away
-                    string a = Path.Combine(run, "changed-since", c[1], c[2].Replace('/', Path.DirectorySeparatorChar));
+                    string a = Path.Combine(run, "changed", c[1], c[2].Replace('/', Path.DirectorySeparatorChar));
                     while (File.Exists(a)) a += ".1";
                     Files.Move(t, a);
                     Log("Changed since the install, kept in " + a);

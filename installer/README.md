@@ -12,12 +12,13 @@ Players: read [SETUP](../docs/SETUP.md). This page is for whoever builds it. **N
 
 - An unchanged file is packed only if it is **byte for byte in the author's own download**. A file we changed has to be named as such.
 - Settings are the author's defaults with our few values in them, never a copy of somebody's own.
+- Our key setup is the author's `truekeys.ini` with the lines named in `ours/truekeys-changes.json`, each with its reason. `name_changes.py` makes a draft.
 - The build stops at a missing licence text, a missing source for a GPL mod, a name, an e-mail, or a login.
 - The installer refuses to name saves, progress, or game archives at all.
 
 ## Building
 
-1. Unpack each author's download into `originals\<id>` (the ids are in `pack.json`), and put the source of every GPL and AGPL mod into `originals\source\<id>-<version>.zip`.
+1. Unpack each author's download into `originals\<id>` (the ids are in `pack.json`), and put the source of every GPL and AGPL mod into `originals\source`, by the exact name in `pack.json`. For Spotify that is our own changed source.
 2. For patches: the originals of `eatme`, `tuned-exhaust`, `realistic-guns`, `vi-emotes` and `subwoofer` into folders of those names. What is not there is left out, and the build says so. This step needs Python.
 3. Write `installer\names.local.txt`: names, user names and e-mails that must not be in anything, one a line. Git ignores it.
 4. Look, then build:

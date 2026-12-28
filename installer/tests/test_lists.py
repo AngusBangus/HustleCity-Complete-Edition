@@ -55,6 +55,8 @@ for p in private:
     can = [m['id'] for m in pack['mods'] if fits(m.get('files', []) + m.get('changed', []) + m.get('ifTheirs', []), p)]
     check(not can or fits(pack['never'], p), 'cannot be packed: %s %s' % (p, can))
 for m in pack['mods']:
+    check(not any(p.lower().endswith(('.ini', '.toml', '.json', '.txt', '**', '*')) for p in m.get('changed', [])), 'no settings file is taken from this PC: ' + m['name'])
+    if 'GPL' in m['licence'] and not m.get('isItsOwnSource'): check(m.get('source', '').endswith('.zip'), 'the source has a name: ' + m['name'])
     for s in m.get('settings', []): check(not fits(m.get('changed', []), s['path']), 'settings come from the author, not from this PC: ' + s['path'])
 
 # 3. the backup: everything but the Spotify login
@@ -78,6 +80,13 @@ check(not any(t[i:i+make_patch.K] in make_patch.norm(a) for t in text for i in r
 moved = make_patch.make(a, a.split('\r\n')[9] + '\r\n' + a)
 check(sum(len(x) for x in moved['put'] if isinstance(x, str)) < 5, 'patch: a line that only moved is a place, not text')
 check('sam' not in make_patch.without_names(a, a + 'x = 1 -- Sam: "no"\n', ['Sam']).lower(), 'patch: names go out of our notes')
+
+import name_changes
+theirs = '[foot]\nC = LOOK  # looks\nX = A\n[car]\nG = HORN\n'
+mine = '[foot]\n# a note\nC = SHOULDER\nX = A\nBackslash = CAM\n[car]\n'
+want = [('foot', 'C = LOOK', 'C = SHOULDER'), ('foot', '', 'Backslash = CAM'), ('car', 'G = HORN', '')]
+check(sorted((c['section'], c['was'], c['becomes']) for c in name_changes.draft(theirs, mine)) == sorted(want), 'keys: the draft names what differs')
+check(all(c['why'] == '' for c in name_changes.draft(theirs, mine)), 'keys: every reason still has to be written')
 
 # 5. guide, and code nobody can compile here
 check(subprocess.run([sys.executable, '-I', os.path.join(up, 'make_setup.py'), '--check']).returncode == 0, 'docs/SETUP.md fits the lists')

@@ -85,7 +85,8 @@ namespace CompleteEdition
             while (todo.Count > 0)
             {
                 string rel = todo.Pop();
-                string dir = rel.Length == 0 ? folder : Path.Combine(folder, rel.Replace('/', '\\'));
+                string dir = rel.Length == 0 ? folder : folder + "\\" + rel.Replace('/', '\\');
+                if (dir.Length >= 240) { Problems.Add("This path is too long for Windows, nothing in it can be copied: " + dir); continue; }
                 foreach (string f in Directory.GetFiles(dir))
                 {
                     if ((File.GetAttributes(f) & FileAttributes.ReparsePoint) != 0) { Problems.Add("A link to another place: " + f); continue; }
@@ -134,7 +135,9 @@ namespace CompleteEdition
                         continue;
                     }
                     FileItem f = Add(root, path, real, root);
-                    if (f != null) f.Progress = Any(progress, path);
+                    if (f == null) continue;
+                    f.Progress = Any(progress, path);
+                    f.Time = File.GetLastWriteTimeUtc(real).ToString("yyyy-MM-dd HH:mm:ss");
                 }
             }
             Sort();
@@ -198,11 +201,10 @@ namespace CompleteEdition
                         }
                         if (!same) Told.Add(name + ": " + p + " goes in changed by us");
                         FileItem f = Add(root, p, real, name);
-                        if (f != null && root == "game" && p.EndsWith(".ini", StringComparison.OrdinalIgnoreCase)) f.Keep = true;
                         took++;
                     }
                 }
-                foreach (object x in Manifest.Many(mod, "settings")) if (Settings((Dictionary<string, object>)x, name, home, theirs, temp)) took++;
+                foreach (object x in Manifest.Many(mod, "settings")) if (Settings((Dictionary<string, object>)x, name, home, theirs, temp, ours)) took++;
                 foreach (object x in Manifest.Many(mod, "ours"))
                 {
                     Dictionary<string, object> d = (Dictionary<string, object>)x;
@@ -217,12 +219,33 @@ namespace CompleteEdition
                 if (text == null) Problems.Add(name + ": no licence text in its download. " + licence + " asks for it");
                 else if (id != "hustlecity") Add("extra", "licenses/" + id + "/" + Path.GetFileName(text), Path.Combine(home, text.Replace('/', '\\')), name);
 
-                if (licence.IndexOf("GPL", StringComparison.Ordinal) >= 0 && !Manifest.Yes(mod, "isItsOwnSource"))
+                // Texts that have to go along beside the licence: other people's work inside the mod.
+                foreach (object x in Manifest.Many(mod, "notices"))
                 {
-                    string code = Path.Combine(originals, "source");
-                    string[] zips = Directory.Exists(code) ? Directory.GetFiles(code, id + "*.zip") : new string[0];
-                    if (zips.Length == 0) Problems.Add(name + ": " + licence + " needs the source beside it: originals\\source\\" + id + "-<version>.zip");
-                    foreach (string z in zips) SourceCode[Path.GetFileName(z)] = z;
+                    string n = null;
+                    foreach (string p in theirs)
+                        if (p.Equals((string)x, StringComparison.OrdinalIgnoreCase) || p.EndsWith("/" + (string)x, StringComparison.OrdinalIgnoreCase)) n = p;
+                    if (n == null) Problems.Add(name + ": " + x + " is not in its download, and has to go along");
+                    else Add("extra", "licenses/" + id + "/" + ((string)x).Replace('/', '-'), Path.Combine(home, n.Replace('/', '\\')), name);
+                }
+
+                // The source by its exact name, with the files in it that show it is the right one.
+                bool gpl = licence.IndexOf("GPL", StringComparison.Ordinal) >= 0 && !Manifest.Yes(mod, "isItsOwnSource");
+                string source = Manifest.Str(mod, "source");
+                if (gpl && source.Length == 0) Problems.Add(name + ": pack.json names no source, and " + licence + " asks for it");
+                if (source.Length > 0)
+                {
+                    string z = Path.Combine(originals, "source", source);
+                    if (!File.Exists(z)) Problems.Add(name + ": " + licence + " needs the source beside it: " + z);
+                    else
+                    {
+                        List<string> inside = new List<string>();
+                        using (ZipArchive a = ZipFile.OpenRead(z)) foreach (ZipArchiveEntry e in a.Entries) inside.Add("/" + e.FullName.Replace('\\', '/'));
+                        bool all_there = true;
+                        foreach (object x in Manifest.Many(mod, "sourceHas"))
+                            if (!inside.Exists(delegate(string e) { return e.EndsWith("/" + (string)x, StringComparison.OrdinalIgnoreCase); })) { Problems.Add(name + ": " + source + " has no " + x + ", so it is not the source of this version"); all_there = false; }
+                        if (all_there) SourceCode[source] = z;
+                    }
                 }
             }
             foreach (string s in leaveOut)
@@ -256,7 +279,7 @@ namespace CompleteEdition
         }
 
         // The author's own settings file with our few values in it. Never the one from the game folder.
-        bool Settings(Dictionary<string, object> d, string name, string home, List<string> theirs, string temp)
+        bool Settings(Dictionary<string, object> d, string name, string home, List<string> theirs, string temp, string ours)
         {
             string path = Manifest.Str(d, "path"), found = null;
             foreach (string p in theirs)
@@ -281,9 +304,19 @@ namespace CompleteEdition
             List<string> missing = new List<string>();
             string text = Change.Set(File.ReadAllText(Path.Combine(home, found.Replace('/', '\\'))), set, missing);
             if (missing.Count > 0) { Problems.Add(name + ": " + path + " does not know " + string.Join(", ", missing.ToArray())); return false; }
+            string named = Manifest.Str(d, "lines");
+            if (named.Length > 0)
+            {
+                string file = Path.Combine(ours, named);
+                if (!File.Exists(file)) { Problems.Add(name + ": our changes to " + path + " are not written down yet: " + file + " (name_changes.py makes a draft)"); return false; }
+                List<string> wrong = new List<string>();
+                text = Lines.Change(text, Manifest.Many(Manifest.Json(File.ReadAllText(file)), "changes"), wrong);
+                foreach (string w in wrong) Problems.Add(name + ": " + named + ": " + w);
+                if (wrong.Count > 0) return false;
+            }
             string add = Manifest.Str(d, "add");
             if (add.Length > 0) text = text.TrimEnd() + "\r\n" + add.Replace("\n", "\r\n") + "\r\n";
-            FileItem f = Add("vodka", path, Temp(temp, path, text), name);
+            FileItem f = Add(Manifest.Str(d, "root").Length > 0 ? Manifest.Str(d, "root") : "vodka", path, Temp(temp, path, text), name);
             if (f != null) f.Keep = true;
             return true;
         }
@@ -327,7 +360,7 @@ namespace CompleteEdition
         // names: Windows name, PC name, first names, e-mails. They are given when it builds and never written down.
         public void Scan(string[] names, string[] allowed, Action<int> progress)
         {
-            List<Regex> whole = new List<Regex>(), allow = new List<Regex>(), secrets = new List<Regex>();
+            List<Regex> whole = new List<Regex>(), raw = new List<Regex>(), allow = new List<Regex>(), secrets = new List<Regex>();
             List<string> bytes = new List<string>();
             foreach (string a in allowed) allow.Add(Pattern(a));
             foreach (string[] s in Secrets) secrets.Add(new Regex(s[1], RegexOptions.CultureInvariant));
@@ -336,6 +369,11 @@ namespace CompleteEdition
                 if (n == null || n.Trim().Length < 3) continue;
                 string low = n.Trim().ToLowerInvariant();
                 whole.Add(new Regex("(?<![a-z0-9])" + Regex.Escape(low) + "(?![a-z0-9])", RegexOptions.CultureInvariant));
+                if (low.Length >= 5)     // in a program, shorter ones turn up by chance
+                {
+                    raw.Add(whole[whole.Count - 1]);
+                    raw.Add(new Regex("(?<![a-z0-9]\\x00)" + Regex.Escape(Wide(low)) + "(?![a-z0-9]\\x00)", RegexOptions.CultureInvariant));
+                }
                 foreach (string sep in new string[] { "\\", "/", "\\\\" }) { bytes.Add("users" + sep + low); bytes.Add(Wide("users" + sep + low)); }
                 if (low.IndexOf('@') > 0) { bytes.Add(low); bytes.Add(Wide(low)); }
             }
@@ -344,19 +382,27 @@ namespace CompleteEdition
                 FileItem f = M.Files[i];
                 progress(i * 100 / M.Files.Count);
                 foreach (Regex r in whole) if (r.IsMatch(f.Path.ToLowerInvariant())) Found.Add(f.Entry + ": a personal name in the file's own name");
-                if (!Any(allow, f.Path)) ScanFile(f, whole, bytes, secrets);
+                if (Any(allow, f.Path)) continue;
+                using (FileStream s = File.OpenRead(Source[f.Entry])) ScanStream(f.Entry, s, f.Size, whole, raw, bytes, secrets);
             }
+            foreach (KeyValuePair<string, string> k in SourceCode)
+                using (ZipArchive z = ZipFile.OpenRead(k.Value))
+                    foreach (ZipArchiveEntry e in z.Entries)
+                    {
+                        string entry = k.Key + "/" + e.FullName;
+                        if (e.Length == 0 || Any(allow, entry)) continue;
+                        using (Stream s = e.Open()) ScanStream(entry, s, e.Length, whole, raw, bytes, secrets);
+                    }
         }
 
         // Every file, whatever its size and kind, in pieces that overlap. Says where, never what: this goes into chats and logs.
-        void ScanFile(FileItem f, List<Regex> whole, List<string> bytes, List<Regex> secrets)
+        void ScanStream(string name, Stream s, long size, List<Regex> whole, List<Regex> raw, List<string> bytes, List<Regex> secrets)
         {
             const int Overlap = 8192;
-            byte[] buf = new byte[(int)Math.Min(4L << 20, Math.Max(f.Size, 1) + Overlap)];
+            byte[] buf = new byte[(int)Math.Min(4L << 20, Math.Max(size, 1) + Overlap)];
             Encoding code = null;
             Dictionary<string, bool> said = new Dictionary<string, bool>();
             int kept = 0;
-            using (FileStream s = File.OpenRead(Source[f.Entry]))
             {
                 int n;
                 while ((n = s.Read(buf, kept, buf.Length - kept)) > 0)
@@ -366,20 +412,20 @@ namespace CompleteEdition
                     bool text = code != Latin;
                     string t = code.GetString(buf, 0, have), low = t.ToLowerInvariant();
                     foreach (string x in bytes) if (low.IndexOf(x, StringComparison.Ordinal) >= 0) said["a user folder or e-mail"] = true;
-                    if (text) foreach (Regex r in whole) if (r.IsMatch(low)) said["a personal name"] = true;
+                    foreach (Regex r in text ? whole : raw) if (r.IsMatch(low)) said["a personal name"] = true;
                     for (int k = 0; k < secrets.Count; k++)
                     {
                         bool maybe = false;
                         foreach (string w in Secrets[k][2].Split(',')) if (low.IndexOf(w, StringComparison.Ordinal) >= 0) { maybe = true; break; }
                         if (maybe && secrets[k].IsMatch(t)) said[Secrets[k][0]] = true;
                     }
-                    if (text && IsSettings.IsMatch(f.Path) && Short.IsMatch(t)) said["a password"] = true;
+                    if (text && IsSettings.IsMatch(name) && Short.IsMatch(t)) said["a password"] = true;
                     kept = Math.Min(Overlap, have);
                     if (have < buf.Length) { kept = have; continue; }       // room left: read on into it
                     Buffer.BlockCopy(buf, have - kept, buf, 0, kept);
                 }
             }
-            foreach (string w in said.Keys) Found.Add(f.Entry + ": " + w);
+            foreach (string w in said.Keys) Found.Add(name + ": " + w);
         }
 
         static readonly Encoding Latin = Encoding.GetEncoding(28591);

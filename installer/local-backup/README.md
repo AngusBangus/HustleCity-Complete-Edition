@@ -22,8 +22,8 @@ Start `Put-Backup-Back.exe` in the backup's folder. The game has to be the same 
 | Button | What it does |
 |---|---|
 | **Put it back** | Checks the backup, then puts back every file that differs. What it replaces is kept |
-| the tick | Also saves and progress. Without it they stay as they are now |
+| the tick | Also saves and progress. Without it they stay as they are now. If some are newer than the backup, it names them with their dates and asks before an older one goes over them |
 | **Check my files** | Compares, changes nothing |
-| **Undo that** | Back to before |
+| **Undo that** | Back to before. Saves written since then stay, unless you say otherwise |
 
 If the power goes out in the middle, the next **Put it back** or **Undo that** repairs it. If a file is in use, it is named: close what uses it and press the button again.

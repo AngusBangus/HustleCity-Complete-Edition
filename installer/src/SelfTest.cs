@@ -66,10 +66,19 @@ namespace CompleteEdition
         {
             string pack = "{" + Head + ",\"never\":[\"*.log\",\"**/.data/**\"],\"skipFolders\":[\"_backups/\"],\"mods\":["
                 + "{\"id\": \"a\",\"name\":\"A\",\"licence\":\"MIT\",\"url\":\"https://a.example/\",\"files\":[\"mods/a.*\",\"mods/deep/**\"],\"changed\":[\"mods/ours.dll\"],\"settings\":[{\"path\":\"mods/a.ini\",\"set\":{\"[S] x\":\"5\"}}]},"
-                + "{\"id\": \"k\",\"name\":\"K\",\"licence\":\"GPL-3.0\",\"gameFiles\":[\"/truekeys*\"]}]}";
+                + "{\"id\": \"k\",\"name\":\"K\",\"licence\":\"GPL-3.0\",\"gameFiles\":[\"/truekeys*\"],\"notices\":[\"THIRD.txt\"],\"source\":\"k-1.zip\",\"sourceHas\":[\"src/main.c\"],\"settings\":[{\"root\":\"game\",\"path\":\"truekeys.ini\",\"lines\":\"tk.json\"}]}]}";
             Builder b = new Builder();
             b.PlanPublic(pack, "{\"links\":[{\"name\":\"V\",\"url\":\"https://v.example/\",\"needed\":true,\"look\":[\"vodka/vodka.exe\"]}]}", v, g, top + "\\orig", top + "\\none", top + "\\ours", top + "\\temp", leave);
             return b;
+        }
+
+        static void Zip(string entry)
+        {
+            string z = top + "\\orig\\source\\k-1.zip";
+            Directory.CreateDirectory(Path.GetDirectoryName(z));
+            if (File.Exists(z)) File.Delete(z);
+            using (System.IO.Compression.ZipArchive a = System.IO.Compression.ZipFile.Open(z, System.IO.Compression.ZipArchiveMode.Create))
+            using (StreamWriter w = new StreamWriter(a.CreateEntry(entry).Open())) w.Write("int main;");
         }
 
         static Manifest Building()
@@ -83,24 +92,30 @@ namespace CompleteEdition
             Put(v + "\\mods\\a.log", "log");
             Put(v + "\\scripts\\.data\\p.json", "progress");
             Put(a + "\\LICENSE", "MIT text"); Put(k + "\\LICENSE.txt", "GPL text");
-            Put(g + "\\truekeys.ini", "new keys"); Put(k + "\\truekeys.ini", "new keys");
+            Put(g + "\\truekeys.ini", "the keys of this PC"); Put(k + "\\truekeys.ini", "[foot]\r\nC = LOOK # note\r\nC = OTHER\r\n[car]\r\nC = HORN");
             Put(g + "\\g.exe", "x");
             Builder b = Public(v, g, new string[0]);
-            Is(b.Problems.Count == 1 && b.Problems[0].IndexOf("source") >= 0, "GPL without its source stops the build");
-            Put(top + "\\orig\\source\\k-1.zip", "zip");
+            Is(b.Problems.Count == 3, "no source, no notice, no list of our key changes: each stops the build");
+            Put(k + "\\THIRD.txt", "thanks");
+            Put(top + "\\ours\\tk.json", "{\"changes\":[{\"section\":\"foot\",\"was\":\"C = LOOK\",\"becomes\":\"C = SHOULDER\",\"why\":\"\"}]}");
+            Zip("wrong.c");
+            Is(Public(v, g, new string[0]).Problems.Count == 2, "a wrong source zip and a change without a reason stop it too");
+            Zip("k/src/main.c");
+            Put(top + "\\ours\\tk.json", "{\"changes\":[{\"section\":\"foot\",\"was\":\"C = LOOK\",\"becomes\":\"C = SHOULDER\",\"why\":\"w\"},{\"section\":\"car\",\"was\":\"\",\"becomes\":\"X = Y\",\"why\":\"w\"}]}");
             b = Public(v, g, new string[0]);
-            Is(b.Problems.Count == 0 && b.M.Files.Count == 7 && b.SourceCode.Count == 1, "takes seven files, no log, no progress");
+            Is(b.M.Files.Count == 8 && File.ReadAllText(b.Source["game/truekeys.ini"]) == "[foot]\r\nC = SHOULDER\r\nC = OTHER\r\n[car]\r\nC = HORN\r\nX = Y", "keys: the author's file with our named lines, not the one of this PC");
+            Is(b.Problems.Count == 0 && b.M.Files.Count == 8 && b.SourceCode.Count == 1, "takes eight files, no log, no progress");
             Is(File.ReadAllText(b.Source["vodka/mods/a.ini"]) == "; note\r\n[R]\r\nx=1\r\n[S]\r\nx = 5\r\ny=2", "settings: the author's file with our value, not the one of this PC");
             Put(v + "\\mods\\a.dll", "somebody changed it");
             Is(Public(v, g, new string[0]).Problems.Count == 1, "a file that is not the author's stops the build");
             Put(v + "\\mods\\a.dll", "new a");
             Builder c = Public(v, g, new string[] { "a" });
-            Is(c.Problems.Count == 0 && c.M.Links.Count == 2 && c.M.Files.Count == 2, "a mod left out is linked instead");
+            Is(c.Problems.Count == 0 && c.M.Links.Count == 2 && c.M.Files.Count == 3, "a mod left out is linked instead");
 
             b.Pack(top + "\\out", "t", "1", Nothing);
             b.Verify(top + "\\out");
             Manifest m = Manifest.Read(Manifest.Write(b.M));
-            Is(m.Files.Count == 7 && m.Parts.Count == 1 && m.Links.Count == 1 && m.Links[0].Needed && m.Files[0].Sha == b.M.Files[0].Sha, "the list survives writing and reading");
+            Is(m.Files.Count == 8 && m.Parts.Count == 1 && m.Links.Count == 1 && m.Links[0].Needed && m.Files[0].Sha == b.M.Files[0].Sha, "the list survives writing and reading");
             foreach (string bad in new string[] { "../x", "a/../../x", "C:/x", "/x", "scripts/.data/x.json", "scripts/lib/.data/x", "vise.storage.json", "a//b", "mods/rpf/data.rpf", "mods/Homestead/homestead-owned.tsv" })
                 Is(Throws(delegate { Manifest.CheckPath("vodka", bad, false); }) != null, "refuses " + bad);
             return m;
@@ -114,6 +129,8 @@ namespace CompleteEdition
                 new string[] { "user folder in a text", "p=C:\\Users\\Someone1\\x" },
                 new string[] { "name in a text", "; made for someone1" },
                 new string[] { "user folder in a program", "\0\0\0c:/users/someone1/pdb" },
+                new string[] { "name in a program", "\0\0made by Someone1\0\0" },
+                new string[] { "name in a program, wide", "\0\0 \0S\0o\0m\0e\0o\0n\0e\01\0 \0" },
                 new string[] { "GitHub token", "t=ghp_" + new string('a', 36) },
                 new string[] { "refreshToken", "{\"refreshToken\":\"AQB1/x+yz0123456789abc==\"}" },
                 new string[] { "accessToken in a program", "\0\0{\"accessToken\":\"AQB1/x+yz0123456789abc\"}" },
@@ -155,9 +172,9 @@ namespace CompleteEdition
             Put(v1 + "\\vodka.exe", "x");
             Setup s = new Setup(m, o, v1, g1);
             Is(s.IsThere(m.Links[0]), "sees that a linked mod is there");
-            Is(s.Install() == 7, "puts seven files into fresh folders");
+            Is(s.Install() == 8, "puts eight files into fresh folders");
             CheckResult r = s.Check();
-            Is(r.Good == 7 && r.Missing.Count + r.Changed.Count == 0, "check: all good");
+            Is(r.Good == 8 && r.Missing.Count + r.Changed.Count == 0, "check: all good");
             Is(s.Install() == 0, "a second time there is nothing to do");
             File.WriteAllText(v1 + "\\mods\\a.dll", "broken");
             File.WriteAllText(v1 + "\\mods\\a.ini", "x=2");
@@ -187,7 +204,7 @@ namespace CompleteEdition
             string was = Picture(v2) + Picture(g2);
             s = new Setup(m, o, v2, g2);
             int count = s.Install();
-            Is(count == 5 && File.ReadAllText(g2 + "\\truekeys.ini") == "older keys" && File.ReadAllText(v2 + "\\mods\\a.ini") == "x=older", "over an older setup: settings and keys that are there stay");
+            Is(count == 6 && File.ReadAllText(g2 + "\\truekeys.ini") == "older keys" && File.ReadAllText(v2 + "\\mods\\a.ini") == "x=older", "over an older setup: settings and keys that are there stay");
             Is(File.ReadAllText(v2 + "\\scripts\\.data\\p.json") == "progress", "progress stays");
             s.Uninstall();
             Is(Picture(v2) + Picture(g2) == was, "after uninstall everything is as before");
@@ -304,10 +321,33 @@ namespace CompleteEdition
             more["saves"] = sv;
             Setup s = new Setup(m, o, v, g, more);
             Is(s.Install() == 1 && File.ReadAllText(v + "\\set.ini") == "his" && File.ReadAllText(v + "\\scripts\\.data\\p.json") == "day 2", "put back: settings yes, progress only when asked");
+            File.SetLastWriteTimeUtc(sv + "\\s.sav", DateTime.UtcNow.AddHours(1));
+            File.SetLastWriteTimeUtc(v + "\\scripts\\.data\\p.json", DateTime.UtcNow.AddHours(-9));
             s.WithProgress = true;
-            Is(s.Install() == 2 && File.ReadAllText(sv + "\\s.sav") == "save 1", "put back with progress and saves");
+            Is(s.NewerProgress().Count == 1 && s.NewerProgress()[0].IndexOf("s.sav") >= 0, "names the save that is newer than the backup");
+            Is(s.Install() == 1 && File.ReadAllText(sv + "\\s.sav") == "save 2" && File.ReadAllText(v + "\\scripts\\.data\\p.json") == "day 1", "the older progress goes back, the newer save stays");
+            s.OverNewer = true;
+            Is(s.Install() == 1 && File.ReadAllText(sv + "\\s.sav") == "save 1", "after a plain yes the older save goes over the newer one");
+            s.OverNewer = false;
+            Is(s.PlayedSince().Count == 0, "nothing played since");
+
+            // the public installer on the same folder keeps its hands off
+            Setup pub = new Setup(Manifest.Read("{" + Head + ",\"files\":[],\"parts\":[],\"changes\":[{\"mod\":\"S\",\"path\":\"mods/s.ini\",\"what\":\"w\",\"set\":{\"a\":\"7\"}}]}"), o, v, g, more);
+            Is(Throws(delegate { pub.Uninstall(); }) != null && File.ReadAllText(sv + "\\s.sav") == "save 1", "the public uninstall does not undo a backup");
+            Put(v + "\\mods\\s.ini", "a=1");
+            Is(pub.AddChanges() == 1 && Throws(delegate { s.Uninstall(); }) != null, "the backup is not undone under what the installer put in later");
+            pub.Uninstall();
+            File.Delete(v + "\\mods\\s.ini");
+
+            File.WriteAllText(sv + "\\s.sav", "save 3");
+            Is(s.PlayedSince().Count == 1, "names the save written since");
             s.Uninstall();
-            Is(File.ReadAllText(sv + "\\s.sav") == "save 2" && File.ReadAllText(v + "\\set.ini") == "broken", "undone: the newer save is back");
+            Is(File.ReadAllText(sv + "\\s.sav") == "save 3" && File.ReadAllText(v + "\\set.ini") == "broken" && File.ReadAllText(v + "\\scripts\\.data\\p.json") == "day 2", "undone: the save written since stays, the rest is as before");
+            string deep = v;
+            while (deep.Length < 225) deep += "\\a-long-folder";
+            Directory.CreateDirectory(deep);
+            Put(deep + "\\vodka.exe", "x");
+            Is(Throws(delegate { new Setup(m, o, deep, g, more).Install(); }) != null && Directory.GetFileSystemEntries(deep).Length <= 2, "too long a path: said before anything is copied");
         }
     }
 }

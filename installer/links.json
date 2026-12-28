@@ -456,6 +456,34 @@
       "look": [
         "vodka/mods/Penetration.asi"
       ]
+    },
+    {
+      "name": "Realistic Traffic and Pedestrian Density",
+      "author": "204lama",
+      "what": "Rush hours, quiet nights",
+      "url": "https://libertycity.net/files/gta-6/251481-realistic-traffic-pedestrian-density.html",
+      "version": "0.9.0",
+      "where": "The VODKA folder: plugins.",
+      "settings": "",
+      "note": "Its page names no licence, so it comes from there.",
+      "needed": false,
+      "look": [
+        "vodka/plugins/RealisticTrafficPedDensity.asi"
+      ]
+    },
+    {
+      "name": "Sit Anywhere",
+      "author": "sifou1234-CLOUD and contributors",
+      "what": "Sit down, F6",
+      "url": "https://github.com/sifou1234-CLOUD/SitAnywhere",
+      "version": "5.3-ground",
+      "where": "The VODKA folder: mods.",
+      "settings": "SitKey F6, UseController 0, ShowNativePrompt 0.",
+      "note": "We could not read its licence yet.",
+      "needed": false,
+      "look": [
+        "vodka/mods/SitAnywhere.asi"
+      ]
     }
   ]
 }

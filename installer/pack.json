@@ -1,5 +1,5 @@
 {
-  "about": "What may be in the pack: only mods whose licence clearly allows passing them on (docs/MODS.md). Everything else is in links.json. 'files' go in only when they are byte for byte in the author's own download, 'ifTheirs' the same but silently skipped when not, 'changed' are files we changed, 'settings' are the author's defaults with our values. * stays inside a folder, ** goes through folders, a leading / means the top.",
+  "about": "What may be in the pack: only mods whose licence clearly allows passing them on (docs/MODS.md). Everything else is in links.json. 'files' go in only when they are byte for byte in the author's own download, 'ifTheirs' the same but silently skipped when not, 'changed' are files we changed, 'notices' are texts that have to go along, 'source' is the zip in originals\\source with the files 'sourceHas' in it, 'settings' are the author's defaults with our values. * stays inside a folder, ** goes through folders, a leading / means the top.",
   "edition": "HustleCity Complete Edition",
   "gameBuild": "1.0.2.1",
   "gameExe": "game_scarlett_master.exe",
@@ -139,10 +139,18 @@
       "gameFiles": [
         "/truekeys*"
       ],
-      "changed": [
-        "/truekeys.ini"
+      "changes": "truekeys.ini: our key setup, each change named in installer/ours/truekeys-changes.json",
+      "settings": [
+        {
+          "root": "game",
+          "path": "truekeys.ini",
+          "lines": "truekeys-changes.json"
+        }
       ],
-      "changes": "truekeys.ini: our key setup"
+      "source": "truekeys-0.5.2.zip",
+      "sourceHas": [
+        "LICENSE"
+      ]
     },
     {
       "id": "kerosene",
@@ -229,23 +237,9 @@
         {
           "path": "plugins/VIbrant.ini"
         }
-      ]
-    },
-    {
-      "id": "traffic",
-      "name": "Realistic Traffic and Pedestrian Density",
-      "author": "204lama",
-      "url": "https://libertycity.net/files/gta-6/251481-realistic-traffic-pedestrian-density.html",
-      "version": "0.9.0",
-      "licence": "MIT",
-      "proof": "its own readme; keep THIRD-PARTY.txt",
-      "what": "Rush hours, quiet nights",
-      "look": [
-        "vodka/plugins/RealisticTrafficPedDensity.asi"
       ],
-      "files": [
-        "plugins/RealisticTrafficPedDensity.asi"
-      ]
+      "source": "vibrant-0.15.7.zip",
+      "sourceHas": []
     },
     {
       "id": "fireratefix",
@@ -269,7 +263,9 @@
             "Updates": "0"
           }
         }
-      ]
+      ],
+      "source": "fireratefix-1.0.0.zip",
+      "sourceHas": []
     },
     {
       "id": "slide",
@@ -287,32 +283,6 @@
         "scripts/slide.luau"
       ],
       "changes": "No slide while the phone is out; it tells our roll when a slide begins"
-    },
-    {
-      "id": "sitanywhere",
-      "name": "Sit Anywhere",
-      "author": "sifou1234-CLOUD and contributors",
-      "url": "https://github.com/sifou1234-CLOUD/SitAnywhere",
-      "version": "5.3-ground",
-      "licence": "MIT",
-      "proof": "its project page",
-      "what": "Sit down, F6",
-      "look": [
-        "vodka/mods/SitAnywhere.asi"
-      ],
-      "files": [
-        "mods/SitAnywhere.asi"
-      ],
-      "settings": [
-        {
-          "path": "mods/SitAnywhere.ini",
-          "set": {
-            "SitKey": "F6",
-            "UseController": "0",
-            "ShowNativePrompt": "0"
-          }
-        }
-      ]
     },
     {
       "id": "sprintindoors",
@@ -366,13 +336,14 @@
       "url": "https://github.com/ZBGC/Back-Seat-Bags",
       "version": "1.0.0",
       "licence": "MIT",
-      "proof": "its project page and its file",
+      "proof": "the header of back_seat_bags.luau 1.0.0",
       "what": "A bag on the back seat",
       "look": [
         "vodka/scripts/back_seat_bags.luau"
       ],
       "files": [
-        "scripts/back_seat_bags.luau"
+        "scripts/back_seat_bags.luau",
+        "scripts/lib/back_seat_bags_config.luau"
       ]
     },
     {
@@ -401,7 +372,9 @@
         {
           "path": "plugins/modmee.ini"
         }
-      ]
+      ],
+      "source": "modmee-0.42.4.zip",
+      "sourceHas": []
     },
     {
       "id": "hatmask",
@@ -452,7 +425,7 @@
       "url": "https://github.com/Tokochev23/realistic-trunks",
       "version": "1.0.0",
       "licence": "MIT",
-      "proof": "its project page",
+      "proof": "LICENSE in its repository; MinHook in it is BSD-2-Clause",
       "what": "More stash bags in big trunks",
       "look": [
         "vodka/mods/RealisticTrunks.asi"
@@ -465,7 +438,10 @@
           "path": "mods/RealisticTrunks.ini"
         }
       ],
-      "note": "Take the extra bags out before you remove it."
+      "note": "Take the extra bags out before you remove it.",
+      "notices": [
+        "src/minhook/LICENSE.txt"
+      ]
     },
     {
       "id": "bankheist",
@@ -474,7 +450,7 @@
       "url": "https://github.com/SIEMIPIER/Bank-Heist-Mod",
       "version": "1.0.1",
       "licence": "MIT",
-      "proof": "its project page: MIT up to 1.0.6",
+      "proof": "the header of bhm.luau 1.0.1 and LICENSE.txt in its repository",
       "what": "Rob the bank vaults",
       "look": [
         "vodka/scripts/bhm.luau"
@@ -487,6 +463,9 @@
       "ifTheirs": [
         "plugins/bhm-alarm-guard.asi",
         "scripts/lib/bhm*"
+      ],
+      "notices": [
+        "THIRD-PARTY-NOTICES.md"
       ]
     },
     {
@@ -515,7 +494,9 @@
           }
         }
       ],
-      "note": "VODKA has a weather fix of its own. With this mod: launcher, Settings, Game, Fixes, Rain fix off."
+      "note": "VODKA has a weather fix of its own. With this mod: launcher, Settings, Game, Fixes, Rain fix off.",
+      "source": "valoriaweather-0.4.4.zip",
+      "sourceHas": []
     },
     {
       "id": "spotify",
@@ -551,7 +532,15 @@
           "add": "# HustleCity edition: these work only while the radio menu is held open on the station (Num Lock on).\nmenu_up = Num8\nmenu_down = Num2\nmenu_take = Num6\nmenu_back = Num4\nmenu_pause = Num5\nmenu_previous = Num7\nmenu_next = Num9\nmenu_volume_down = NumMinus\nmenu_volume_up = NumPlus"
         }
       ],
-      "note": "Spotify's own player is not in the pack. The mod's Settings page in the game and its author's readme say how to add it. Sign in yourself."
+      "note": "Spotify's own player is not in the pack. The mod's Settings page in the game and its author's readme say how to add it. Sign in yourself.",
+      "source": "spotify-0.2.0-hustlecity-hc13.zip",
+      "sourceHas": [
+        "HUSTLECITY-CHANGES.md",
+        "plugin/Cargo.lock",
+        "plugin/src/trunk.rs",
+        "plugin/src/boombox.rs",
+        "LICENSE"
+      ]
     },
     {
       "id": "streetnames",
@@ -584,13 +573,18 @@
       "url": "https://github.com/clemthohere/district-logos-always",
       "version": "1.0.0",
       "licence": "GPL-3.0",
-      "proof": "its project page",
+      "proof": "LICENSE in its repository",
       "what": "A logo when you enter a district",
       "look": [
         "vodka/mods/district-logos.dll"
       ],
       "files": [
         "mods/district-logos.dll"
+      ],
+      "source": "districtlogos-1.0.0.zip",
+      "sourceHas": [
+        "Cargo.toml",
+        "LICENSE"
       ]
     }
   ]
