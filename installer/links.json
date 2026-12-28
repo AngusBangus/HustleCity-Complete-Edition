@@ -1,0 +1,461 @@
+{
+  "about": "Mods that have to come from their authors. The installer shows them, opens the page and looks whether they are there. It downloads nothing. docs/SETUP.md is made from this file and pack.json: python3 installer/make_setup.py",
+  "links": [
+    {
+      "name": "VODKA",
+      "author": "skuza and contributors",
+      "what": "Runs the game on the PC. Everything else needs it",
+      "url": "https://github.com/skuza-oss/vodka/releases",
+      "version": "0.9.2",
+      "where": "A folder of its own, outside the game folder.",
+      "settings": "Pick the game folder under Settings, Launcher, Folders. Turn VODKA's own keyboard bindings off, because Truekeys does the keys. Settings, Game, Fixes, Rain fix: off (for Valoria Weather).",
+      "note": "Its authors ask everybody to get it only from them, so it is not in the pack. Compare the download with SHA256SUMS.txt from the same release.",
+      "needed": true,
+      "look": [
+        "vodka/vodka.exe"
+      ]
+    },
+    {
+      "name": ".NET 10 Desktop Runtime, x64",
+      "author": "Microsoft",
+      "what": "The subwoofer needs it",
+      "url": "https://dotnet.microsoft.com/download/dotnet/10.0",
+      "version": "10",
+      "where": "Its own installer.",
+      "settings": "",
+      "note": "",
+      "needed": false,
+      "look": []
+    },
+    {
+      "name": "Leonida Outfitters (Wardrobe Studio)",
+      "author": "SirReborn",
+      "what": "24,000 clothes, hair, tattoos",
+      "url": "https://github.com/SirReborn/leonida-outfitters",
+      "version": "2.3.1",
+      "where": "Its own Install.bat, after all other mods. It builds the clothes from your copy of the game; never copy its files by hand.",
+      "settings": "Pick \"Immersive\" to buy the clothes in the game's shops.",
+      "note": "Keep the unpacked folder. Remove it only with its own Uninstall.bat, or payouts in your save go wrong.",
+      "needed": false,
+      "look": [
+        "vodka/mods/WardrobeStudio.asi"
+      ]
+    },
+    {
+      "name": "Subwoofer++ (MTX)",
+      "author": "Azzerrtix",
+      "what": "Boxes, bass and rattle in the trunk, F8",
+      "url": "https://libertycity.net/files/gta-6/251014-subwoofer-mtx-subwoofer-for-schafter-s.html",
+      "version": "1.5.1",
+      "where": "The mod's own readme says so.",
+      "settings": "Then press \"Add our small changes\" in the installer. It only fits 1.5.1.",
+      "note": "",
+      "needed": false,
+      "look": [
+        "vodka/scripts/mtx_caisson_30.luau"
+      ]
+    },
+    {
+      "name": "Homestead",
+      "author": "seven",
+      "what": "Buy homes, furniture, pets, garages. T on foot",
+      "url": "https://git.gtahub.st/seven/homestead",
+      "version": "0.4.0",
+      "where": "The mod's own readme says so.",
+      "settings": "",
+      "note": "",
+      "needed": false,
+      "look": [
+        "vodka/mods/homestead.dll"
+      ]
+    },
+    {
+      "name": "VI Emotes",
+      "author": "skicarver522 and contributors",
+      "what": "Emote wheel, dances",
+      "url": "https://github.com/skicarver522/VI-Emotes",
+      "version": "2.0.1",
+      "where": "The mod's own readme says so.",
+      "settings": "",
+      "note": "The code may be shared, its dances and music may not, so the whole mod comes from its page.",
+      "needed": false,
+      "look": [
+        "vodka/scripts/vi_emotes.luau"
+      ]
+    },
+    {
+      "name": "Total Pain",
+      "author": "Reality Overlay",
+      "what": "Dives and slow-motion shooting, F3",
+      "url": "https://github.com/realityoverlaystudio/GTA-VI-Total-Pain-MOD",
+      "version": "R61 beta",
+      "where": "Its own setup program.",
+      "settings": "HustleCity turns the dive into Shift + Space twice.",
+      "note": "",
+      "needed": false,
+      "look": [
+        "vodka/mods/TotalPain.dll"
+      ]
+    },
+    {
+      "name": "Fight Club VI",
+      "author": "eyedeuh (Veil Studios)",
+      "what": "Fist fights to join after 10 PM",
+      "url": "https://github.com/eyedeuh/Fight-Club-VI",
+      "version": "0.3.2 beta",
+      "where": "The mod's own readme says so.",
+      "settings": "",
+      "note": "",
+      "needed": false,
+      "look": [
+        "vodka/mods/fight_club.dll"
+      ]
+    },
+    {
+      "name": "Southpaw",
+      "author": "eyedeuh (Veil Studios)",
+      "what": "Jason gets Lucia's kicks and throws",
+      "url": "https://github.com/eyedeuh/SOUTHPAW",
+      "version": "0.2.1",
+      "where": "The mod's own readme says so.",
+      "settings": "",
+      "note": "",
+      "needed": false,
+      "look": [
+        "vodka/mods/Southpaw.asi"
+      ]
+    },
+    {
+      "name": "Brutal Fistfights VI",
+      "author": "Ridz",
+      "what": "Harder melee",
+      "url": "https://libertycity.net/files/gta-6/250326-brutal-fistfights-vi-brutal-fistfights.html",
+      "version": "0.5.6",
+      "where": "The VODKA folder: mods.",
+      "settings": "IncreasePerHit 5, MaximumPercent 35, DurationMs 50.",
+      "note": "",
+      "needed": false,
+      "look": [
+        "vodka/mods/BrutalFistfightsVI.asi"
+      ]
+    },
+    {
+      "name": "Gore VI",
+      "author": "Ridz",
+      "what": "More blood. F11 stops it",
+      "url": "https://libertycity.net/files/gta-6/250328-gorevi-enhanced-dismemberment-and.html",
+      "version": "0.6",
+      "where": "The VODKA folder: mods.",
+      "settings": "Both Chance values 15, CorpseSeconds 240, MaxCorpses 10.",
+      "note": "",
+      "needed": false,
+      "look": [
+        "vodka/mods/GoreVI.asi"
+      ]
+    },
+    {
+      "name": "Muzzle Blast",
+      "author": "AndrewFathMods (Fath)",
+      "what": "Smoke and blast from the muzzle",
+      "url": "https://libertycity.net/files/gta-6/251011-realistic-muzzle-effects.html",
+      "version": "1.2",
+      "where": "The VODKA folder: mods.",
+      "settings": "smoke 0.4, air 0, heat 0. Else it gets in the way of aiming.",
+      "note": "",
+      "needed": false,
+      "look": [
+        "vodka/mods/MuzzleBlast.asi"
+      ]
+    },
+    {
+      "name": "Bullet Impacts",
+      "author": "AndrewFathMods (Fath)",
+      "what": "Better bullet hits",
+      "url": "https://gta6-mods.fr/en/faths-bullet-impacts/",
+      "version": "1.0",
+      "where": "The VODKA folder: mods.",
+      "settings": "",
+      "note": "",
+      "needed": false,
+      "look": [
+        "vodka/mods/BulletImpacts.asi"
+      ]
+    },
+    {
+      "name": "Real Gun Names",
+      "author": "AndrewFathMods (Fath)",
+      "what": "Real names on the guns",
+      "url": "https://libertycity.net/files/gta-6/251010-faths-real-gun-names-real-weapon-names.html",
+      "version": "1.1",
+      "where": "The VODKA folder: scripts.",
+      "settings": "",
+      "note": "",
+      "needed": false,
+      "look": [
+        "vodka/scripts/RealGunNames.luau"
+      ]
+    },
+    {
+      "name": "Enhanced Muzzle Flash",
+      "author": "PXRPLEXUS on its page, Freebuff in its file",
+      "what": "Better muzzle flash",
+      "url": "https://libertycity.net/files/gta-6/250665-enhanced-muzzle-flash-vfx-updated.html",
+      "version": "1.0.1",
+      "where": "The VODKA folder: mods.",
+      "settings": "",
+      "note": "",
+      "needed": false,
+      "look": [
+        "vodka/mods/MuzzleFlash.asi"
+      ]
+    },
+    {
+      "name": "Realistic Guns",
+      "author": "Back2Back",
+      "what": "Real gun sounds that change with distance and rooms",
+      "url": "https://github.com/FnafguyBE/realistic-guns-by-back2back",
+      "version": "11.22",
+      "where": "The mod's own readme says so.",
+      "settings": "",
+      "note": "",
+      "needed": false,
+      "look": [
+        "vodka/scripts/real_guns_sound.luau"
+      ]
+    },
+    {
+      "name": "They Started It",
+      "author": "not known to us",
+      "what": "Hitting back is no crime when they started it",
+      "url": "https://gta6-mods.fr/en/they-started-it-police-arrest-whoever-attacks-you/",
+      "version": "1.0.0",
+      "where": "The VODKA folder: plugins.",
+      "settings": "",
+      "note": "",
+      "needed": false,
+      "look": [
+        "vodka/plugins/they-started-it.asi"
+      ]
+    },
+    {
+      "name": "Quit Freaking Out",
+      "author": "not known to us",
+      "what": "People stop diving away from passing cars",
+      "url": "https://gta6-mods.fr/en/quit-freaking-out/",
+      "version": "no version",
+      "where": "The VODKA folder: scripts.",
+      "settings": "",
+      "note": "",
+      "needed": false,
+      "look": [
+        "vodka/scripts/calmer_npc_vehicle_reactions.luau"
+      ]
+    },
+    {
+      "name": "Valoria Real Vehicles",
+      "author": "Valoria Mods (BSC) and others",
+      "what": "BMW M4, Testarossa, GT3 RS and Taycan",
+      "url": "https://github.com/Biscuitfr/gta6-real-vehicles-pack-valoria",
+      "version": "2.0.0",
+      "where": "The mod's own readme says so.",
+      "settings": "",
+      "note": "One of the four may be shared, but the pack belongs together, so it comes from its page.",
+      "needed": false,
+      "look": [
+        "vodka/mods/VODKA-CarPacks.dll"
+      ]
+    },
+    {
+      "name": "Real Car Logos",
+      "author": "robin00795",
+      "what": "Real badges and names on the cars",
+      "url": "https://github.com/robin00795/gta6-real-car-logos",
+      "version": "1.9",
+      "where": "The mod's own readme says so.",
+      "settings": "",
+      "note": "Only for game build 1.0.2.1.",
+      "needed": false,
+      "look": [
+        "vodka/mods/carswap.dll"
+      ]
+    },
+    {
+      "name": "Flash to Pass",
+      "author": "Nosee (NoseeMods)",
+      "what": "High beams move traffic, Mouse 4",
+      "url": "https://libertycity.net/files/gta-6/250649-nosee-flash-to-pass-headlight-flashing.html",
+      "version": "6.5",
+      "where": "The mod's own readme says so.",
+      "settings": "",
+      "note": "",
+      "needed": false,
+      "look": [
+        "vodka/scripts/nosee_flash_to_pass.luau"
+      ]
+    },
+    {
+      "name": "Garage Lens",
+      "author": "GreyTheImp and contributors",
+      "what": "Car pictures in the garage list",
+      "url": "https://github.com/GreyTheImp/Garage-Lens",
+      "version": "0.5.1",
+      "where": "The mod's own readme says so.",
+      "settings": "",
+      "note": "The code may be shared, its pictures may not.",
+      "needed": false,
+      "look": [
+        "vodka/scripts/GarageLens.luau"
+      ]
+    },
+    {
+      "name": "Sleeping Around, RV Camper",
+      "author": "sjackp",
+      "what": "A camper you can live in",
+      "url": "https://github.com/sjackp/sleeping-around-rv-camper",
+      "version": "0.9.0",
+      "where": "The mod's own readme says so.",
+      "settings": "",
+      "note": "",
+      "needed": false,
+      "look": [
+        "vodka/mods/rvcamp.dll"
+      ]
+    },
+    {
+      "name": "Bayside Safehouse",
+      "author": "sjackp",
+      "what": "The Bayside flat back after chapter 3",
+      "url": "https://github.com/sjackp/bayside-safehouse",
+      "version": "0.1.0",
+      "where": "The mod's own readme says so.",
+      "settings": "",
+      "note": "",
+      "needed": false,
+      "look": [
+        "vodka/mods/BaysideSafehouse.dll"
+      ]
+    },
+    {
+      "name": "Y Hotel Safehouse",
+      "author": "sjackp",
+      "what": "The Y Hotel suite back after chapter 4",
+      "url": "https://github.com/sjackp/y-hotel-safehouse",
+      "version": "0.1.0",
+      "where": "The mod's own readme says so.",
+      "settings": "",
+      "note": "",
+      "needed": false,
+      "look": [
+        "vodka/mods/YHotelSafehouse.dll"
+      ]
+    },
+    {
+      "name": "Sharper Far Textures",
+      "author": "YourDevil54",
+      "what": "Textures stay sharp further away",
+      "url": "https://libertycity.net/files/gta-6/251166-texture-quality-at-close-range-mod-vodka.html",
+      "version": "2.0.0",
+      "where": "The VODKA folder: mods.",
+      "settings": "multiplier 2.",
+      "note": "Two visitors of its page say their scanner flagged it. Look at it yourself before you use it.",
+      "needed": false,
+      "look": [
+        "vodka/mods/vodka_texture_distance.dll"
+      ]
+    },
+    {
+      "name": "No Honor",
+      "author": "noburu",
+      "what": "Your criminal profile stays Professional",
+      "url": "https://github.com/noburuboer/gta6-no-honor",
+      "version": "1.1.0",
+      "where": "The mod's own readme says so.",
+      "settings": "",
+      "note": "",
+      "needed": false,
+      "look": []
+    },
+    {
+      "name": "EatMe",
+      "author": "Vausito",
+      "what": "Order food on the phone",
+      "url": "",
+      "version": "1.0.0",
+      "where": "The mod's own readme says so.",
+      "settings": "",
+      "note": "We found no page of its author for it.",
+      "needed": false,
+      "look": [
+        "vodka/scripts/eatme.luau"
+      ]
+    },
+    {
+      "name": "Tuned Exhaust",
+      "author": "kziox",
+      "what": "Pops, bangs and flames",
+      "url": "",
+      "version": "2.1.1",
+      "where": "The mod's own readme says so.",
+      "settings": "",
+      "note": "We found no page of its author for it.",
+      "needed": false,
+      "look": [
+        "vodka/scripts/kz_exhaust.luau"
+      ]
+    },
+    {
+      "name": "Lights Out",
+      "author": "bside",
+      "what": "Night vision goggles, hold Left",
+      "url": "",
+      "version": "1.0.0",
+      "where": "The mod's own readme says so.",
+      "settings": "",
+      "note": "We found no page of its author for it.",
+      "needed": false,
+      "look": [
+        "vodka/mods/LightsOut.asi"
+      ]
+    },
+    {
+      "name": "Realistic Rain on Glass",
+      "author": "Mixmad",
+      "what": "Drops on the glass that move with your speed",
+      "url": "",
+      "version": "1.0",
+      "where": "The mod's own readme says so.",
+      "settings": "",
+      "note": "We found no page of its author for it. Take it out before you update VODKA.",
+      "needed": false,
+      "look": []
+    },
+    {
+      "name": "Brakes",
+      "author": "not known to us",
+      "what": "Four brake kits in the car shop",
+      "url": "",
+      "version": "0.1.3",
+      "where": "The mod's own readme says so.",
+      "settings": "",
+      "note": "We found no page for it.",
+      "needed": false,
+      "look": [
+        "vodka/plugins/Brakes.asi"
+      ]
+    },
+    {
+      "name": "Enhanced Penetration",
+      "author": "Freebuff in its file",
+      "what": "Bullets go through thin cover",
+      "url": "",
+      "version": "1.2.1",
+      "where": "The mod's own readme says so.",
+      "settings": "",
+      "note": "We found no page for it.",
+      "needed": false,
+      "look": [
+        "vodka/mods/Penetration.asi"
+      ]
+    }
+  ]
+}

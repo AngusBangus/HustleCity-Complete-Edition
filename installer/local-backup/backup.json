@@ -1,0 +1,131 @@
+{
+  "about": "The backup of your own setup, for your own PC. Everything goes in, progress and saves too, but for what stands under never. Never upload what it makes.",
+  "edition": "Backup of this setup",
+  "gameBuild": "1.0.2.1",
+  "gameExe": "game_scarlett_master.exe",
+  "gameExeTimestamp": 1794606036,
+  "closed": [
+    "vodka",
+    "vodka-launcher",
+    "game_scarlett_master",
+    "soloist",
+    "MixSub++",
+    "MixeurSchafter"
+  ],
+  "roots": [
+    {
+      "root": "vodka",
+      "skipFolders": [
+        "_backups/",
+        "logs/",
+        "plugins/spotify_radio/soloist/data/",
+        "plugins/spotify_radio/soloist/cache/"
+      ],
+      "never": [
+        {
+          "why": "Spotify login and cache",
+          "files": [
+            "plugins/spotify_radio/soloist/client_id.txt",
+            "plugins/spotify_radio/soloist/library.json",
+            "plugins/spotify_radio/**/auth.json",
+            "plugins/spotify_radio/**/session*.json",
+            "plugins/spotify_radio/**/credentials*",
+            "plugins/spotify_radio/**/credentials/**",
+            "plugins/spotify_radio/**/*token*",
+            "plugins/spotify_radio/**/api_key*",
+            "plugins/spotify_radio/**/*device_id",
+            "plugins/spotify_radio/**/dump*.bin",
+            "plugins/spotify_radio/**/*cookie*"
+          ]
+        },
+        {
+          "why": "logs and traces of a running game",
+          "files": [
+            "*.log",
+            "*.lock",
+            "*.pid",
+            "*.dmp",
+            "**/__pycache__/**"
+          ]
+        }
+      ],
+      "progress": [
+        "**/.data/**",
+        "**/vise.storage*",
+        "/data/**",
+        "mods/Homestead/homestead-*.tsv",
+        "mods/FightClub/beaten.txt",
+        "mods/FightClub/recent.txt",
+        "mods/FightClub/record.ini",
+        "mods/WorldOutfits.state",
+        "plugins/Kerosene/*state*.ini",
+        "plugins/Kerosene/restore_point.ini",
+        "plugins/modmee_*_*.txt",
+        "plugins/modmee_character.txt",
+        "plugins/modmee_saved/**",
+        "plugins/modmee_iris/**"
+      ]
+    },
+    {
+      "root": "game",
+      "only": [
+        "/truekeys*",
+        "/bindings.ini",
+        "pack/wardrobe000/**"
+      ],
+      "skipFolders": [
+        "Data/",
+        "_Redist/"
+      ],
+      "never": [
+        {
+          "why": "logs and traces of a running game",
+          "files": [
+            "truekeys-run*",
+            "*.log"
+          ]
+        }
+      ]
+    },
+    {
+      "root": "saves",
+      "skipFolders": [],
+      "never": [
+        {
+          "why": "logs and traces of a running game",
+          "files": [
+            "*.log",
+            "*.lock"
+          ]
+        }
+      ],
+      "progress": [
+        "**"
+      ]
+    },
+    {
+      "root": "launcher",
+      "only": [
+        "*.json",
+        "*.ini",
+        "*.toml"
+      ],
+      "skipFolders": [
+        "logs/",
+        "EBWebView/",
+        "cache/"
+      ],
+      "never": [
+        {
+          "why": "anything that sounds like a login",
+          "files": [
+            "*token*",
+            "*credential*",
+            "*cookie*",
+            "auth*"
+          ]
+        }
+      ]
+    }
+  ]
+}

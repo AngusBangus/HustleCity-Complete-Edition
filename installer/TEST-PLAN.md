@@ -1,27 +1,31 @@
-# Test plan, for 47
+# Test plan
 
-Only after Angus said 0.2.0 is stable. Game and launcher closed. Stop at the first surprise and write it down.
+The C# and the PowerShell were written on a machine without Windows and have **never been compiled or run**. Expect small build errors first. Game and launcher closed. Stop at the first surprise.
 
-The C# and the PowerShell have **never been compiled or run**: they were written on a machine without Windows. Expect small build errors first.
+## The backup first
 
-1. **Look first.** `build.ps1 -List`. It writes nothing outside TEMP.
-   - "SELF TEST GOOD" must be there.
-   - A file "setup.json does not know": give it a mod or a reason to stay out. Do not widen a pattern just to get through.
-   - A personal thing found: take it out of the file, or leave the file out. `allowText` only for a proven false alarm; read the line yourself.
-   - Add his e-mail addresses: `-AlsoLookFor 'a@b.c','d@e.f'`. Never write them into the repo.
-   - "No file found for: Truekeys" means its files have another name: look in the game folder, fix the rule.
-2. **Build.** `build.ps1` (with `-OutfittersZip <file>` if he has the 2.3.1 zip). Expect about 4.4 GB of files in 3 parts, each under 1.9 GB.
-3. **Read `manifest.json`:** no `.data`, `credentials`, `token`, `.rpf`, `.log`. Open one part and look around.
-4. **Into empty folders** (not his game):
+1. `local-backup\backup.ps1 -To <other drive> -List`: "SELF TEST GOOD" must be there. No Spotify `data`, `cache`, `auth.json`, `credentials` in it.
+2. Without `-List`. Then **Check my files** in the program it made: all good.
+3. Put it back into a **copy** of the VODKA folder, never first into the real one: change one `.ini`, delete one `.dll`, Put it back, compare hashes, Undo that. The program also knows the real saves folder: leave the tick for saves and progress off in this test.
+
+## The public pack
+
+4. `build.ps1 ... -List`.
+   - "not in its author's download": another version, or a file we changed. Find out which. Do not just add it to `changed`.
+   - "no .ini in its download": start that mod once in a clean folder and see what it writes.
+   - A personal thing: take it out of the file. `-FalseAlarm` only after reading the line.
+   - Truekeys: are all its files in the game folder called `truekeys*`? If not, name them in `gameFiles`.
+   - HustleCity's wheel opens VISE on Home and Kerosene on F4 in this edition (`edit` in `pack.json`).
+5. Build. Read `manifest.json`. Unpack a part and search it for names yourself, too.
+6. **A clean setup:** a new folder with VODKA from its own page and nothing else, and an empty folder as the game folder.
    ```
-   $t = 'E:\Projects\HustleCity\complete-test'; mkdir "$t\VODKA","$t\game"
-   $p = Start-Process .\HustleCity-Complete-Edition.exe "/install /vodka $t\VODKA /game $t\game /log $t\1.txt" -Wait -PassThru; $p.ExitCode
-   $p = Start-Process .\HustleCity-Complete-Edition.exe "/check /vodka $t\VODKA /game $t\game /log $t\2.txt" -Wait -PassThru; $p.ExitCode
+   $p = Start-Process .\HustleCity-Complete-Edition.exe "/install /vodka C:\t\VODKA /game C:\t\game /log C:\t\1.txt" -Wait -PassThru; $p.ExitCode
+   $p = Start-Process .\HustleCity-Complete-Edition.exe "/check /vodka C:\t\VODKA /game C:\t\game /log C:\t\2.txt" -Wait -PassThru; $p.ExitCode
    ```
-   Both 0. Then compare with the real folder by `Get-FileHash`, ten files of ten mods.
-5. **The window:** start the `.exe` by hand, pick the test folders, Check my files, change one `.ini`, delete one `.dll`, check again, Install again: only those come back.
-6. **Start the game** from the test folder, with a spare save: VISE, ViceHook and Truekeys load, no `[ERROR]` in `vise.log`, wheel, phone, one car of Valoria, one sound of the subwoofer, rain on glass. Leonida Outfitters is not in there: that is right.
-7. **Uninstall** with `/uninstall`: only `_backups`, and files the game wrote itself, are left.
-8. **Over a filled folder:** copy the test VODKA, install over it, uninstall, compare all hashes with before.
-9. **His real folder:** only "Check my files", which reads and nothing else. No install there.
-10. **Online:** ask Angus first. Then a **draft** release in this private repo with the `.exe`, all parts, `manifest.json`, `BY-HAND.txt` and `SHA256SUMS.txt`. Download it once and compare the sums.
+   Both 0.
+7. **The window:** From their authors (every page opens, "There?" is right), Check, change an `.ini` and delete a `.dll`, Install again: the `.dll` comes back, the `.ini` stays.
+8. **In the game,** with a spare save: VISE on Home, Kerosene on F4, wheel, phone, slide, sit, sirens, street names, snow, and every key in docs/KEYS.md that belongs to a packed mod. No `[ERROR]` in `vise.log`.
+9. **Linked mods:** put in two from their pages, then Add our small changes: only the known version is changed.
+10. **Uninstall** while one file is held open: it is named, the rest goes. Close it, once more: only `_backups` and files the game wrote are left.
+11. **Follow docs/SETUP.md** from the top as if you knew nothing. Every sentence that does not fit gets changed.
+12. Nothing goes online before the owner of this repo says so. Then a draft release: `.exe`, all parts, `sources.zip`, `manifest.json`, `SETUP.txt`, `SHA256SUMS.txt`.

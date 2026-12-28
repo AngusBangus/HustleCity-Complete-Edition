@@ -12,7 +12,6 @@ If your name is missing or wrong, tell us and we correct it.
 | **wShimp and the Perpetuity contributors** | [Perpetuity](https://github.com/wShimp/Perpetuity): the rivals who remember you are adapted from it | MIT |
 | **Keiran Ross** | [Sorry Officer!](https://github.com/keiranross/SorryOfficer): the traffic stops are a changed version of it | GPL-3.0, and so is our version |
 | **1FalseMemory** | [Outfit-Bag](https://github.com/1FalseMemory/Outfit-Bag): the outfit bag, its bags and its bag charms. The script is changed by us | MIT |
-| **noburu** | [No Honor](https://github.com/noburuboer/gta6-no-honor). Only in this private edition | MIT |
 | **Jeremy Tribby and the Barlow Project Authors** | [Barlow Semi Condensed](https://github.com/jpt/barlow), the letters on our pages | SIL Open Font License 1.1 |
 | **letilav0** | [VISE](https://github.com/letilav0/VISE), which runs our scripts | MIT |
 
@@ -32,7 +31,7 @@ Ideas we took, with no code: **DutchxArms** (K9-VI, the police dog), **Maxello1*
 
 **Cars:** Azzerrtix (Subwoofer++), BSC of Valoria Mods with Kagasaki, Ricy, VTDAT23 and others (Valoria Real Vehicles), robin00795 (Real Car Logos), Mixmad (Realistic Rain on Glass), kziox (Tuned Exhaust), Nosee (Flash to Pass), LoronsoDev (Auto Indicators), GreyTheImp and contributors (Garage Lens), Tokochev23 (Realistic Trunks).
 
-**Homes, jobs, food, weather:** seven (Homestead), sjackp (RV Camper, Bayside Safehouse, Y Hotel Safehouse), SIEMIPIER (Bank Heist Mod), Vausito (EatMe), BSC and kGierek (Valoria Weather).
+**Homes, jobs, food, weather:** noburu ([No Honor](https://github.com/noburuboer/gta6-no-honor)), seven (Homestead), sjackp (RV Camper, Bayside Safehouse, Y Hotel Safehouse), SIEMIPIER (Bank Heist Mod), Vausito (EatMe), BSC and kGierek (Valoria Weather).
 
 **Radio, streets, picture:** MenfaMAN (Spotify for GTA VI), DarthPotato (Street Names), clemtho (District Logos), YourDevil54 (Sharper Far Textures).
 

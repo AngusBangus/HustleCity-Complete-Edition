@@ -2,48 +2,43 @@
 
 <h1 align="center">HustleCity: Complete Edition</h1>
 
-<p align="center"><b>HustleCity and about fifty other mods for GTA VI on PC</b></p>
+<p align="center"><b>HustleCity and the mods we play it with, for GTA VI on PC</b><br>Single player only. Free.</p>
 
-<p align="center"><a href="docs/START-HERE.md">Start here</a> &nbsp;·&nbsp; <a href="docs/KEYS.md">Keys</a> &nbsp;·&nbsp; <a href="docs/MODS.md">All mods and authors</a> &nbsp;·&nbsp; <a href="docs/WHATS-NEXT.md">What comes next</a></p>
+<p align="center"><a href="docs/SETUP.md">Set it up</a> &nbsp;·&nbsp; <a href="docs/KEYS.md">Keys</a> &nbsp;·&nbsp; <a href="docs/CREDITS.md">Credits</a> &nbsp;·&nbsp; <a href="docs/MODS.md">All mods</a> &nbsp;·&nbsp; <a href="docs/WHATS-NEXT.md">What comes next</a></p>
 
-This repo describes the whole setup. **There are no mod files and no installer in it yet.** Those come once the build is stable.
+## Made by many people
 
-## What is in here
+This edition is only possible because other people made their mods and share them. HustleCity is built on **VICEHUSTLING by sylvester**. VODKA by **skuza** and many others runs the game, **letilav0**'s VISE and **Ethan Aldrich**'s ViceHook load the mods, **FiveNine**'s Truekeys does the keys, and Kerosene is by **ACDevkit**. Everybody else is in the [credits](docs/CREDITS.md). If you like a mod, visit its page and tell its author.
 
-| Page | What is on it |
+**Your mod is here and you want it out, or your name is wrong?** Open an issue and we put it right.
+
+## What you get
+
+| | |
 |---|---|
-| **[START-HERE](docs/START-HERE.md)** | How to find your way in this repo, and what the words mean |
-| **[KEYS](docs/KEYS.md)** | Every key and what it does |
-| **[MODS](docs/MODS.md)** | Every mod, who made it, what was changed, what was taken out and why |
-| **[HUSTLECITY](docs/HUSTLECITY.md)** | What the HustleCity mod does |
-| **[WHATS-NEXT](docs/WHATS-NEXT.md)** | What is broken and what comes next |
-| **[sheets](docs/sheets/)** | Bugs, tests and ideas |
-| **[art](art/)** | The pictures |
+| **One installer** | HustleCity and the mods whose licence lets us pass them on, with settings that fit together. It checks every file, keeps what it replaces, and takes everything out again |
+| **Links for the rest** | Mods we may not pass on come from their authors' own pages. The installer shows them, opens the page and sees whether they are there. It downloads nothing |
+| **[A guide](docs/SETUP.md)** | From an empty folder to the whole edition, step by step |
+| **[The keys](docs/KEYS.md)** | Every key, so that no two mods fight over one |
+
+Not in it: the game, VODKA, anybody's saves.
+
+## What to expect
+
+It is a beta, put together by players. It is made for game build 1.0.2.1, keyboard and mouse. Some things are broken: [the known bugs](docs/sheets/bugs.md). Back up your saves before you start. We promise nothing.
+
+The installer is not signed, so Windows warns about it. [SETUP](docs/SETUP.md) says how to check what you downloaded.
+
+**There is no release yet.** The installer is [ready to be built](installer/README.md) and comes once the build is stable.
+
+## HustleCity
+
+Start with a phone and a few grams, end up running the city. Customers text you, you build corners, a crew, trap houses and labs, wash the money, fight for blocks, and deal with rivals and police who remember you. [Everything it does](docs/HUSTLECITY.md).
+
+<p align="center"><img src="art/app.png" alt="Four pages of the TRAP app" width="100%"></p>
 
 ## The keys
 
 <p align="center"><a href="docs/KEYS.md"><img src="art/all-keys.png" alt="Every key in use, on a keyboard" width="100%"></a></p>
 
-## HustleCity
-
-Start with a phone and a few grams, end up running the city. Customers text you, you build corners, a crew, trap houses and labs, wash the money, fight for blocks, and deal with rivals and police who remember you.
-
-<p align="center"><img src="art/app.png" alt="Four pages of the TRAP app" width="100%"></p>
-
-## All the mods
-
-The author is in brackets. No brackets means the mod's own files name nobody. Versions, links, licences and what each one does: **[MODS](docs/MODS.md)**.
-
-| | |
-|---|---|
-| **The base** | VODKA (skuza), VISE (letilav0), ViceHook (Ethan Aldrich), Truekeys (FiveNine), Kerosene (ACDevkit and contributors) |
-| **Our own** | HustleCity (built on VICEHUSTLING by sylvester), its rivals (wShimp, from Perpetuity), its police stops (Keiran Ross, from Sorry Officer!), the idea for its police dog (DutchxArms, from K9-VI), Angus Speedo |
-| **Police and street** | They Started It, VIbrant (Proper), Quit Freaking Out, Realistic Traffic and Pedestrian Density |
-| **Fighting and guns** | Total Pain, Fight Club VI (eyedeuh), Selector (eyedeuh), Southpaw (eyedeuh), Brutal Fistfights VI, Gore VI, Muzzle Blast (Fath), Enhanced Muzzle Flash, Enhanced Penetration, Bullet Impacts, Gun Echo, Fire Rate Fix (kGierek), Real Gun Names, Lights Out (bside) |
-| **Moving and emotes** | Slide (undefined20m), VI Emotes, Sit Anywhere, Sprint Indoors and Hotel Fast Travel |
-| **Clothes and looks** | Leonida Outfitters (SirReborn), Outfit Bag, Extended Trunk Outfits, Back Seat Bags, Modmee Character Editor (Modmee contributors), Wear Hat, Mask and Glasses Together |
-| **Cars** | Subwoofer++ MTX (Azzerrtix), Tuned Exhaust (kziox), Flash to Pass (Nosee), Auto Indicators (LoronsoDev), Brakes, Garage Lens, Realistic Trunks, Sleeping Around RV Camper (sjackp), Valoria Real Vehicles (Valoria Mods), Realistic Rain on Glass (Mixmad) |
-| **Homes, jobs, food** | Homestead (seven), Bank Heist Mod, EatMe (Vausito) |
-| **Radio, streets, picture** | Spotify for GTA VI (MenfaMAN), Street Names (darthpotato), District Logos, Sharper Far Textures |
-
-<sub>Fan-made, not by Rockstar Games or Take-Two Interactive.</sub>
+<sub>Fan-made. Not made or endorsed by Rockstar Games or Take-Two Interactive. Each mod keeps its own licence; HustleCity is CC BY-NC 4.0, so never sell any of this.</sub>

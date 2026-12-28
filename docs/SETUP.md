@@ -1,0 +1,371 @@
+# Setting it up
+
+From nothing to the whole edition. Take your time: the first four steps are enough to play.
+
+## 1. What you need
+
+- GTA VI for PC, build **1.0.2.1**, your own copy. Nothing of the game is in here
+- Windows 10 or 11, 64 bit
+- NVIDIA RTX or AMD RX 6000 and newer, 8 GB of video memory: what VODKA asks for
+- Keyboard and mouse with a number pad
+- Single player only
+
+**Back up your saves first.** They are in `%LOCALAPPDATA%\larp\data`.
+
+## 2. VODKA
+
+### VODKA
+
+Runs the game on the PC. Everything else needs it.
+
+- Author: skuza and contributors
+- Page: https://github.com/skuza-oss/vodka/releases
+- Version we use: 0.9.2
+- Where it goes: A folder of its own, outside the game folder.
+- Settings: Pick the game folder under Settings, Launcher, Folders. Turn VODKA's own keyboard bindings off, because Truekeys does the keys. Settings, Game, Fixes, Rain fix: off (for Valoria Weather).
+- Its authors ask everybody to get it only from them, so it is not in the pack. Compare the download with SHA256SUMS.txt from the same release.
+
+Start the game once with VODKA alone. If that does not work, mods will not mend it.
+
+## 3. The pack
+
+1. Put `HustleCity-Complete-Edition.exe` and all `.partN.zip` files from the release into one folder.
+2. Close the game and the launcher. Start the `.exe`, check the two folders, **Install**.
+3. Start the game. `Home` opens VISE, `F4` Kerosene, `Mouse 5` HustleCity's wheel. All keys: [KEYS](KEYS.md).
+
+If VICEHUSTLING is installed, uninstall it first: HustleCity is built on it, and the two cannot run together.
+
+Settings files you already have stay yours. That goes for `truekeys.ini` in the game folder too: to get the keys of this edition, move your own away and press **Install** again.
+
+**Windows will warn you**: the program is not signed. Compare it with `SHA256SUMS.txt` from the release (`Get-FileHash` in PowerShell) and decide for yourself. Leave your protection on. If your antivirus names a file, stop and tell us.
+
+**Uninstall** in the same window puts everything back. In the game, take the extra bags out of your trunks first (Realistic Trunks). If the power goes out in the middle, the next Install or Uninstall repairs it.
+
+### What is in the pack
+
+| Mod | Version | Author | Licence | Changed by us |
+|---|---|---|---|---|
+| [VISE](https://github.com/letilav0/VISE) | 1.1.0 | letilav0 | MIT | Settings only |
+| [ViceHook](https://github.com/0x000NULL/vicehook) | 0.31.0 | Ethan Aldrich (0x000NULL) | MIT | Our own build of 0.31.0 |
+| [Truekeys](https://github.com/FiveNine/truekeys) | 0.5.2 | FiveNine | GPL-3.0 | truekeys.ini: our key setup |
+| [Kerosene](https://github.com/ACDevkit/Kerosene) | 0.15.0-alpha | ACDevkit and contributors | MIT |  |
+| HustleCity | 0.2.0 | built on VICEHUSTLING by sylvester; CREDITS.txt names everybody | CC-BY-NC-4.0; the traffic stops in it GPL-3.0 |  |
+| [Outfit-Bag, the bags and charms](https://github.com/1FalseMemory/Outfit-Bag) | 2.0.0 | 1FalseMemory | MIT |  |
+| [VIbrant](https://github.com/properrrr/VIbrant) | 0.15.7 | Proper | GPL-3.0 |  |
+| [Realistic Traffic and Pedestrian Density](https://libertycity.net/files/gta-6/251481-realistic-traffic-pedestrian-density.html) | 0.9.0 | 204lama | MIT |  |
+| [Fire Rate Fix](https://github.com/kGierek/fire-rate-fix) | 1.0.0 | kGierek (lagman) | GPL-3.0 | Settings only |
+| [Slide](https://github.com/undefined20m/slide-mod-vi) | 0.36.0 | undefined20m | MIT | No slide while the phone is out; it tells our roll when a slide begins |
+| [Sit Anywhere](https://github.com/sifou1234-CLOUD/SitAnywhere) | 5.3-ground | sifou1234-CLOUD and contributors | MIT | Settings only |
+| [Sprint Indoors and Hotel Fast Travel](https://gitlab.com/Derksniff/gta6-sprint-indoors-hotel-fast-travel) | 1.0.0 | Derksniff and contributors | MIT |  |
+| [Extended Trunk Outfits](https://github.com/Vausito/extended-trunk-outfits) | 1.0.1 | Vausito | MIT |  |
+| [Back Seat Bags](https://github.com/ZBGC/Back-Seat-Bags) | 1.0.0 | ZBGC | MIT |  |
+| [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) | 0.42.4 | Modmee contributors | GPL-3.0 |  |
+| [Wear Hat, Mask and Glasses Together](https://github.com/Yuskay0/Wear-Hat-Mask-Glasses-Together-GTA-VI) | 1.0.0 | Yuskay0 | MIT |  |
+| [Auto Indicators](https://github.com/LoronsoDev/gta6-vise-mods) | 1.0.2 | LoronsoDev | MIT |  |
+| [Realistic Trunks](https://github.com/Tokochev23/realistic-trunks) | 1.0.0 | Tokochev23 | MIT |  |
+| [Bank Heist Mod](https://github.com/SIEMIPIER/Bank-Heist-Mod) | 1.0.1 | SIEMIPIER | MIT |  |
+| [Valoria Weather, Noel](https://github.com/Biscuitfr/Valoria-Weather) | 0.4.4 | BSC (Valoria), from Dynamic Weather and Seasons by lagman (kGierek) | GPL-3.0 | Settings only |
+| [Spotify for GTA VI](https://github.com/MenfaMAN/gta-vi-spotify-radio) | 0.2.0 | MenfaMAN | AGPL-3.0 | Number pad keys in the radio menu, only your own playlists, bass and rattle for the subwoofer. Our source is beside the parts |
+| [Street Names](https://github.com/DarthPotato/street-names) | 0.7.3 | DarthPotato | MIT | Settings only |
+| [District Logos](https://github.com/clemthohere/district-logos-always) | 1.0.0 | clemtho (clemthohere) | GPL-3.0 |  |
+
+The licence texts are in `Complete Edition\licenses` in your VODKA folder. The source code that the GPL and AGPL ask for is in `HustleCity-Complete-Edition.sources.zip` beside the parts.
+
+Good to know:
+
+- **VISE:** VISE brings its own keyboard plugin, vise-mnk. It is left out, because Truekeys does the keys.
+- **Outfit-Bag, the bags and charms:** The script itself comes changed with HustleCity.
+- **Realistic Trunks:** Take the extra bags out before you remove it.
+- **Valoria Weather, Noel:** VODKA has a weather fix of its own. With this mod: launcher, Settings, Game, Fixes, Rain fix off.
+- **Spotify for GTA VI:** Spotify's own player is not in the pack. The mod's Settings page in the game and its author's readme say how to add it. Sign in yourself.
+
+## 4. .NET 10
+
+### .NET 10 Desktop Runtime, x64
+
+The subwoofer needs it.
+
+- Author: Microsoft
+- Page: https://dotnet.microsoft.com/download/dotnet/10.0
+- Version we use: 10
+- Where it goes: Its own installer.
+
+## 5. The mods from their authors
+
+These may not be passed on, or we could not find out. Please get them from the pages below, the way each page wants it: that way their authors see that you use them. All of them are optional. One at a time, and a look into the game after each.
+
+In the installer, **From their authors...** shows this list, opens the page and looks whether the mod is there. It downloads nothing.
+
+We use the version named here. A newer one may be better or may not fit; our changes only go onto the version named.
+
+### Subwoofer++ (MTX)
+
+Boxes, bass and rattle in the trunk, F8.
+
+- Author: Azzerrtix
+- Page: https://libertycity.net/files/gta-6/251014-subwoofer-mtx-subwoofer-for-schafter-s.html
+- Version we use: 1.5.1
+- Where it goes: The mod's own readme says so.
+- Settings: Then press "Add our small changes" in the installer. It only fits 1.5.1.
+
+### Homestead
+
+Buy homes, furniture, pets, garages. T on foot.
+
+- Author: seven
+- Page: https://git.gtahub.st/seven/homestead
+- Version we use: 0.4.0
+- Where it goes: The mod's own readme says so.
+
+### VI Emotes
+
+Emote wheel, dances.
+
+- Author: skicarver522 and contributors
+- Page: https://github.com/skicarver522/VI-Emotes
+- Version we use: 2.0.1
+- Where it goes: The mod's own readme says so.
+- The code may be shared, its dances and music may not, so the whole mod comes from its page.
+
+### Total Pain
+
+Dives and slow-motion shooting, F3.
+
+- Author: Reality Overlay
+- Page: https://github.com/realityoverlaystudio/GTA-VI-Total-Pain-MOD
+- Version we use: R61 beta
+- Where it goes: Its own setup program.
+- Settings: HustleCity turns the dive into Shift + Space twice.
+
+### Fight Club VI
+
+Fist fights to join after 10 PM.
+
+- Author: eyedeuh (Veil Studios)
+- Page: https://github.com/eyedeuh/Fight-Club-VI
+- Version we use: 0.3.2 beta
+- Where it goes: The mod's own readme says so.
+
+### Southpaw
+
+Jason gets Lucia's kicks and throws.
+
+- Author: eyedeuh (Veil Studios)
+- Page: https://github.com/eyedeuh/SOUTHPAW
+- Version we use: 0.2.1
+- Where it goes: The mod's own readme says so.
+
+### Brutal Fistfights VI
+
+Harder melee.
+
+- Author: Ridz
+- Page: https://libertycity.net/files/gta-6/250326-brutal-fistfights-vi-brutal-fistfights.html
+- Version we use: 0.5.6
+- Where it goes: The VODKA folder: mods.
+- Settings: IncreasePerHit 5, MaximumPercent 35, DurationMs 50.
+
+### Gore VI
+
+More blood. F11 stops it.
+
+- Author: Ridz
+- Page: https://libertycity.net/files/gta-6/250328-gorevi-enhanced-dismemberment-and.html
+- Version we use: 0.6
+- Where it goes: The VODKA folder: mods.
+- Settings: Both Chance values 15, CorpseSeconds 240, MaxCorpses 10.
+
+### Muzzle Blast
+
+Smoke and blast from the muzzle.
+
+- Author: AndrewFathMods (Fath)
+- Page: https://libertycity.net/files/gta-6/251011-realistic-muzzle-effects.html
+- Version we use: 1.2
+- Where it goes: The VODKA folder: mods.
+- Settings: smoke 0.4, air 0, heat 0. Else it gets in the way of aiming.
+
+### Bullet Impacts
+
+Better bullet hits.
+
+- Author: AndrewFathMods (Fath)
+- Page: https://gta6-mods.fr/en/faths-bullet-impacts/
+- Version we use: 1.0
+- Where it goes: The VODKA folder: mods.
+
+### Real Gun Names
+
+Real names on the guns.
+
+- Author: AndrewFathMods (Fath)
+- Page: https://libertycity.net/files/gta-6/251010-faths-real-gun-names-real-weapon-names.html
+- Version we use: 1.1
+- Where it goes: The VODKA folder: scripts.
+
+### Enhanced Muzzle Flash
+
+Better muzzle flash.
+
+- Author: PXRPLEXUS on its page, Freebuff in its file
+- Page: https://libertycity.net/files/gta-6/250665-enhanced-muzzle-flash-vfx-updated.html
+- Version we use: 1.0.1
+- Where it goes: The VODKA folder: mods.
+
+### Realistic Guns
+
+Real gun sounds that change with distance and rooms.
+
+- Author: Back2Back
+- Page: https://github.com/FnafguyBE/realistic-guns-by-back2back
+- Version we use: 11.22
+- Where it goes: The mod's own readme says so.
+
+### They Started It
+
+Hitting back is no crime when they started it.
+
+- Author: not known to us
+- Page: https://gta6-mods.fr/en/they-started-it-police-arrest-whoever-attacks-you/
+- Version we use: 1.0.0
+- Where it goes: The VODKA folder: plugins.
+
+### Quit Freaking Out
+
+People stop diving away from passing cars.
+
+- Author: not known to us
+- Page: https://gta6-mods.fr/en/quit-freaking-out/
+- Version we use: no version
+- Where it goes: The VODKA folder: scripts.
+
+### Valoria Real Vehicles
+
+BMW M4, Testarossa, GT3 RS and Taycan.
+
+- Author: Valoria Mods (BSC) and others
+- Page: https://github.com/Biscuitfr/gta6-real-vehicles-pack-valoria
+- Version we use: 2.0.0
+- Where it goes: The mod's own readme says so.
+- One of the four may be shared, but the pack belongs together, so it comes from its page.
+
+### Real Car Logos
+
+Real badges and names on the cars.
+
+- Author: robin00795
+- Page: https://github.com/robin00795/gta6-real-car-logos
+- Version we use: 1.9
+- Where it goes: The mod's own readme says so.
+- Only for game build 1.0.2.1.
+
+### Flash to Pass
+
+High beams move traffic, Mouse 4.
+
+- Author: Nosee (NoseeMods)
+- Page: https://libertycity.net/files/gta-6/250649-nosee-flash-to-pass-headlight-flashing.html
+- Version we use: 6.5
+- Where it goes: The mod's own readme says so.
+
+### Garage Lens
+
+Car pictures in the garage list.
+
+- Author: GreyTheImp and contributors
+- Page: https://github.com/GreyTheImp/Garage-Lens
+- Version we use: 0.5.1
+- Where it goes: The mod's own readme says so.
+- The code may be shared, its pictures may not.
+
+### Sleeping Around, RV Camper
+
+A camper you can live in.
+
+- Author: sjackp
+- Page: https://github.com/sjackp/sleeping-around-rv-camper
+- Version we use: 0.9.0
+- Where it goes: The mod's own readme says so.
+
+### Bayside Safehouse
+
+The Bayside flat back after chapter 3.
+
+- Author: sjackp
+- Page: https://github.com/sjackp/bayside-safehouse
+- Version we use: 0.1.0
+- Where it goes: The mod's own readme says so.
+
+### Y Hotel Safehouse
+
+The Y Hotel suite back after chapter 4.
+
+- Author: sjackp
+- Page: https://github.com/sjackp/y-hotel-safehouse
+- Version we use: 0.1.0
+- Where it goes: The mod's own readme says so.
+
+### Sharper Far Textures
+
+Textures stay sharp further away.
+
+- Author: YourDevil54
+- Page: https://libertycity.net/files/gta-6/251166-texture-quality-at-close-range-mod-vodka.html
+- Version we use: 2.0.0
+- Where it goes: The VODKA folder: mods.
+- Settings: multiplier 2.
+- Two visitors of its page say their scanner flagged it. Look at it yourself before you use it.
+
+### No Honor
+
+Your criminal profile stays Professional.
+
+- Author: noburu
+- Page: https://github.com/noburuboer/gta6-no-honor
+- Version we use: 1.1.0
+- Where it goes: The mod's own readme says so.
+
+### Without a page
+
+We use these too, but know no page of the author. We neither pack nor link them.
+
+- **EatMe** 1.0.0 (Vausito): order food on the phone
+- **Tuned Exhaust** 2.1.1 (kziox): pops, bangs and flames
+- **Lights Out** 1.0.0 (bside): night vision goggles, hold left
+- **Realistic Rain on Glass** 1.0 (Mixmad): drops on the glass that move with your speed
+- **Brakes** 0.1.3 (not known to us): four brake kits in the car shop
+- **Enhanced Penetration** 1.2.1 (Freebuff in its file): bullets go through thin cover
+
+## 6. Our small changes
+
+Press **Add our small changes** once the mods are in. It changes only the files of a version it knows, and **Uninstall** takes the changes out again.
+
+- **Subwoofer++ (MTX) 1.5.1:** Spotify plays through the box, muffled sound from outside, a trunk lid that rattles, a new menu (only if the installer you have carries it)
+- **EatMe 1.0.0:** eating from the wheel (only if the installer you have carries it)
+- **Tuned Exhaust 2.1.1:** our changes (only if the installer you have carries it)
+- **Realistic Guns 11.22:** our changes (only if the installer you have carries it)
+- **VI Emotes 2.0.1:** mouse, names, a bigger wheel (only if the installer you have carries it)
+- **Brutal Fistfights VI 0.5.6:** toned down (settings)
+- **Gore VI 0.6:** toned down (settings)
+- **Muzzle Blast 1.2:** less smoke in front of the sight (settings)
+
+## 7. Leonida Outfitters, last
+
+### Leonida Outfitters (Wardrobe Studio)
+
+24,000 clothes, hair, tattoos.
+
+- Author: SirReborn
+- Page: https://github.com/SirReborn/leonida-outfitters
+- Version we use: 2.3.1
+- Where it goes: Its own Install.bat, after all other mods. It builds the clothes from your copy of the game; never copy its files by hand.
+- Settings: Pick "Immersive" to buy the clothes in the game's shops.
+- Keep the unpacked folder. Remove it only with its own Uninstall.bat, or payouts in your save go wrong.
+
+## If something is wrong
+
+1. Installer, **Check my files**.
+2. Take the last mod out that you put in.
+3. `vise.log` in the VODKA folder and `mods\ViceHook.log` say what failed.
+
+Fan-made. Not made or endorsed by Rockstar Games or Take-Two Interactive.

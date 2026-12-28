@@ -19,6 +19,7 @@ def picture(top):
     return out
 
 class Setup:
+    locked = ()
     def __init__(s, top, files, step=lambda w: None): s.top, s.files, s.step = top, files, step
     def runs(s):
         b = os.path.join(s.top, '_b')
@@ -50,6 +51,7 @@ class Setup:
             s.undo(run); raise
         return len(todo)
     def undo(s, run):
+        stuck = False
         for line in reversed(rd(run + '/journal').decode().split('\n')):
             c = line.split('\t')
             if len(c) < 3: continue
@@ -57,6 +59,7 @@ class Setup:
             if c[0] == 'DIR':
                 if os.path.isdir(t) and not os.listdir(t): os.rmdir(t)
                 continue
+            if c[1] in s.locked: stuck = True; continue
             s.step('undo')
             b = os.path.join(run, 'before', c[1])
             if c[0] == 'OLD' and not os.path.exists(b): continue
@@ -64,6 +67,7 @@ class Setup:
                 if rd(t).hex() == c[2]: os.remove(t)
                 else: a = os.path.join(run, 'changed', c[1]); os.makedirs(os.path.dirname(a), exist_ok=True); os.rename(t, a)
             if c[0] == 'OLD': os.makedirs(os.path.dirname(t), exist_ok=True); os.rename(b, t)
+        if stuck: raise Cut('run again')
         os.rename(run + '/journal', run + '/undone')
     def uninstall(s):
         for r in s.runs(): s.undo(r)
@@ -102,5 +106,12 @@ top = fresh(); was = picture(top); s = Setup(top, files); s.install(); wr(top + 
 Setup(top, [('mods/a.dll', b'newer'), ('x.ini', b'2')]).install(); s.uninstall()
 check(picture(top) == was, 'two versions over each other and a changed setting: out again as before')
 check(any(b'his change' in rd(os.path.join(d, f)) for d, _, fs in os.walk(top + '/_b') for f in fs), 'his changed setting is kept aside')
+shutil.rmtree(top)
+top = fresh(); was = picture(top); s = Setup(top, files); s.install(); s.locked = ('mods/a.dll',)
+try: s.uninstall(); told = False
+except Cut: told = True
+check(told and rd(top + '/x.ini') == b'0' and rd(top + '/mods/a.dll') == b'new', 'a locked file: said, the others are back')
+s.locked = (); s.uninstall()
+check(picture(top) == was, 'run again: as before')
 shutil.rmtree(top)
 sys.exit(1 if bad else 0)

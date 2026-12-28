@@ -1,4 +1,4 @@
-// The part without a window: used by the installer, by build.ps1 and by the self test.
+// The part without a window. The installer, the local backup tool, the builders and the self test all use it.
 // C# 5 only: the csc.exe that comes with Windows builds it.
 using System;
 using System.Collections;
@@ -8,6 +8,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 
 namespace CompleteEdition
@@ -21,112 +22,204 @@ namespace CompleteEdition
 
     public class FileItem
     {
-        public string Root;   // vodka, game or hand
-        public string Path;   // with /
+        public string Root;      // vodka, game or extra; the backup tool also knows saves and launcher
+        public string Path;      // with /
         public string Mod;
         public string Sha;
         public long Size;
         public string Part;
-        public bool Keep;     // only put in where there is none yet
-        public bool Setting;  // the game or he may change it later
+        public bool Keep;        // a settings file: one that is there already is never replaced
+        public bool Progress;    // backup tool only: saves and progress, put back only when asked for
         public string Entry { get { return Root + "/" + Path; } }
+    }
+
+    // A mod that has to come from its author.
+    public class LinkItem
+    {
+        public string Name, Author, What, Url, Version, Where, Settings, Note;
+        public bool Needed;
+        public List<string> Look = new List<string>();   // "vodka/mods/x.asi": there if one of them is there
+    }
+
+    // Something of ours for a file that came from its author: a patch or a few settings.
+    public class ChangeItem
+    {
+        public string Mod, Path, What;
+        public Dictionary<string, object> Patch;
+        public Dictionary<string, object> Set;
     }
 
     public class Manifest
     {
-        public string Edition = "";
-        public string Version = "";
-        public string Built = "";
-        public string GameBuild = "";
-        public string GameExe = "";
+        public string Edition = "", Version = "", Built = "", GameBuild = "", GameExe = "";
         public long GameExeTimestamp;
+        public bool Local;       // made by the backup tool, for this one PC
         public List<string> Closed = new List<string>();
         public List<PartInfo> Parts = new List<PartInfo>();
         public List<FileItem> Files = new List<FileItem>();
+        public List<LinkItem> Links = new List<LinkItem>();
+        public List<ChangeItem> Changes = new List<ChangeItem>();
 
-        public static Manifest Read(string json)
+        public static Dictionary<string, object> Json(string text)
         {
             JavaScriptSerializer js = new JavaScriptSerializer();
             js.MaxJsonLength = int.MaxValue;
-            Dictionary<string, object> d = (Dictionary<string, object>)js.DeserializeObject(json);
-            Manifest m = new Manifest();
-            m.Edition = Text(d, "edition");
-            m.Version = Text(d, "version");
-            m.Built = Text(d, "built");
-            m.GameBuild = Text(d, "gameBuild");
-            m.GameExe = Text(d, "gameExe");
-            m.GameExeTimestamp = Convert.ToInt64(d["gameExeTimestamp"]);
-            foreach (object o in (IEnumerable)d["closed"]) m.Closed.Add((string)o);
-            foreach (object o in (IEnumerable)d["parts"])
-            {
-                Dictionary<string, object> p = (Dictionary<string, object>)o;
-                PartInfo i = new PartInfo();
-                i.Name = Text(p, "name");
-                i.Size = Convert.ToInt64(p["size"]);
-                i.Sha = Text(p, "sha256");
-                if (i.Name != Path.GetFileName(i.Name)) throw new InvalidDataException("Bad part name: " + i.Name);
-                m.Parts.Add(i);
-            }
-            Dictionary<string, bool> seen = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
-            foreach (object o in (IEnumerable)d["files"])
-            {
-                Dictionary<string, object> p = (Dictionary<string, object>)o;
-                FileItem f = new FileItem();
-                f.Root = Text(p, "root");
-                f.Path = Text(p, "path");
-                f.Mod = Text(p, "mod");
-                f.Sha = Text(p, "sha256");
-                f.Size = Convert.ToInt64(p["size"]);
-                f.Part = Text(p, "part");
-                f.Keep = p.ContainsKey("keep") && (bool)p["keep"];
-                f.Setting = p.ContainsKey("setting") && (bool)p["setting"];
-                CheckPath(f);
-                if (seen.ContainsKey(f.Entry)) throw new InvalidDataException("Twice in the list: " + f.Entry);
-                seen[f.Entry] = true;
-                m.Files.Add(f);
-            }
-            return m;
+            return (Dictionary<string, object>)js.DeserializeObject(text);
         }
 
-        static string Text(Dictionary<string, object> d, string key)
+        public static string Str(Dictionary<string, object> d, string key)
         {
             object v;
             return d.TryGetValue(key, out v) && v != null ? v.ToString() : "";
         }
 
-        // Second lock beside the 'never' list of setup.json: saves and progress cannot even be named.
-        public static void CheckPath(FileItem f)
+        public static bool Yes(Dictionary<string, object> d, string key)
         {
-            if (f.Root != "vodka" && f.Root != "game" && f.Root != "hand") throw new InvalidDataException("Unknown root: " + f.Root);
-            string p = f.Path;
-            if (p.Length == 0 || p.IndexOf('\\') >= 0 || p.IndexOf(':') >= 0 || p[0] == '/') throw new InvalidDataException("Bad path: " + p);
+            object v;
+            return d.TryGetValue(key, out v) && v is bool && (bool)v;
+        }
+
+        public static List<object> Many(Dictionary<string, object> d, string key)
+        {
+            List<object> l = new List<object>();
+            object v;
+            if (d.TryGetValue(key, out v) && v != null) foreach (object o in (IEnumerable)v) l.Add(o);
+            return l;
+        }
+
+        public void ReadHead(Dictionary<string, object> d)
+        {
+            Edition = Str(d, "edition");
+            GameBuild = Str(d, "gameBuild");
+            GameExe = Str(d, "gameExe");
+            GameExeTimestamp = Convert.ToInt64(d["gameExeTimestamp"]);
+            foreach (object o in Many(d, "closed")) Closed.Add((string)o);
+        }
+
+        public static LinkItem ReadLink(Dictionary<string, object> p)
+        {
+            LinkItem l = new LinkItem();
+            l.Name = Str(p, "name");
+            l.Author = Str(p, "author");
+            l.What = Str(p, "what");
+            l.Url = Str(p, "url");
+            l.Version = Str(p, "version");
+            l.Where = Str(p, "where");
+            l.Settings = Str(p, "settings");
+            l.Note = Str(p, "note");
+            l.Needed = Yes(p, "needed");
+            foreach (object o in Many(p, "look")) l.Look.Add((string)o);
+            if (l.Url.Length > 0 && !l.Url.StartsWith("https://", StringComparison.Ordinal)) throw new InvalidDataException("Not a page: " + l.Url);
+            return l;
+        }
+
+        public static ChangeItem ReadChange(Dictionary<string, object> p)
+        {
+            ChangeItem c = new ChangeItem();
+            c.Mod = Str(p, "mod");
+            c.Path = Str(p, "path");
+            c.What = Str(p, "what");
+            object v;
+            if (p.TryGetValue("patch", out v)) c.Patch = v as Dictionary<string, object>;
+            if (p.TryGetValue("set", out v)) c.Set = v as Dictionary<string, object>;
+            CheckPath("vodka", c.Path, false);
+            return c;
+        }
+
+        public static Manifest Read(string json)
+        {
+            Dictionary<string, object> d = Json(json);
+            Manifest m = new Manifest();
+            m.ReadHead(d);
+            m.Version = Str(d, "version");
+            m.Built = Str(d, "built");
+            m.Local = Yes(d, "local");
+            foreach (object o in Many(d, "parts"))
+            {
+                Dictionary<string, object> p = (Dictionary<string, object>)o;
+                PartInfo i = new PartInfo();
+                i.Name = Str(p, "name");
+                i.Size = Convert.ToInt64(p["size"]);
+                i.Sha = Str(p, "sha256");
+                if (i.Name.Length == 0 || i.Name != Path.GetFileName(i.Name)) throw new InvalidDataException("Bad part name: " + i.Name);
+                m.Parts.Add(i);
+            }
+            Dictionary<string, bool> seen = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+            foreach (object o in Many(d, "files"))
+            {
+                Dictionary<string, object> p = (Dictionary<string, object>)o;
+                FileItem f = new FileItem();
+                f.Root = Str(p, "root");
+                f.Path = Str(p, "path");
+                f.Mod = Str(p, "mod");
+                f.Sha = Str(p, "sha256");
+                f.Size = Convert.ToInt64(p["size"]);
+                f.Part = Str(p, "part");
+                f.Keep = Yes(p, "keep");
+                f.Progress = Yes(p, "progress");
+                CheckPath(f.Root, f.Path, m.Local);
+                if (seen.ContainsKey(f.Entry)) throw new InvalidDataException("Twice in the list: " + f.Entry);
+                seen[f.Entry] = true;
+                m.Files.Add(f);
+            }
+            foreach (object o in Many(d, "links")) m.Links.Add(ReadLink((Dictionary<string, object>)o));
+            foreach (object o in Many(d, "changes")) m.Changes.Add(ReadChange((Dictionary<string, object>)o));
+            return m;
+        }
+
+        // A second lock beside the lists: in the public pack saves, progress and game archives cannot even be named.
+        public static void CheckPath(string root, string p, bool local)
+        {
+            bool known = root == "vodka" || root == "game" || root == "extra" || (local && (root == "saves" || root == "launcher"));
+            if (!known) throw new InvalidDataException("Unknown root: " + root);
+            if (p.Length == 0 || p.IndexOf('\\') >= 0 || p.IndexOf(':') >= 0 || p.IndexOf('\t') >= 0 || p[0] == '/') throw new InvalidDataException("Bad path: " + p);
             foreach (string s in p.Split('/'))
                 if (s.Length == 0 || s == "." || s == ".." || s.EndsWith(" ") || s.EndsWith(".")) throw new InvalidDataException("Bad path: " + p);
-            string low = p.ToLowerInvariant();
-            if (low.StartsWith("scripts/.data/") || low.StartsWith("data/") || low.StartsWith("_backups/") || low.EndsWith(".sav") || low.EndsWith(".rpf") || low.StartsWith("pack/"))
+            string low = "/" + p.ToLowerInvariant();
+            if (low.StartsWith("/_backups/")) throw new InvalidDataException("Backups are never touched: " + p);
+            if (local) return;
+            if (low.IndexOf("/.data/") >= 0 || low.IndexOf("/vise.storage") >= 0 || low.IndexOf("/homestead-") >= 0 && low.EndsWith(".tsv")
+                || low.StartsWith("/data/") || low.StartsWith("/pack/") || low.EndsWith(".sav") || low.EndsWith(".rpf"))
                 throw new InvalidDataException("Saves, progress and game archives are never touched: " + p);
         }
 
         public static string Write(Manifest m)
         {
             JavaScriptSerializer js = new JavaScriptSerializer();
+            js.MaxJsonLength = int.MaxValue;
+            List<object> parts = new List<object>(), links = new List<object>(), changes = new List<object>();
+            foreach (PartInfo p in m.Parts)
+            {
+                Dictionary<string, object> d = new Dictionary<string, object>();
+                d["name"] = p.Name; d["size"] = p.Size; d["sha256"] = p.Sha;
+                parts.Add(d);
+            }
+            foreach (LinkItem l in m.Links)
+            {
+                Dictionary<string, object> d = new Dictionary<string, object>();
+                d["name"] = l.Name; d["author"] = l.Author; d["what"] = l.What; d["url"] = l.Url; d["version"] = l.Version;
+                d["where"] = l.Where; d["settings"] = l.Settings; d["note"] = l.Note; d["needed"] = l.Needed; d["look"] = l.Look;
+                links.Add(d);
+            }
+            foreach (ChangeItem c in m.Changes)
+            {
+                Dictionary<string, object> d = new Dictionary<string, object>();
+                d["mod"] = c.Mod; d["path"] = c.Path; d["what"] = c.What;
+                if (c.Patch != null) d["patch"] = c.Patch;
+                if (c.Set != null) d["set"] = c.Set;
+                changes.Add(d);
+            }
             StringBuilder b = new StringBuilder();
             b.Append("{\n\"edition\":" + js.Serialize(m.Edition) + ",\"version\":" + js.Serialize(m.Version) + ",\"built\":" + js.Serialize(m.Built));
+            b.Append(",\"local\":" + (m.Local ? "true" : "false"));
             b.Append(",\n\"gameBuild\":" + js.Serialize(m.GameBuild) + ",\"gameExe\":" + js.Serialize(m.GameExe) + ",\"gameExeTimestamp\":" + m.GameExeTimestamp);
-            b.Append(",\n\"closed\":" + js.Serialize(m.Closed) + ",\n\"parts\":[");
-            for (int i = 0; i < m.Parts.Count; i++)
-            {
-                PartInfo p = m.Parts[i];
-                b.Append((i > 0 ? "," : "") + "\n{\"name\":" + js.Serialize(p.Name) + ",\"size\":" + p.Size + ",\"sha256\":\"" + p.Sha + "\"}");
-            }
-            b.Append("],\n\"files\":[");
+            b.Append(",\n\"closed\":" + js.Serialize(m.Closed) + ",\n\"parts\":" + js.Serialize(parts));
+            b.Append(",\n\"links\":" + js.Serialize(links) + ",\n\"changes\":" + js.Serialize(changes) + ",\n\"files\":[");
             for (int i = 0; i < m.Files.Count; i++)
             {
                 FileItem f = m.Files[i];
-                b.Append((i > 0 ? "," : "") + "\n{\"root\":\"" + f.Root + "\",\"path\":" + js.Serialize(f.Path) + ",\"size\":" + f.Size + ",\"sha256\":\"" + f.Sha + "\",\"mod\":" + js.Serialize(f.Mod) + ",\"part\":" + js.Serialize(f.Part));
-                if (f.Keep) b.Append(",\"keep\":true");
-                if (f.Setting) b.Append(",\"setting\":true");
-                b.Append("}");
+                b.Append((i > 0 ? "," : "") + "\n{\"root\":" + js.Serialize(f.Root) + ",\"path\":" + js.Serialize(f.Path) + ",\"size\":" + f.Size + ",\"sha256\":" + js.Serialize(f.Sha)
+                    + ",\"mod\":" + js.Serialize(f.Mod) + ",\"part\":" + js.Serialize(f.Part) + (f.Keep ? ",\"keep\":true" : "") + (f.Progress ? ",\"progress\":true" : "") + "}");
             }
             b.Append("\n]}\n");
             return b.ToString();
@@ -149,21 +242,47 @@ namespace CompleteEdition
                 return Hex(h.ComputeHash(s));
         }
 
+        public static string ShaText(string text)
+        {
+            using (SHA256 h = new SHA256CryptoServiceProvider())
+                return Hex(h.ComputeHash(new UTF8Encoding(false).GetBytes(text)));
+        }
+
         // Copies and gives the sha256 of what went through.
-        public static string CopySha(Stream from, Stream to)
+        public static string CopySha(Stream input, Stream output)
         {
             using (SHA256 h = new SHA256CryptoServiceProvider())
             {
                 byte[] buf = new byte[1 << 20];
                 int n;
-                while ((n = from.Read(buf, 0, buf.Length)) > 0)
+                while ((n = input.Read(buf, 0, buf.Length)) > 0)
                 {
                     h.TransformBlock(buf, 0, n, null, 0);
-                    to.Write(buf, 0, n);
+                    output.Write(buf, 0, n);
                 }
                 h.TransformFinalBlock(buf, 0, 0);
                 return Hex(h.Hash);
             }
+        }
+
+        public const string Half = ".hc-part";
+
+        // Never leaves half a file under the real name, also when the two folders are on different drives.
+        public static void Move(string source, string target)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(target));
+            if (string.Equals(Path.GetPathRoot(source), Path.GetPathRoot(target), StringComparison.OrdinalIgnoreCase)) { File.Move(source, target); return; }
+            string half = target + Half;
+            if (File.Exists(half)) File.Delete(half);
+            using (FileStream a = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.Read))
+            using (FileStream b = new FileStream(half, FileMode.CreateNew, FileAccess.Write))
+            {
+                a.CopyTo(b);
+                b.Flush(true);
+            }
+            File.SetLastWriteTimeUtc(half, File.GetLastWriteTimeUtc(source));
+            File.Move(half, target);
+            File.Delete(source);
         }
 
         // When a program was built, as its own header says (seconds since 1970). 0 = not a program.
@@ -175,7 +294,7 @@ namespace CompleteEdition
                 if (s.Length < 0x100 || r.ReadUInt16() != 0x5A4D) return 0;
                 s.Position = 0x3C;
                 uint pe = r.ReadUInt32();
-                if (pe + 12 > s.Length) return 0;
+                if ((long)pe + 12 > s.Length) return 0;
                 s.Position = pe;
                 if (r.ReadUInt32() != 0x4550) return 0;
                 r.ReadUInt32();
@@ -196,6 +315,55 @@ namespace CompleteEdition
         }
     }
 
+    // Our changes to a text file somebody else wrote.
+    public static class Change
+    {
+        // Holds only what we wrote and places in the original. Null = the file is not the version this was made for.
+        public static string Patch(string original, Dictionary<string, object> patch)
+        {
+            string text = original.TrimStart('\uFEFF').Replace("\r\n", "\n");
+            if (Files.ShaText(text) != Manifest.Str(patch, "from")) return null;
+            StringBuilder b = new StringBuilder();
+            foreach (object o in Manifest.Many(patch, "put"))
+            {
+                string ours = o as string;
+                if (ours != null) { b.Append(ours); continue; }
+                List<int> at = new List<int>();
+                foreach (object n in (IEnumerable)o) at.Add(Convert.ToInt32(n));
+                b.Append(text, at[0], at[1]);
+            }
+            string done = b.ToString();
+            if (Files.ShaText(done) != Manifest.Str(patch, "to")) throw new InvalidDataException("The patch did not come out right.");
+            return done;
+        }
+
+        // "[Section] key" or "key". Changes the value only, keeps every note. Missing collects what the file does not have.
+        public static string Set(string text, Dictionary<string, object> set, List<string> missing)
+        {
+            string[] lines = text.Split('\n');
+            foreach (KeyValuePair<string, object> k in set)
+            {
+                string section = "", key = k.Key;
+                if (key.StartsWith("[")) { int e = key.IndexOf(']'); section = key.Substring(1, e - 1); key = key.Substring(e + 1).Trim(); }
+                Regex line = new Regex("^(\\s*" + Regex.Escape(key) + "\\s*=[ \\t]*)[^\\r]*?(\\r?)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+                string now = "";
+                bool found = false;
+                for (int i = 0; i < lines.Length && !found; i++)
+                {
+                    string t = lines[i].Trim();
+                    if (t.StartsWith("[") && t.EndsWith("]")) { now = t.Substring(1, t.Length - 2); continue; }
+                    if (section.Length > 0 && !string.Equals(now, section, StringComparison.OrdinalIgnoreCase)) continue;
+                    Match m = line.Match(lines[i]);
+                    if (!m.Success) continue;
+                    lines[i] = m.Groups[1].Value + k.Value + m.Groups[2].Value;
+                    found = true;
+                }
+                if (!found) missing.Add(k.Key);
+            }
+            return string.Join("\n", lines);
+        }
+    }
+
     public class CheckResult
     {
         public int Good;
@@ -206,68 +374,104 @@ namespace CompleteEdition
 
     public class Setup
     {
-        public const string HandFolder = "Complete Edition - by hand";
+        public const string ExtraFolder = "Complete Edition";
         const string Own = "_backups/Complete-Edition";
 
         readonly Manifest m;
-        readonly string parts, vodka, game;
+        readonly string parts;
+        readonly Dictionary<string, string> roots = new Dictionary<string, string>();
+        public bool WithProgress;                                      // backup tool: also saves and progress
         public Action<string> Log = delegate(string s) { };
         public Action<int, string> Progress = delegate(int percent, string what) { };
-        public Action<string> Step = delegate(string where) { };   // the self test breaks in here
+        public Action<string> Step = delegate(string where) { };      // the self test breaks in here
 
-        public Setup(Manifest manifest, string partsFolder, string vodkaFolder, string gameFolder)
+        public Setup(Manifest manifest, string partsFolder, string vodka, string game) : this(manifest, partsFolder, vodka, game, null) { }
+
+        // more: where saves and launcher are; only the self test gives other places than Windows does.
+        public Setup(Manifest manifest, string partsFolder, string vodka, string game, Dictionary<string, string> more)
         {
             m = manifest;
             parts = Path.GetFullPath(partsFolder);
-            vodka = Path.GetFullPath(vodkaFolder).TrimEnd('\\', '/');
-            game = Path.GetFullPath(gameFolder).TrimEnd('\\', '/');
+            roots["vodka"] = Clean(vodka);
+            roots["game"] = Clean(game);
+            roots["extra"] = Path.Combine(roots["vodka"], ExtraFolder);
+            foreach (KeyValuePair<string, string> k in more ?? LocalRoots()) roots[k.Key] = Clean(k.Value);
         }
 
-        string OwnFolder { get { return Path.Combine(vodka, Own.Replace('/', Path.DirectorySeparatorChar)); } }
-
-        string RootOf(string root)
+        public static Dictionary<string, string> LocalRoots()
         {
-            if (root == "vodka") return vodka;
-            if (root == "game") return game;
-            if (root == "hand") return Path.Combine(vodka, HandFolder);
-            throw new InvalidDataException("Unknown root: " + root);
+            Dictionary<string, string> d = new Dictionary<string, string>();
+            d["saves"] = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "larp", "data");
+            d["launcher"] = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "app.skuza.vodka");
+            return d;
         }
+
+        static string Clean(string folder)
+        {
+            string f = Path.GetFullPath(folder);
+            if (f.Length <= 3) throw new InvalidDataException("Pick a folder, not a whole drive: " + f);
+            return f.TrimEnd('\\', '/');
+        }
+
+        string OwnFolder { get { return Path.Combine(roots["vodka"], Own.Replace('/', Path.DirectorySeparatorChar)); } }
 
         string Target(string root, string path)
         {
-            string r = RootOf(root);
+            string r = roots[root];
+            if (path.Length == 0) return r;
             string full = Path.GetFullPath(Path.Combine(r, path.Replace('/', Path.DirectorySeparatorChar)));
             if (!full.StartsWith(r + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Outside the folder: " + path);
+            // a link on the way could lead anywhere
+            for (string d = full; d.Length > r.Length; d = Path.GetDirectoryName(d))
+                if ((File.Exists(d) || Directory.Exists(d)) && (File.GetAttributes(d) & FileAttributes.ReparsePoint) != 0)
+                    throw new IOException("This is a link to another place, so nothing goes through it: " + d);
             return full;
         }
+
+        static bool Same(string a, string b) { return string.Equals(a, b, StringComparison.OrdinalIgnoreCase); }
 
         // What stands in the way. Empty = go.
         public List<string> Problems()
         {
             List<string> l = new List<string>();
             foreach (string r in Files.Running(m.Closed)) l.Add("Still running, close it first: " + r);
-            if (!Directory.Exists(vodka)) l.Add("The VODKA folder does not exist: " + vodka);
-            if (!Directory.Exists(game)) l.Add("The game folder does not exist: " + game);
-            if (l.Count == 0 && Same(vodka, game)) l.Add("VODKA and the game cannot be the same folder.");
+            if (!Directory.Exists(roots["vodka"])) l.Add("The VODKA folder does not exist: " + roots["vodka"]);
+            else if (!m.Local && !File.Exists(Path.Combine(roots["vodka"], "vodka.exe"))) l.Add("There is no vodka.exe in that folder. Get VODKA first: see 'From their authors'.");
+            if (!Directory.Exists(roots["game"])) l.Add("The game folder does not exist: " + roots["game"]);
+            if (Same(roots["vodka"], roots["game"])) l.Add("VODKA and the game cannot be the same folder.");
             foreach (PartInfo p in m.Parts)
             {
                 FileInfo f = new FileInfo(Path.Combine(parts, p.Name));
                 if (!f.Exists) l.Add("Missing beside the installer: " + p.Name);
                 else if (f.Length != p.Size) l.Add("Not complete, download it again: " + p.Name);
             }
+            if (l.Count == 0) l.AddRange(OtherFolders());
             return l;
         }
 
-        static bool Same(string a, string b) { return string.Equals(a, b, StringComparison.OrdinalIgnoreCase); }
+        // An install belongs to the two folders it was made for.
+        List<string> OtherFolders()
+        {
+            List<string> l = new List<string>();
+            foreach (string run in Runs())
+                foreach (string s in File.ReadAllLines(Path.Combine(run, "journal.txt")))
+                {
+                    string[] c = s.Split('\t');
+                    if (c.Length < 3 || c[0] != "ROOT") continue;
+                    if (!roots.ContainsKey(c[1]) || Same(roots[c[1]], c[2])) continue;
+                    string t = "What is in this VODKA folder was put in together with another folder. Pick that one: " + c[2];
+                    if (!l.Contains(t)) l.Add(t);
+                }
+            return l;
+        }
 
         // Worth knowing, does not stop anything.
         public List<string> Notes()
         {
             List<string> l = new List<string>();
-            string exe = Path.Combine(game, m.GameExe);
+            string exe = Path.Combine(roots["game"], m.GameExe);
             if (!File.Exists(exe)) l.Add("No " + m.GameExe + " in the game folder. Fine for a test, else pick the folder that holds it.");
             else if (Files.PeTimestamp(exe) != m.GameExeTimestamp) l.Add("This is not game build " + m.GameBuild + ". Many of the mods only work with that one.");
-            if (!File.Exists(Path.Combine(vodka, "vodka.exe"))) l.Add("There is no VODKA in that folder yet. The one from this setup goes in.");
             if (!HasDotNet10()) l.Add(".NET 10 Desktop Runtime (x64) was not found. The subwoofer needs it.");
             return l;
         }
@@ -278,19 +482,33 @@ namespace CompleteEdition
             return Directory.Exists(d) && Directory.GetDirectories(d, "10.*").Length > 0;
         }
 
+        public bool IsThere(LinkItem l)
+        {
+            foreach (string s in l.Look)
+            {
+                int i = s.IndexOf('/');
+                string p = Path.Combine(roots[s.Substring(0, i)], s.Substring(i + 1).Replace('/', Path.DirectorySeparatorChar));
+                if (File.Exists(p) || Directory.Exists(p)) return true;
+            }
+            return false;
+        }
+
         static void Free(string folder, long need)
         {
             DriveInfo d = new DriveInfo(Path.GetPathRoot(folder));
             if (d.AvailableFreeSpace < need) throw new IOException("Not enough space on " + d.Name + " It takes " + (need >> 20) + " MB.");
         }
 
-        // Returns how many files went in. Everything is unpacked and checked first, only then the first file of his moves.
+        static void Stop(List<string> bad)
+        {
+            if (bad.Count > 0) throw new InvalidOperationException(string.Join("\r\n", bad.ToArray()));
+        }
+
+        // Returns how many files went in. Everything is unpacked and checked before the first file in the folders moves.
         public int Install()
         {
-            List<string> bad = Problems();
-            if (bad.Count > 0) throw new InvalidOperationException(string.Join("\r\n", bad.ToArray()));
+            Stop(Problems());
             FinishBroken();
-
             for (int i = 0; i < m.Parts.Count; i++)
             {
                 PartInfo p = m.Parts[i];
@@ -304,23 +522,104 @@ namespace CompleteEdition
             {
                 FileItem f = m.Files[i];
                 if (i % 50 == 0) Progress(15 + i * 15 / m.Files.Count, "Looking at what is there");
+                if (f.Progress && !WithProgress) continue;
                 string t = Target(f.Root, f.Path);
                 if (Directory.Exists(t)) throw new IOException("A folder stands where a file has to go: " + t);
-                if (File.Exists(t) && (f.Keep || (new FileInfo(t).Length == f.Size && Files.Sha(t) == f.Sha))) continue;
+                if (File.Exists(t))
+                {
+                    if (new FileInfo(t).Length == f.Size && Files.Sha(t) == f.Sha) continue;
+                    if (f.Keep && !m.Local) { Log("Your own settings stay: " + f.Path); continue; }
+                }
                 todo.Add(f);
                 bytes += f.Size;
             }
             if (todo.Count == 0) { Log("Everything is in place already."); return 0; }
-            Free(vodka, bytes + (200L << 20));
-            if (!Same(Path.GetPathRoot(vodka), Path.GetPathRoot(game))) Free(game, 100L << 20);
+            Free(roots["vodka"], bytes + (200L << 20));
+            Dictionary<string, long> others = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+            foreach (FileItem f in todo)
+            {
+                string drive = Path.GetPathRoot(roots[f.Root]);
+                if (Same(drive, Path.GetPathRoot(roots["vodka"]))) continue;
+                long n;
+                others.TryGetValue(drive, out n);
+                others[drive] = n + f.Size;
+            }
+            foreach (KeyValuePair<string, long> k in others) Free(k.Key, k.Value + (50L << 20));
 
-            string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss-fff");
-            string run = Path.Combine(OwnFolder, stamp);
+            string run = NewRun();
             string stage = Path.Combine(run, "new");
-            Directory.CreateDirectory(stage);
             try { Unpack(todo, stage, bytes); }
             catch { Directory.Delete(run, true); throw; }
+            PutAll(todo, run, stage);
+            return todo.Count;
+        }
 
+        // Our own small changes to mods that came from their authors. A file that is not the known version stays as it is.
+        public int AddChanges()
+        {
+            Stop(Problems());
+            FinishBroken();
+            string run = NewRun();
+            string stage = Path.Combine(run, "new");
+            List<FileItem> todo = new List<FileItem>();
+            Dictionary<string, string> texts = new Dictionary<string, string>();
+            foreach (ChangeItem c in m.Changes)
+            {
+                string t = Target("vodka", c.Path);
+                if (!File.Exists(t)) { Log(c.Mod + ": not there yet"); continue; }
+                string was = File.ReadAllText(t), now;
+                if (c.Patch != null)
+                {
+                    if (Files.ShaText(was.TrimStart('\uFEFF').Replace("\r\n", "\n")) == Manifest.Str(c.Patch, "to")) { Log(c.Mod + ": already in"); continue; }
+                    now = Change.Patch(was, c.Patch);
+                    if (now == null) { Log(c.Mod + ": another version, or changed by somebody. Left as it is"); continue; }
+                }
+                else
+                {
+                    List<string> missing = new List<string>();
+                    now = Change.Set(was, c.Set, missing);
+                    if (missing.Count > 0) { Log(c.Mod + ": its settings file does not know " + string.Join(", ", missing.ToArray()) + ". Left as it is"); continue; }
+                    if (now == was) { Log(c.Mod + ": already in"); continue; }
+                }
+                FileItem f = new FileItem();
+                f.Root = "vodka";
+                f.Path = c.Path;
+                f.Mod = c.Mod;
+                string s = Path.Combine(stage, f.Entry.Replace('/', Path.DirectorySeparatorChar));
+                Directory.CreateDirectory(Path.GetDirectoryName(s));
+                File.WriteAllText(s, now, new UTF8Encoding(was.Length > 0 && c.Patch == null && HasMark(t)));
+                f.Sha = Files.Sha(s);
+                todo.Add(f);
+                Log(c.Mod + ": " + c.What);
+            }
+            if (todo.Count == 0) { Directory.Delete(run, true); return 0; }
+            PutAll(todo, run, stage);
+            return todo.Count;
+        }
+
+        static bool HasMark(string file)
+        {
+            using (FileStream s = File.OpenRead(file)) return s.ReadByte() == 0xEF && s.ReadByte() == 0xBB && s.ReadByte() == 0xBF;
+        }
+
+        // Numbered, so that the order does not hang on the clock.
+        string NewRun()
+        {
+            int last = 0;
+            if (Directory.Exists(OwnFolder))
+                foreach (string d in Directory.GetDirectories(OwnFolder))
+                {
+                    int n;
+                    if (int.TryParse(Path.GetFileName(d).Split('-')[0], out n)) last = Math.Max(last, n);
+                }
+            string run = Path.Combine(OwnFolder, (last + 1).ToString("D6") + "-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss"));
+            Target("vodka", Own);
+            Directory.CreateDirectory(Path.Combine(run, "new"));
+            return run;
+        }
+
+        void PutAll(List<FileItem> todo, string run, string stage)
+        {
             string journal = Path.Combine(run, "journal.txt");
             try
             {
@@ -336,13 +635,12 @@ namespace CompleteEdition
             catch (Exception e)
             {
                 Log("Stopped: " + e.Message + " Putting everything back.");
-                Undo(run);
+                if (File.Exists(journal)) Undo(run);
                 throw;
             }
             try { Directory.Delete(stage, true); } catch (IOException) { }   // only empty folders are left in it
             Log(todo.Count + " files put in. What was there before: " + run);
             Progress(100, "Done");
-            return todo.Count;
         }
 
         void Unpack(List<FileItem> todo, string stage, long bytes)
@@ -355,11 +653,10 @@ namespace CompleteEdition
             }
             long done = 0;
             foreach (KeyValuePair<string, List<FileItem>> k in by)
-            {
                 using (ZipArchive z = ZipFile.OpenRead(Path.Combine(parts, k.Key)))
                 {
                     Dictionary<string, ZipArchiveEntry> entries = new Dictionary<string, ZipArchiveEntry>();
-                    foreach (ZipArchiveEntry e in z.Entries) entries[e.FullName] = e;
+                    foreach (ZipArchiveEntry x in z.Entries) entries[x.FullName] = x;
                     foreach (FileItem f in k.Value)
                     {
                         Step("unpack");
@@ -370,13 +667,15 @@ namespace CompleteEdition
                         string sha;
                         using (Stream a = e.Open())
                         using (FileStream b = new FileStream(t, FileMode.CreateNew, FileAccess.Write))
+                        {
                             sha = Files.CopySha(a, b);
+                            b.Flush(true);
+                        }
                         if (sha != f.Sha) throw new InvalidDataException("Damaged: " + f.Entry);
                         done += f.Size;
                         Progress(30 + (int)(done * 45 / Math.Max(1, bytes)), "Unpacking " + f.Mod);
                     }
                 }
-            }
         }
 
         // The whole journal is on the disk before the first file moves, so a power cut can always be undone.
@@ -384,16 +683,19 @@ namespace CompleteEdition
         {
             bool[] had = new bool[todo.Count];
             Dictionary<string, bool> planned = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, bool> used = new Dictionary<string, bool>();
             using (FileStream s = new FileStream(journal, FileMode.CreateNew, FileAccess.Write))
             using (StreamWriter j = new StreamWriter(s, new UTF8Encoding(false)))
             {
+                j.WriteLine("ROOT\tvodka\t" + roots["vodka"] + "\t");
+                j.WriteLine("ROOT\tgame\t" + roots["game"] + "\t");
                 for (int i = 0; i < todo.Count; i++)
                 {
                     FileItem f = todo[i];
                     string t = Target(f.Root, f.Path);
-                    string r = RootOf(f.Root);
+                    string r = roots[f.Root];
                     Stack<string> make = new Stack<string>();
-                    for (string d = Path.GetDirectoryName(t); !Directory.Exists(d) && !planned.ContainsKey(d); d = Path.GetDirectoryName(d)) make.Push(d);
+                    for (string d = Path.GetDirectoryName(t); d.Length >= r.Length && !Directory.Exists(d) && !planned.ContainsKey(d); d = Path.GetDirectoryName(d)) make.Push(d);
                     while (make.Count > 0)
                     {
                         string d = make.Pop();
@@ -412,17 +714,14 @@ namespace CompleteEdition
         void PutIn(FileItem f, bool had, string run, string stage)
         {
             string t = Target(f.Root, f.Path);
-            Directory.CreateDirectory(Path.GetDirectoryName(t));
             Step("before");
             if (had)
             {
-                string b = BackupOf(run, f.Root, f.Path);
-                Directory.CreateDirectory(Path.GetDirectoryName(b));
                 File.SetAttributes(t, FileAttributes.Normal);
-                File.Move(t, b);
+                Files.Move(t, BackupOf(run, f.Root, f.Path));
                 Step("between");
             }
-            File.Move(Path.Combine(stage, f.Entry.Replace('/', Path.DirectorySeparatorChar)), t);
+            Files.Move(Path.Combine(stage, f.Entry.Replace('/', Path.DirectorySeparatorChar)), t);
             Step("after");
         }
 
@@ -431,6 +730,7 @@ namespace CompleteEdition
             return Path.Combine(run, "before", root, path.Replace('/', Path.DirectorySeparatorChar));
         }
 
+        // The installs that are in now, the newest first.
         List<string> Runs()
         {
             List<string> l = new List<string>();
@@ -442,9 +742,7 @@ namespace CompleteEdition
             return l;
         }
 
-        public bool Installed { get { return Runs().Count > 0; } }
-
-        // An install that a power cut broke off: back to before, then start over.
+        // An install that a power cut broke off: back to before. Happens at the next Install or Uninstall.
         void FinishBroken()
         {
             if (Directory.Exists(OwnFolder))
@@ -459,15 +757,16 @@ namespace CompleteEdition
             }
         }
 
-        // What must be done by hand before taking everything out. Empty = go.
         public List<string> UninstallProblems()
         {
             List<string> l = new List<string>();
             foreach (string r in Files.Running(m.Closed)) l.Add("Still running, close it first: " + r);
-            if (!Installed) l.Add("This installer has put nothing into that folder.");
-            bool outfitters = File.Exists(Path.Combine(vodka, "mods", "WardrobeStudio.asi")) || Directory.Exists(Path.Combine(game, "pack", "wardrobe000"));
+            List<string> runs = Runs();
+            if (runs.Count == 0) l.Add("This program has put nothing into that folder.");
+            l.AddRange(OtherFolders());
+            bool outfitters = File.Exists(Path.Combine(roots["vodka"], "mods", "WardrobeStudio.asi")) || Directory.Exists(Path.Combine(roots["game"], "pack", "wardrobe000"));
             bool loaderGoes = false;
-            foreach (string run in Runs())
+            foreach (string run in runs)
                 foreach (string s in File.ReadAllLines(Path.Combine(run, "journal.txt")))
                     if (s.StartsWith("NEW\tvodka\tmods/ViceHook.dll\t", StringComparison.OrdinalIgnoreCase)) loaderGoes = true;
             if (outfitters && loaderGoes) l.Add("Leonida Outfitters is still in. Run its own Uninstall.bat first, or car sales and payouts in the save pay far too much.");
@@ -476,66 +775,73 @@ namespace CompleteEdition
 
         public int Uninstall()
         {
-            List<string> bad = UninstallProblems();
-            if (bad.Count > 0) throw new InvalidOperationException(string.Join("\r\n", bad.ToArray()));
+            Stop(UninstallProblems());
             int n = 0;
             List<string> runs = Runs();
             for (int i = 0; i < runs.Count; i++)
             {
                 Progress(i * 100 / runs.Count, "Taking out " + Path.GetFileName(runs[i]));
-                n += Undo(runs[i]);
+                n += Undo(runs[i]);     // stops here when a file is locked: an older install must not be undone over a newer one
             }
             Progress(100, "Done");
             return n;
         }
 
-        // Backwards through one journal. Can be broken off and run again.
+        // Backwards through one journal. A file that cannot be moved is left for the next time; all the others go on.
         int Undo(string run)
         {
             string journal = Path.Combine(run, "journal.txt");
             string[] lines = File.ReadAllLines(journal);
+            List<string> stuck = new List<string>();
             int n = 0;
             for (int i = lines.Length - 1; i >= 0; i--)
             {
                 string[] c = lines[i].Split('\t');
-                if (c.Length < 4 || c[0] == "DONE") continue;
-                if (c[0] == "DIR")
+                if (c.Length < 4 || c[0] == "DONE" || c[0] == "ROOT") continue;
+                try
                 {
-                    string d = c[2].Length == 0 ? RootOf(c[1]) : Target(c[1], c[2]);
-                    if (Directory.Exists(d) && Directory.GetFileSystemEntries(d).Length == 0) Directory.Delete(d);
-                    continue;
+                    if (UndoLine(run, c)) n++;
                 }
-                Step("undo");
-                string t = Target(c[1], c[2]);
-                string b = BackupOf(run, c[1], c[2]);
-                if (c[0] == "OLD" && !File.Exists(b)) continue;     // had not moved yet, or is back already
-                if (File.Exists(t))
-                {
-                    File.SetAttributes(t, FileAttributes.Normal);
-                    if (Files.Sha(t) == c[3]) File.Delete(t);
-                    else
-                    {
-                        // changed since, by him or by the game: set aside, never thrown away
-                        string a = Path.Combine(run, "changed-since", c[1], c[2].Replace('/', Path.DirectorySeparatorChar));
-                        while (File.Exists(a)) a += ".1";
-                        Directory.CreateDirectory(Path.GetDirectoryName(a));
-                        File.Move(t, a);
-                        Log("Changed since the install, kept in " + a);
-                    }
-                }
-                if (c[0] == "OLD")
-                {
-                    Directory.CreateDirectory(Path.GetDirectoryName(t));
-                    File.Move(b, t);
-                }
-                n++;
+                catch (IOException e) { stuck.Add(c[2] + ": " + e.Message); }
+                catch (UnauthorizedAccessException e) { stuck.Add(c[2] + ": " + e.Message); }
             }
+            if (stuck.Count > 0)
+                throw new IOException(stuck.Count + " files could not be put back. Close whatever uses them and run this again:\r\n" + string.Join("\r\n", stuck.ToArray()));
             string done = Path.Combine(run, "undone.txt");
             if (File.Exists(done)) File.Delete(done);
             File.Move(journal, done);
             string stage = Path.Combine(run, "new");
             if (Directory.Exists(stage)) Directory.Delete(stage, true);
             return n;
+        }
+
+        bool UndoLine(string run, string[] c)
+        {
+            string t = Target(c[1], c[2]);
+            if (c[0] == "DIR")
+            {
+                if (Directory.Exists(t) && Directory.GetFileSystemEntries(t).Length == 0) Directory.Delete(t);
+                return false;
+            }
+            Step("undo");
+            if (File.Exists(t + Files.Half)) File.Delete(t + Files.Half);
+            string b = BackupOf(run, c[1], c[2]);
+            if (c[0] == "OLD" && !File.Exists(b)) return false;     // had not moved yet, or is back already
+            if (File.Exists(t))
+            {
+                File.SetAttributes(t, FileAttributes.Normal);
+                if (Files.Sha(t) == c[3]) File.Delete(t);
+                else
+                {
+                    // changed since, by you or by the game: set aside, never thrown away
+                    string a = Path.Combine(run, "changed-since", c[1], c[2].Replace('/', Path.DirectorySeparatorChar));
+                    while (File.Exists(a)) a += ".1";
+                    Files.Move(t, a);
+                    Log("Changed since the install, kept in " + a);
+                }
+            }
+            if (c[0] == "OLD") Files.Move(b, t);
+            return true;
         }
 
         public CheckResult Check()
@@ -547,8 +853,8 @@ namespace CompleteEdition
                 if (i % 20 == 0) Progress(i * 100 / m.Files.Count, "Checking " + f.Mod);
                 string t = Target(f.Root, f.Path);
                 if (!File.Exists(t)) r.Missing.Add(f.Entry);
-                else if (f.Keep || (new FileInfo(t).Length == f.Size && Files.Sha(t) == f.Sha)) r.Good++;
-                else if (f.Setting) r.Settings.Add(f.Entry);
+                else if (new FileInfo(t).Length == f.Size && Files.Sha(t) == f.Sha) r.Good++;
+                else if (f.Keep || f.Progress) r.Settings.Add(f.Entry);
                 else r.Changed.Add(f.Entry);
             }
             Progress(100, "Done");

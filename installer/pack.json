@@ -1,0 +1,597 @@
+{
+  "about": "What may be in the pack: only mods whose licence clearly allows passing them on (docs/MODS.md). Everything else is in links.json. 'files' go in only when they are byte for byte in the author's own download, 'ifTheirs' the same but silently skipped when not, 'changed' are files we changed, 'settings' are the author's defaults with our values. * stays inside a folder, ** goes through folders, a leading / means the top.",
+  "edition": "HustleCity Complete Edition",
+  "gameBuild": "1.0.2.1",
+  "gameExe": "game_scarlett_master.exe",
+  "gameExeTimestamp": 1794606036,
+  "closed": [
+    "vodka",
+    "vodka-launcher",
+    "game_scarlett_master",
+    "soloist",
+    "MixSub++",
+    "MixeurSchafter"
+  ],
+  "never": [
+    "**/.data/**",
+    "**/vise.storage*",
+    "*.log",
+    "*.log.*",
+    "*.bak",
+    "*.old",
+    "*.before-*",
+    "*.lock",
+    "*.pid",
+    "*.dmp",
+    "*crash*.txt",
+    "*token*",
+    "*cookie*",
+    "*credential*",
+    "*session*.json",
+    "auth.json",
+    "client_id*",
+    "api_key*",
+    "device_id*",
+    "plugins/spotify_radio/**",
+    "*.rpf",
+    "plugins/Kerosene/restore_point.ini",
+    "plugins/Kerosene/state.ini",
+    "plugins/Kerosene/sandbox_state.ini",
+    "plugins/Kerosene/settings.ini",
+    "plugins/modmee_character*",
+    "plugins/modmee_saved/**",
+    "mods/Homestead/homestead-*",
+    "truekeys-run*"
+  ],
+  "skipFolders": [
+    "_backups/",
+    "logs/",
+    "cars/",
+    "dlss*/",
+    "fsr/",
+    "xess/",
+    "streamline/",
+    "mfg/",
+    "D3D12/",
+    "mods/carswap/",
+    "mods/rpf/",
+    "mods/WardrobeStudio*/",
+    "plugins/spotify_radio/soloist/",
+    "scripts/.data/"
+  ],
+  "mods": [
+    {
+      "id": "vise",
+      "name": "VISE",
+      "author": "letilav0",
+      "url": "https://github.com/letilav0/VISE",
+      "version": "1.1.0",
+      "licence": "MIT",
+      "proof": "its LICENSE",
+      "what": "Loads scripts and half of the mods",
+      "look": [
+        "vodka/vise_core.dll"
+      ],
+      "files": [
+        "/vise_core.dll",
+        "/xinput1_4.dll",
+        "/vise-bundle.json",
+        "plugins/vise-luau.asi",
+        "plugins/vise-menu.asi",
+        "plugins/vise-textures.asi",
+        "plugins/vise-vfs.asi",
+        "plugins/locales/*",
+        "profiles/*.json",
+        "tools/*"
+      ],
+      "ifTheirs": [
+        "scripts/lib/*",
+        "mods/README.txt",
+        "mods/stream/README.txt"
+      ],
+      "ours": [
+        {
+          "path": "vise.ini",
+          "file": "vise.ini"
+        },
+        {
+          "path": "plugins/vise-menu-settings.json",
+          "file": "vise-menu-settings.json"
+        }
+      ],
+      "note": "VISE brings its own keyboard plugin, vise-mnk. It is left out, because Truekeys does the keys."
+    },
+    {
+      "id": "vicehook",
+      "name": "ViceHook",
+      "author": "Ethan Aldrich (0x000NULL)",
+      "url": "https://github.com/0x000NULL/vicehook",
+      "version": "0.31.0",
+      "licence": "MIT",
+      "proof": "its LICENSE",
+      "what": "Loads the other half of the mods",
+      "look": [
+        "vodka/mods/ViceHook.dll"
+      ],
+      "changed": [
+        "mods/ViceHook.dll"
+      ],
+      "changes": "Our own build of 0.31.0",
+      "ours": [
+        {
+          "path": "mods/ViceHook.ini",
+          "file": "ViceHook.ini"
+        }
+      ]
+    },
+    {
+      "id": "truekeys",
+      "name": "Truekeys",
+      "author": "FiveNine",
+      "url": "https://github.com/FiveNine/truekeys",
+      "version": "0.5.2",
+      "licence": "GPL-3.0",
+      "proof": "its LICENSE",
+      "what": "Keyboard and mouse, with the key setup of this edition",
+      "look": [
+        "game/truekeys.ini"
+      ],
+      "gameFiles": [
+        "/truekeys*"
+      ],
+      "changed": [
+        "/truekeys.ini"
+      ],
+      "changes": "truekeys.ini: our key setup"
+    },
+    {
+      "id": "kerosene",
+      "name": "Kerosene",
+      "author": "ACDevkit and contributors",
+      "url": "https://github.com/ACDevkit/Kerosene",
+      "version": "0.15.0-alpha",
+      "licence": "MIT",
+      "proof": "its licence file",
+      "what": "Mod menu, cars, dances, themes",
+      "look": [
+        "vodka/plugins/Kerosene.asi"
+      ],
+      "files": [
+        "plugins/Kerosene.asi"
+      ],
+      "ifTheirs": [
+        "plugins/Kerosene/**"
+      ]
+    },
+    {
+      "id": "hustlecity",
+      "isItsOwnSource": true,
+      "name": "HustleCity",
+      "author": "built on VICEHUSTLING by sylvester; CREDITS.txt names everybody",
+      "url": "",
+      "version": "0.2.0",
+      "licence": "CC-BY-NC-4.0; the traffic stops in it GPL-3.0",
+      "proof": "LICENSE.txt and licenses in its own release",
+      "what": "The drug empire. The speedometer is part of it",
+      "look": [
+        "vodka/scripts/hc_wheel.luau"
+      ],
+      "edit": [
+        {
+          "path": "scripts/hc_wheel.luau",
+          "is": "vise_key = 0x73,",
+          "becomes": "vise_key = 0x24,"
+        },
+        {
+          "path": "scripts/hc_wheel.luau",
+          "is": "kerosene_key = 0,",
+          "becomes": "kerosene_key = 0x73,"
+        }
+      ]
+    },
+    {
+      "id": "outfit-bag",
+      "name": "Outfit-Bag, the bags and charms",
+      "author": "1FalseMemory",
+      "url": "https://github.com/1FalseMemory/Outfit-Bag",
+      "version": "2.0.0",
+      "licence": "MIT",
+      "proof": "its LICENSE",
+      "what": "The bags for the outfit bag in HustleCity",
+      "look": [
+        "vodka/mods/stream/addon/obag_grip.zcd"
+      ],
+      "files": [
+        "mods/stream/addon/obag_*",
+        "mods/textures/outfit_bag/*"
+      ],
+      "note": "The script itself comes changed with HustleCity."
+    },
+    {
+      "id": "vibrant",
+      "name": "VIbrant",
+      "author": "Proper",
+      "url": "https://github.com/properrrr/VIbrant",
+      "version": "0.15.7",
+      "licence": "GPL-3.0",
+      "proof": "its project page",
+      "what": "Brighter police lights and sirens",
+      "look": [
+        "vodka/plugins/VIbrant.asi"
+      ],
+      "files": [
+        "plugins/VIbrant.asi"
+      ],
+      "ifTheirs": [
+        "plugins/VIbrant-Sirens/**"
+      ],
+      "settings": [
+        {
+          "path": "plugins/VIbrant.ini"
+        }
+      ]
+    },
+    {
+      "id": "traffic",
+      "name": "Realistic Traffic and Pedestrian Density",
+      "author": "204lama",
+      "url": "https://libertycity.net/files/gta-6/251481-realistic-traffic-pedestrian-density.html",
+      "version": "0.9.0",
+      "licence": "MIT",
+      "proof": "its own readme; keep THIRD-PARTY.txt",
+      "what": "Rush hours, quiet nights",
+      "look": [
+        "vodka/plugins/RealisticTrafficPedDensity.asi"
+      ],
+      "files": [
+        "plugins/RealisticTrafficPedDensity.asi"
+      ]
+    },
+    {
+      "id": "fireratefix",
+      "name": "Fire Rate Fix",
+      "author": "kGierek (lagman)",
+      "url": "https://github.com/kGierek/fire-rate-fix",
+      "version": "1.0.0",
+      "licence": "GPL-3.0",
+      "proof": "its project page",
+      "what": "Guns keep their speed at low frame rates",
+      "look": [
+        "vodka/plugins/FireRateFix.asi"
+      ],
+      "files": [
+        "plugins/FireRateFix.asi"
+      ],
+      "settings": [
+        {
+          "path": "plugins/FireRateFix.ini",
+          "set": {
+            "Updates": "0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "slide",
+      "name": "Slide",
+      "author": "undefined20m",
+      "url": "https://github.com/undefined20m/slide-mod-vi",
+      "version": "0.36.0",
+      "licence": "MIT",
+      "proof": "its LICENSE",
+      "what": "Slide while running",
+      "look": [
+        "vodka/scripts/slide.luau"
+      ],
+      "changed": [
+        "scripts/slide.luau"
+      ],
+      "changes": "No slide while the phone is out; it tells our roll when a slide begins"
+    },
+    {
+      "id": "sitanywhere",
+      "name": "Sit Anywhere",
+      "author": "sifou1234-CLOUD and contributors",
+      "url": "https://github.com/sifou1234-CLOUD/SitAnywhere",
+      "version": "5.3-ground",
+      "licence": "MIT",
+      "proof": "its project page",
+      "what": "Sit down, F6",
+      "look": [
+        "vodka/mods/SitAnywhere.asi"
+      ],
+      "files": [
+        "mods/SitAnywhere.asi"
+      ],
+      "settings": [
+        {
+          "path": "mods/SitAnywhere.ini",
+          "set": {
+            "SitKey": "F6",
+            "UseController": "0",
+            "ShowNativePrompt": "0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sprintindoors",
+      "name": "Sprint Indoors and Hotel Fast Travel",
+      "author": "Derksniff and contributors",
+      "url": "https://gitlab.com/Derksniff/gta6-sprint-indoors-hotel-fast-travel",
+      "version": "1.0.0",
+      "licence": "MIT",
+      "proof": "its project page",
+      "what": "Run indoors, travel between hotels",
+      "look": [
+        "vodka/plugins/SprintIndoorsHotelFastTravel.asi"
+      ],
+      "files": [
+        "plugins/SprintIndoorsHotelFastTravel.asi"
+      ],
+      "settings": [
+        {
+          "path": "plugins/SprintIndoorsHotelFastTravel.ini"
+        },
+        {
+          "path": "plugins/SprintIndoorsHotelFastTravel-hotels.ini"
+        }
+      ]
+    },
+    {
+      "id": "trunkoutfits",
+      "name": "Extended Trunk Outfits",
+      "author": "Vausito",
+      "url": "https://github.com/Vausito/extended-trunk-outfits",
+      "version": "1.0.1",
+      "licence": "MIT",
+      "proof": "its project page",
+      "what": "More outfits in the trunk",
+      "look": [
+        "vodka/plugins/trunk_outfits.asi"
+      ],
+      "files": [
+        "plugins/trunk_outfits.asi"
+      ],
+      "settings": [
+        {
+          "path": "plugins/trunk_outfits.txt"
+        }
+      ]
+    },
+    {
+      "id": "backseatbags",
+      "name": "Back Seat Bags",
+      "author": "ZBGC",
+      "url": "https://github.com/ZBGC/Back-Seat-Bags",
+      "version": "1.0.0",
+      "licence": "MIT",
+      "proof": "its project page and its file",
+      "what": "A bag on the back seat",
+      "look": [
+        "vodka/scripts/back_seat_bags.luau"
+      ],
+      "files": [
+        "scripts/back_seat_bags.luau"
+      ]
+    },
+    {
+      "id": "modmee",
+      "name": "Modmee Character Editor",
+      "author": "Modmee contributors",
+      "url": "https://github.com/Modmee/modmee-character-editor",
+      "version": "0.42.4",
+      "licence": "GPL-3.0",
+      "proof": "its project page",
+      "what": "Faces, bodies, hair, F5",
+      "look": [
+        "vodka/plugins/modmee.asi"
+      ],
+      "files": [
+        "plugins/modmee.asi",
+        "plugins/modmee_core/modmee_core.dll"
+      ],
+      "ifTheirs": [
+        "plugins/modmee_core/*",
+        "plugins/modmee_people.txt",
+        "plugins/modmee_language.*.tsv",
+        "plugins/modmee_controls_default.txt"
+      ],
+      "settings": [
+        {
+          "path": "plugins/modmee.ini"
+        }
+      ]
+    },
+    {
+      "id": "hatmask",
+      "name": "Wear Hat, Mask and Glasses Together",
+      "author": "Yuskay0",
+      "url": "https://github.com/Yuskay0/Wear-Hat-Mask-Glasses-Together-GTA-VI",
+      "version": "1.0.0",
+      "licence": "MIT",
+      "proof": "its project page",
+      "what": "All of them at once",
+      "look": [
+        "vodka/mods/hat_mask_combo.asi"
+      ],
+      "files": [
+        "mods/hat_mask_combo.asi"
+      ],
+      "settings": [
+        {
+          "path": "mods/hat_mask_combo.toml"
+        }
+      ]
+    },
+    {
+      "id": "autoindicators",
+      "name": "Auto Indicators",
+      "author": "LoronsoDev",
+      "url": "https://github.com/LoronsoDev/gta6-vise-mods",
+      "version": "1.0.2",
+      "licence": "MIT",
+      "proof": "its project page",
+      "what": "Turn signals by themselves",
+      "look": [
+        "vodka/plugins/AutoIndicators.asi"
+      ],
+      "files": [
+        "plugins/AutoIndicators.asi"
+      ],
+      "settings": [
+        {
+          "path": "plugins/AutoIndicators/AutoIndicators.ini"
+        }
+      ]
+    },
+    {
+      "id": "realistictrunks",
+      "name": "Realistic Trunks",
+      "author": "Tokochev23",
+      "url": "https://github.com/Tokochev23/realistic-trunks",
+      "version": "1.0.0",
+      "licence": "MIT",
+      "proof": "its project page",
+      "what": "More stash bags in big trunks",
+      "look": [
+        "vodka/mods/RealisticTrunks.asi"
+      ],
+      "files": [
+        "mods/RealisticTrunks.asi"
+      ],
+      "settings": [
+        {
+          "path": "mods/RealisticTrunks.ini"
+        }
+      ],
+      "note": "Take the extra bags out before you remove it."
+    },
+    {
+      "id": "bankheist",
+      "name": "Bank Heist Mod",
+      "author": "SIEMIPIER",
+      "url": "https://github.com/SIEMIPIER/Bank-Heist-Mod",
+      "version": "1.0.1",
+      "licence": "MIT",
+      "proof": "its project page: MIT up to 1.0.6",
+      "what": "Rob the bank vaults",
+      "look": [
+        "vodka/scripts/bhm.luau"
+      ],
+      "files": [
+        "scripts/bhm.luau",
+        "scripts/bhm_images/*",
+        "scripts/bhm_sounds/*"
+      ],
+      "ifTheirs": [
+        "plugins/bhm-alarm-guard.asi",
+        "scripts/lib/bhm*"
+      ]
+    },
+    {
+      "id": "valoriaweather",
+      "name": "Valoria Weather, Noel",
+      "author": "BSC (Valoria), from Dynamic Weather and Seasons by lagman (kGierek)",
+      "url": "https://github.com/Biscuitfr/Valoria-Weather",
+      "version": "0.4.4",
+      "licence": "GPL-3.0",
+      "proof": "its own README",
+      "what": "Snow and seasons",
+      "look": [
+        "vodka/mods/ValoriaNoelNatif.asi"
+      ],
+      "files": [
+        "mods/ValoriaNoelNatif.asi"
+      ],
+      "settings": [
+        {
+          "path": "mods/ValoriaNoelNatif.ini",
+          "set": {
+            "menu_key": "Insert",
+            "check_updates": "off",
+            "snow_in_dry_weather": "25%",
+            "snow_instead_of_rain": "25%"
+          }
+        }
+      ],
+      "note": "VODKA has a weather fix of its own. With this mod: launcher, Settings, Game, Fixes, Rain fix off."
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify for GTA VI",
+      "author": "MenfaMAN",
+      "url": "https://github.com/MenfaMAN/gta-vi-spotify-radio",
+      "version": "0.2.0",
+      "licence": "AGPL-3.0",
+      "proof": "its LICENSE",
+      "what": "Spotify as a radio station",
+      "look": [
+        "vodka/plugins/spotify_radio.asi"
+      ],
+      "changed": [
+        "plugins/spotify_radio.asi"
+      ],
+      "changes": "Number pad keys in the radio menu, only your own playlists, bass and rattle for the subwoofer. Our source is beside the parts",
+      "settings": [
+        {
+          "path": "plugins/spotify_radio.ini",
+          "set": {
+            "play_pause": "P",
+            "back": "Comma",
+            "forward": "Period",
+            "previous": "PageUp",
+            "next": "PageDown",
+            "volume_down": "LeftBracket",
+            "volume_up": "RightBracket",
+            "panel": "Home",
+            "tune_in": "F12",
+            "debug": "no"
+          },
+          "add": "# HustleCity edition: these work only while the radio menu is held open on the station (Num Lock on).\nmenu_up = Num8\nmenu_down = Num2\nmenu_take = Num6\nmenu_back = Num4\nmenu_pause = Num5\nmenu_previous = Num7\nmenu_next = Num9\nmenu_volume_down = NumMinus\nmenu_volume_up = NumPlus"
+        }
+      ],
+      "note": "Spotify's own player is not in the pack. The mod's Settings page in the game and its author's readme say how to add it. Sign in yourself."
+    },
+    {
+      "id": "streetnames",
+      "name": "Street Names",
+      "author": "DarthPotato",
+      "url": "https://github.com/DarthPotato/street-names",
+      "version": "0.7.3",
+      "licence": "MIT",
+      "proof": "its project page",
+      "what": "Street names on screen",
+      "look": [
+        "vodka/mods/StreetNames.asi"
+      ],
+      "files": [
+        "mods/StreetNames.asi"
+      ],
+      "settings": [
+        {
+          "path": "mods/StreetNames.ini",
+          "set": {
+            "map_dots": "0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "districtlogos",
+      "name": "District Logos",
+      "author": "clemtho (clemthohere)",
+      "url": "https://github.com/clemthohere/district-logos-always",
+      "version": "1.0.0",
+      "licence": "GPL-3.0",
+      "proof": "its project page",
+      "what": "A logo when you enter a district",
+      "look": [
+        "vodka/mods/district-logos.dll"
+      ],
+      "files": [
+        "mods/district-logos.dll"
+      ]
+    }
+  ]
+}

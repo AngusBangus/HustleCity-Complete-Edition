@@ -1,12 +1,14 @@
 # Start here
 
-A GTA VI setup on PC: **HustleCity**, a drug empire mod, together with about fifty other mods. This repo writes down what is in it, who made each mod, which key does what, and what comes next. There are no mod files and no installer in it yet.
+A GTA VI setup on PC: **HustleCity**, a drug empire mod, together with about fifty other mods. This repo has the installer, the guide, who made each mod, which key does what, and what comes next. **New here? [SETUP](SETUP.md).**
 
 ## Find your way
 
 | Page | What is on it |
 |---|---|
 | [Front page](../README.md) | The short overview: the key map, and every mod with its author |
+| [SETUP](SETUP.md) | From nothing to the whole edition, step by step |
+| [CREDITS](CREDITS.md) | Who made what |
 | [HUSTLECITY](HUSTLECITY.md) | Everything the HustleCity mod does, by subject |
 | [KEYS](KEYS.md) | Every key, as a picture and as lists you can search |
 | [MODS](MODS.md) | Every mod: version, author, link, licence and what to watch out for. Also the ones taken out, and why |

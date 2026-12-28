@@ -47,7 +47,7 @@
 | Can't run from a traffic stop | Shift and a direction, or the gas, counts as running |
 | The doctor is broken | Fifteen doctors and nurses now, cheaper than the hospital and further out of the way |
 | Space twice for a dive clashes with jumping | Shift + Space twice dives |
-| Angus Speedo: late, wrong gears, stretched on ultrawide | Fixed in 5.0 |
+| Speedometer: late, wrong gears, stretched on ultrawide | Fixed in 5.0 |
 
 ## Leave it
 

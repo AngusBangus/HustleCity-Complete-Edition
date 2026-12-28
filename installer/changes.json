@@ -1,0 +1,66 @@
+{
+  "about": "What we change in mods that are only linked: values in their settings files, or patches made by make_patch.py, which hold only our own text and places in the original. A patch that has not been made is left out and the build says so.",
+  "changes": [
+    {
+      "mod": "Subwoofer++ (MTX) 1.5.1",
+      "path": "scripts/mtx_caisson_30.luau",
+      "what": "Spotify plays through the box, muffled sound from outside, a trunk lid that rattles, a new menu",
+      "patchFile": "subwoofer.json"
+    },
+    {
+      "mod": "EatMe 1.0.0",
+      "path": "scripts/eatme.luau",
+      "what": "eating from the wheel",
+      "patchFile": "eatme.json"
+    },
+    {
+      "mod": "Tuned Exhaust 2.1.1",
+      "path": "scripts/kz_exhaust.luau",
+      "what": "our changes",
+      "patchFile": "tuned-exhaust.json"
+    },
+    {
+      "mod": "Realistic Guns 11.22",
+      "path": "scripts/real_guns_sound.luau",
+      "what": "our changes",
+      "patchFile": "realistic-guns.json"
+    },
+    {
+      "mod": "VI Emotes 2.0.1",
+      "path": "scripts/vi_emotes.luau",
+      "what": "mouse, names, a bigger wheel",
+      "patchFile": "vi-emotes.json"
+    },
+    {
+      "mod": "Brutal Fistfights VI 0.5.6",
+      "path": "mods/BrutalFistfightsVI.ini",
+      "what": "toned down",
+      "set": {
+        "[HitStop] DurationMs": "50",
+        "[Damage] IncreasePerHit": "5",
+        "[Damage] MaximumPercent": "35"
+      }
+    },
+    {
+      "mod": "Gore VI 0.6",
+      "path": "mods/GoreVI.ini",
+      "what": "toned down",
+      "set": {
+        "[Dismemberment] Chance": "15",
+        "[SlowMotion] Chance": "15",
+        "[Persistence] CorpseSeconds": "240",
+        "[Persistence] MaxCorpses": "10"
+      }
+    },
+    {
+      "mod": "Muzzle Blast 1.2",
+      "path": "mods/MuzzleBlast.ini",
+      "what": "less smoke in front of the sight",
+      "set": {
+        "smoke": "0.4",
+        "air": "0",
+        "heat": "0"
+      }
+    }
+  ]
+}

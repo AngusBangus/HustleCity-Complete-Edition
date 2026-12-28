@@ -1,4 +1,4 @@
-// Only for build.ps1: picks the files, looks for personal things, packs. Reads his folders, writes only to the output folder.
+// Only for the two build scripts: picks the files, looks for personal things, packs. Reads the folders, writes only to the output.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -6,77 +6,23 @@ using System.IO;
 using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
-using System.Web.Script.Serialization;
 
 namespace CompleteEdition
 {
-    public class Rule
-    {
-        public string Name;
-        public Dictionary<string, List<Regex>> By = new Dictionary<string, List<Regex>>();
-        public bool Fits(string root, string path)
-        {
-            List<Regex> l;
-            if (!By.TryGetValue(root, out l)) return false;
-            foreach (Regex r in l) if (r.IsMatch(path)) return true;
-            return false;
-        }
-    }
-
     public class Builder
     {
         const long PartLimit = 1800000000L;      // before packing
         const long PartHard = 1900000000L;       // GitHub takes files under 2 GB
 
-        readonly Dictionary<string, object> setup;
-        readonly Dictionary<string, string> roots = new Dictionary<string, string>();
-        readonly List<Rule> never = new List<Rule>();
-        readonly List<Rule> mods = new List<Rule>();
-        readonly Rule keep;
-        readonly List<Regex> settings = new List<Regex>();
-        readonly List<Regex> allow = new List<Regex>();
-
         public Manifest M = new Manifest();
-        public Dictionary<string, string> Source = new Dictionary<string, string>();   // entry -> real file
-        public List<string> Unknown = new List<string>();
-        public List<string> Twice = new List<string>();
+        public Dictionary<string, string> Source = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);   // entry -> real file
+        public List<string> Problems = new List<string>();       // stop the build
         public SortedDictionary<string, long> LeftOut = new SortedDictionary<string, long>();
-        public List<string> Found = new List<string>();    // personal things
+        public List<string> Found = new List<string>();          // personal things
+        public SortedDictionary<string, string> SourceCode = new SortedDictionary<string, string>();   // GPL: name in sources.zip -> real file
+        public List<string> Told = new List<string>();           // what the builder decided, for the reader
 
-        public Builder(string setupJson, string vodka, string game)
-        {
-            JavaScriptSerializer js = new JavaScriptSerializer();
-            js.MaxJsonLength = int.MaxValue;
-            setup = (Dictionary<string, object>)js.DeserializeObject(setupJson);
-            roots["vodka"] = Path.GetFullPath(vodka).TrimEnd('\\');
-            roots["game"] = Path.GetFullPath(game).TrimEnd('\\');
-            foreach (object o in (IEnumerable)setup["never"]) never.Add(MakeRule((Dictionary<string, object>)o, "why"));
-            foreach (object o in (IEnumerable)setup["mods"]) mods.Add(MakeRule((Dictionary<string, object>)o, "name"));
-            keep = MakeRule((Dictionary<string, object>)setup["keep"], "about");
-            foreach (object o in (IEnumerable)setup["settingsMayChange"]) settings.Add(Pattern((string)o));
-            foreach (object o in (IEnumerable)setup["allowText"]) allow.Add(Pattern((string)o));
-            M.Edition = (string)setup["edition"];
-            M.GameBuild = (string)setup["gameBuild"];
-            M.GameExe = (string)setup["gameExe"];
-            M.GameExeTimestamp = Convert.ToInt64(setup["gameExeTimestamp"]);
-            foreach (object o in (IEnumerable)setup["closed"]) M.Closed.Add((string)o);
-        }
-
-        static Rule MakeRule(Dictionary<string, object> d, string nameKey)
-        {
-            Rule r = new Rule();
-            r.Name = (string)d[nameKey];
-            foreach (string root in new string[] { "vodka", "game" })
-            {
-                if (!d.ContainsKey(root)) continue;
-                List<Regex> l = new List<Regex>();
-                foreach (object o in (IEnumerable)d[root]) l.Add(Pattern((string)o));
-                r.By[root] = l;
-            }
-            return r;
-        }
-
-        // The same rules stand in tests/test_setup.py. Change both.
+        // The same rules stand in tests/test_lists.py. Change both.
         public static Regex Pattern(string p)
         {
             string head = "^";
@@ -97,132 +43,353 @@ namespace CompleteEdition
             return new Regex(b.Append("$").ToString(), RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         }
 
+        static List<Regex> Patterns(Dictionary<string, object> d, string key)
+        {
+            List<Regex> l = new List<Regex>();
+            foreach (object o in Manifest.Many(d, key)) l.Add(Pattern((string)o));
+            return l;
+        }
+
         static bool Any(List<Regex> l, string path)
         {
             foreach (Regex r in l) if (r.IsMatch(path)) return true;
             return false;
         }
 
-        public void Plan()
+        FileItem Add(string root, string path, string real, string mod)
         {
-            Dictionary<string, bool> hand = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
-            foreach (object o in (IEnumerable)setup["hand"])
-            {
-                Dictionary<string, object> d = (Dictionary<string, object>)o;
-                string from = (string)d["from"], path = (string)d["path"];
-                hand[from + "/" + path] = true;
-                string real = Path.Combine(roots[from], path.Replace('/', '\\'));
-                if (File.Exists(real)) Add("hand", (string)d["to"], real, (string)d["name"]);
-            }
-            Walk("vodka", roots["vodka"], "", hand);
-            // In the game folder only what a rule names is looked at: the rest is the game itself.
-            Walk("game", roots["game"], "", hand);
-            M.Files.Sort(delegate(FileItem a, FileItem b) { return string.CompareOrdinal(a.Entry, b.Entry); });
-        }
-
-        public void AddByHand(string file, string to, string name)
-        {
-            Add("hand", to, Path.GetFullPath(file), name);
-        }
-
-        void Add(string root, string path, string real, string mod)
-        {
+            Manifest.CheckPath(root, path, M.Local);
             FileItem f = new FileItem();
             f.Root = root;
             f.Path = path;
             f.Mod = mod;
             f.Size = new FileInfo(real).Length;
-            f.Keep = root != "hand" && keep.Fits(root, path);
-            f.Setting = root != "hand" && Any(settings, path);
-            Manifest.CheckPath(f);
+            if (Source.ContainsKey(f.Entry))
+            {
+                if (Files.Sha(Source[f.Entry]) != Files.Sha(real)) Problems.Add("Two mods bring a different " + f.Entry + " (the second: " + mod + ")");
+                return null;
+            }
             Source.Add(f.Entry, real);
             M.Files.Add(f);
+            return f;
         }
 
-        void Walk(string root, string dir, string rel, Dictionary<string, bool> hand)
+        void Sort() { M.Files.Sort(delegate(FileItem a, FileItem b) { return string.CompareOrdinal(a.Entry, b.Entry); }); }
+
+        // Paths with / below a folder. Links to other places are named, never followed.
+        List<string> Walk(string folder, List<Regex> skipFolders)
         {
-            foreach (string real in Directory.GetFiles(dir))
+            List<string> l = new List<string>();
+            Stack<string> todo = new Stack<string>();
+            todo.Push("");
+            while (todo.Count > 0)
             {
-                string path = rel + Path.GetFileName(real);
-                if (hand.ContainsKey(root + "/" + path)) continue;
-                string why = null;
-                foreach (Rule r in never) if (r.Fits(root, path)) { why = r.Name; break; }
-                if (why != null)
+                string rel = todo.Pop();
+                string dir = rel.Length == 0 ? folder : Path.Combine(folder, rel.Replace('/', '\\'));
+                foreach (string f in Directory.GetFiles(dir))
                 {
-                    if (root == "game") continue;
-                    long n;
-                    LeftOut.TryGetValue(why, out n);
-                    LeftOut[why] = n + new FileInfo(real).Length;
+                    if ((File.GetAttributes(f) & FileAttributes.ReparsePoint) != 0) { Problems.Add("A link to another place: " + f); continue; }
+                    l.Add((rel.Length == 0 ? "" : rel + "/") + Path.GetFileName(f));
+                }
+                foreach (string d in Directory.GetDirectories(dir))
+                {
+                    string r = (rel.Length == 0 ? "" : rel + "/") + Path.GetFileName(d);
+                    if (Any(skipFolders, r + "/")) continue;
+                    if ((File.GetAttributes(d) & FileAttributes.ReparsePoint) != 0) { Problems.Add("A link to another place: " + d); continue; }
+                    todo.Push(r);
+                }
+            }
+            return l;
+        }
+
+        // ---- the local backup: everything, but for what local-backup/backup.json names ----
+
+        public void PlanLocal(string rulesJson, Dictionary<string, string> roots)
+        {
+            Dictionary<string, object> rules = Manifest.Json(rulesJson);
+            M.ReadHead(rules);
+            M.Local = true;
+            foreach (object o in Manifest.Many(rules, "roots"))
+            {
+                Dictionary<string, object> r = (Dictionary<string, object>)o;
+                string root = Manifest.Str(r, "root");
+                string folder = roots[root];
+                if (!Directory.Exists(folder)) { Told.Add("Not there, so not in the backup: " + folder); continue; }
+                List<Regex> only = Patterns(r, "only"), progress = Patterns(r, "progress"), skip = Patterns(r, "skipFolders");
+                foreach (string path in Walk(folder, skip))
+                {
+                    if (only.Count > 0 && !Any(only, path)) continue;
+                    string real = Path.Combine(folder, path.Replace('/', '\\'));
+                    string why = null;
+                    foreach (object n in Manifest.Many(r, "never"))
+                    {
+                        Dictionary<string, object> d = (Dictionary<string, object>)n;
+                        if (Any(Patterns(d, "files"), path)) { why = Manifest.Str(d, "why"); break; }
+                    }
+                    if (why != null)
+                    {
+                        long sum;
+                        LeftOut.TryGetValue(why, out sum);
+                        LeftOut[why] = sum + new FileInfo(real).Length;
+                        continue;
+                    }
+                    FileItem f = Add(root, path, real, root);
+                    if (f != null) f.Progress = Any(progress, path);
+                }
+            }
+            Sort();
+        }
+
+        // ---- the public pack: only what pack.json allows, and only as its author published it ----
+
+        // originals: one unpacked download for each mod, originals\<id>. A file goes in when it is byte for byte in there,
+        // or when pack.json names it as changed by us. So nothing of the PC it is built on can slip in.
+        public void PlanPublic(string packJson, string linksJson, string vodka, string game, string originals, string edition, string ours, string temp, string[] leaveOut)
+        {
+            Dictionary<string, object> pack = Manifest.Json(packJson);
+            M.ReadHead(pack);
+            foreach (object o in Manifest.Many(Manifest.Json(linksJson), "links")) M.Links.Add(Manifest.ReadLink((Dictionary<string, object>)o));
+            List<Regex> never = Patterns(pack, "never"), nothing = new List<Regex>();
+            Dictionary<string, List<string>> all = new Dictionary<string, List<string>>();
+            all["vodka"] = Walk(vodka, Patterns(pack, "skipFolders"));
+            all["game"] = new List<string>();
+            foreach (string f in Directory.GetFiles(game)) all["game"].Add(Path.GetFileName(f));     // only the top: the rest is the game
+
+            foreach (object o in Manifest.Many(pack, "mods"))
+            {
+                Dictionary<string, object> mod = (Dictionary<string, object>)o;
+                string id = Manifest.Str(mod, "id"), name = Manifest.Str(mod, "name"), licence = Manifest.Str(mod, "licence");
+                if (Array.IndexOf(leaveOut, id) >= 0)
+                {
+                    M.Links.Add(Manifest.ReadLink(mod));
+                    Told.Add(name + ": not packed this time, linked instead");
                     continue;
                 }
-                List<string> of = new List<string>();
-                foreach (Rule r in mods) if (r.Fits(root, path)) of.Add(r.Name);
-                if (of.Count == 0) { if (root != "game") Unknown.Add(root + "/" + path); continue; }
-                if (of.Count > 1) Twice.Add(root + "/" + path + " (" + string.Join(", ", of.ToArray()) + ")");
-                Add(root, path, real, of[0]);
+                string home = id == "hustlecity" ? edition : Path.Combine(originals, id);
+                if (!Directory.Exists(home)) { Problems.Add(name + ": its own download is not there: " + home); continue; }
+                Dictionary<string, string> known = new Dictionary<string, string>();
+                List<string> theirs = Walk(home, nothing);
+                foreach (string p in theirs) known[Files.Sha(Path.Combine(home, p.Replace('/', '\\')))] = p;
+
+                int took = 0;
+                if (id == "hustlecity")
+                {
+                    foreach (string p in theirs)
+                        if (p.StartsWith("files/", StringComparison.Ordinal)) { Add("vodka", p.Substring(6), Edited(mod, p.Substring(6), Path.Combine(home, p.Replace('/', '\\')), temp), name); took++; }
+                        else if (p.StartsWith("licenses/", StringComparison.Ordinal) || p == "CREDITS.txt" || p == "LICENSE.txt" || p == "KEYS.txt") Add("extra", "licenses/HustleCity/" + Path.GetFileName(p), Path.Combine(home, p.Replace('/', '\\')), name);
+                }
+                List<Regex> changed = Patterns(mod, "changed"), either = Patterns(mod, "ifTheirs");
+                List<string> set = new List<string>();
+                foreach (object x in Manifest.Many(mod, "settings")) set.Add(Manifest.Str((Dictionary<string, object>)x, "path").ToLowerInvariant());
+                foreach (string root in new string[] { "vodka", "game" })
+                {
+                    List<Regex> files = Patterns(mod, root == "vodka" ? "files" : "gameFiles");
+                    foreach (string p in all[root])
+                    {
+                        bool must = Any(files, p), ch = Any(changed, p);
+                        if (!must && !ch && !(root == "vodka" && Any(either, p))) continue;
+                        if (Any(never, p) || set.Contains(p.ToLowerInvariant())) continue;
+                        string real = Path.Combine(root == "vodka" ? vodka : game, p.Replace('/', '\\'));
+                        bool same = known.ContainsKey(Files.Sha(real));
+                        if (!same && !ch)
+                        {
+                            if (must) Problems.Add(name + ": " + p + " is not in its author's download, and pack.json does not call it changed by us");
+                            continue;
+                        }
+                        if (!same) Told.Add(name + ": " + p + " goes in changed by us");
+                        FileItem f = Add(root, p, real, name);
+                        if (f != null && root == "game" && p.EndsWith(".ini", StringComparison.OrdinalIgnoreCase)) f.Keep = true;
+                        took++;
+                    }
+                }
+                foreach (object x in Manifest.Many(mod, "settings")) if (Settings((Dictionary<string, object>)x, name, home, theirs, temp)) took++;
+                foreach (object x in Manifest.Many(mod, "ours"))
+                {
+                    Dictionary<string, object> d = (Dictionary<string, object>)x;
+                    FileItem f = Add("vodka", Manifest.Str(d, "path"), Path.Combine(ours, Manifest.Str(d, "file")), name);
+                    if (f != null) f.Keep = true;
+                }
+                if (took == 0) Problems.Add(name + ": none of its files found");
+
+                string text = null;
+                foreach (string p in theirs)
+                    if (Regex.IsMatch(Path.GetFileName(p), "^(licen[cs]e|copying)([._-].*)?$", RegexOptions.IgnoreCase) && (text == null || p.Length < text.Length)) text = p;
+                if (text == null) Problems.Add(name + ": no licence text in its download. " + licence + " asks for it");
+                else if (id != "hustlecity") Add("extra", "licenses/" + id + "/" + Path.GetFileName(text), Path.Combine(home, text.Replace('/', '\\')), name);
+
+                if (licence.IndexOf("GPL", StringComparison.Ordinal) >= 0 && !Manifest.Yes(mod, "isItsOwnSource"))
+                {
+                    string code = Path.Combine(originals, "source");
+                    string[] zips = Directory.Exists(code) ? Directory.GetFiles(code, id + "*.zip") : new string[0];
+                    if (zips.Length == 0) Problems.Add(name + ": " + licence + " needs the source beside it: originals\\source\\" + id + "-<version>.zip");
+                    foreach (string z in zips) SourceCode[Path.GetFileName(z)] = z;
+                }
             }
-            foreach (string real in Directory.GetDirectories(dir))
+            foreach (string s in leaveOut)
+                if (packJson.IndexOf("\"id\": \"" + s + "\"", StringComparison.Ordinal) < 0) Problems.Add("Nothing is called " + s + " in pack.json");
+            Sort();
+        }
+
+        // Our own files only: a value that is different in this edition. Each text has to be there exactly once.
+        static string Edited(Dictionary<string, object> mod, string path, string real, string temp)
+        {
+            string text = null;
+            foreach (object o in Manifest.Many(mod, "edit"))
             {
-                if ((File.GetAttributes(real) & FileAttributes.ReparsePoint) != 0) { Unknown.Add(root + "/" + rel + Path.GetFileName(real) + " (a link to another folder)"); continue; }
-                string name = Path.GetFileName(real);
-                if (root == "game" && rel.Length == 0 && !name.StartsWith("truekeys", StringComparison.OrdinalIgnoreCase)) continue;
-                Walk(root, real, rel + name + "/", hand);
+                Dictionary<string, object> d = (Dictionary<string, object>)o;
+                if (Manifest.Str(d, "path") != path) continue;
+                if (text == null) text = File.ReadAllText(real);
+                string a = Manifest.Str(d, "is");
+                int at = text.IndexOf(a, StringComparison.Ordinal);
+                if (at < 0 || text.IndexOf(a, at + 1, StringComparison.Ordinal) >= 0) throw new InvalidDataException("pack.json, edit: not there exactly once in " + path + ": " + a);
+                text = text.Replace(a, Manifest.Str(d, "becomes"));
+            }
+            return text == null ? real : Temp(temp, path, text);
+        }
+
+        static string Temp(string temp, string path, string text)
+        {
+            string t = Path.Combine(temp, "made", path.Replace('/', '\\'));
+            Directory.CreateDirectory(Path.GetDirectoryName(t));
+            File.WriteAllText(t, text, new UTF8Encoding(false));
+            return t;
+        }
+
+        // The author's own settings file with our few values in it. Never the one from the game folder.
+        bool Settings(Dictionary<string, object> d, string name, string home, List<string> theirs, string temp)
+        {
+            string path = Manifest.Str(d, "path"), found = null;
+            foreach (string p in theirs)
+                if (string.Equals(Path.GetFileName(p), Path.GetFileName(path), StringComparison.OrdinalIgnoreCase))
+                {
+                    if (found != null && Files.Sha(Path.Combine(home, p.Replace('/', '\\'))) != Files.Sha(Path.Combine(home, found.Replace('/', '\\')))) { Problems.Add(name + ": two different " + path + " in its download"); return false; }
+                    found = p;
+                }
+            object v;
+            Dictionary<string, object> set = d.TryGetValue("set", out v) ? (Dictionary<string, object>)v : new Dictionary<string, object>();
+            if (found == null)
+            {
+                Told.Add(name + ": no " + path + " in its download, so the mod writes its own" + (set.Count > 0 ? ". Our values go in with 'Add our small changes'" : ""));
+                if (set.Count > 0)
+                {
+                    ChangeItem c = new ChangeItem();
+                    c.Mod = name; c.Path = path; c.What = "our settings"; c.Set = set;
+                    M.Changes.Add(c);
+                }
+                return false;
+            }
+            List<string> missing = new List<string>();
+            string text = Change.Set(File.ReadAllText(Path.Combine(home, found.Replace('/', '\\'))), set, missing);
+            if (missing.Count > 0) { Problems.Add(name + ": " + path + " does not know " + string.Join(", ", missing.ToArray())); return false; }
+            string add = Manifest.Str(d, "add");
+            if (add.Length > 0) text = text.TrimEnd() + "\r\n" + add.Replace("\n", "\r\n") + "\r\n";
+            FileItem f = Add("vodka", path, Temp(temp, path, text), name);
+            if (f != null) f.Keep = true;
+            return true;
+        }
+
+        // What we change in mods that are only linked. A patch file that is not there is left out, and said.
+        public void AddChanges(string changesJson, string[] patchFolders)
+        {
+            foreach (object o in Manifest.Many(Manifest.Json(changesJson), "changes"))
+            {
+                Dictionary<string, object> d = (Dictionary<string, object>)o;
+                ChangeItem c = Manifest.ReadChange(d);
+                string file = Manifest.Str(d, "patchFile");
+                if (file.Length > 0)
+                {
+                    foreach (string folder in patchFolders)
+                        if (File.Exists(Path.Combine(folder, file))) { c.Patch = Manifest.Json(File.ReadAllText(Path.Combine(folder, file))); break; }
+                    if (c.Patch == null) { Told.Add(c.Mod + ": no patch made, so our change is left out (" + c.What + ")"); continue; }
+                    if (Manifest.Many(c.Patch, "put").Count == 0) { Problems.Add(c.Mod + ": " + file + " is not a patch of make_patch.py"); continue; }
+                }
+                M.Changes.Add(c);
             }
         }
 
         // ---- personal things ----
 
+        // what it is, the pattern, words of which one must be there first (saves time), letters as they are
         static readonly string[][] Secrets = new string[][]
         {
-            new string[] { "GitHub token", @"\b(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})" },
-            new string[] { "AWS key", @"\bAKIA[0-9A-Z]{16}\b" },
-            new string[] { "private key", @"-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----\s+[A-Za-z0-9+/=]{20}" },
-            new string[] { "signed token", @"\beyJ[A-Za-z0-9_\-]{15,}\.[A-Za-z0-9_\-]{15,}\.[A-Za-z0-9_\-]{10,}" },
-            new string[] { "Discord webhook", @"discord(app)?\.com/api/webhooks/\d+/" },
-            new string[] { "login value", @"(client_secret|refresh_token|access_token|auth_token|api_?key|password|sp_dc)[""']?\s*[:=]\s*[""']?(?=[^\s""']*\d)[A-Za-z0-9_\-\.]{20,}" }
+            new string[] { "GitHub token", @"\b(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})", "ghp_,gho_,ghu_,ghs_,ghr_,github_pat_" },
+            new string[] { "AWS key", @"\bAKIA[0-9A-Z]{16}\b", "akia" },
+            new string[] { "private key", @"-----BEGIN (RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----\s+[A-Za-z0-9+/=]{20}", "private key" },
+            new string[] { "signed token", @"\beyJ[A-Za-z0-9_\-]{15,}\.[A-Za-z0-9_\-]{15,}\.[A-Za-z0-9_\-]{10,}", "eyj" },
+            new string[] { "Discord webhook", @"(?i)discord(app)?\.com/api/webhooks/\d+/", "webhooks" },
+            new string[] { "login value", @"(?i)((refresh|access|auth|session|bearer|id|client|api|user)[_\- ]?token|\btoken|client[_\- ]?(id|secret)|api[_\- ]?key|sp_dc|sp_key|passwo?r?d|passwd|secret)[""']?\s*[:=]\s*[""']?(?=[^\s""']*\d)[A-Za-z0-9_\-\.\/+=~]{16,}", "token,client,api,sp_dc,sp_key,passw,secret" },
+            new string[] { "bearer", @"(?i)\bbearer\s+(?=[^\s""']*\d)[A-Za-z0-9_\-\.\/+=~]{16,}", "bearer" }
         };
+        // a short password in a settings file
+        static readonly Regex Short = new Regex(@"^\s*[""']?(\w*password|passwd|pwd|\w*secret)[""']?\s*[:=]\s*[""']?[^\s""',;]{4,}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Multiline);
+        static readonly Regex IsSettings = new Regex(@"\.(ini|json|toml|cfg|conf|xml|yaml|yml|env|txt)$", RegexOptions.IgnoreCase);
 
-        // names: his Windows name, PC name, e-mail, Spotify name. They come from the PC when it builds and are never written down.
-        public void Scan(string[] names, Action<int> progress)
+        // names: Windows name, PC name, first names, e-mails. They are given when it builds and never written down.
+        public void Scan(string[] names, string[] allowed, Action<int> progress)
         {
-            List<Regex> text = new List<Regex>();
+            List<Regex> whole = new List<Regex>(), allow = new List<Regex>(), secrets = new List<Regex>();
             List<string> bytes = new List<string>();
+            foreach (string a in allowed) allow.Add(Pattern(a));
+            foreach (string[] s in Secrets) secrets.Add(new Regex(s[1], RegexOptions.CultureInvariant));
             foreach (string n in names)
             {
                 if (n == null || n.Trim().Length < 3) continue;
-                text.Add(new Regex("(?<![A-Za-z0-9])" + Regex.Escape(n) + "(?![A-Za-z0-9])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
-                string low = n.ToLowerInvariant();
-                foreach (string sep in new string[] { "\\", "/", "\\\\" })
-                {
-                    bytes.Add("users" + sep + low);
-                    bytes.Add(Wide("users" + sep + low));
-                }
+                string low = n.Trim().ToLowerInvariant();
+                whole.Add(new Regex("(?<![a-z0-9])" + Regex.Escape(low) + "(?![a-z0-9])", RegexOptions.CultureInvariant));
+                foreach (string sep in new string[] { "\\", "/", "\\\\" }) { bytes.Add("users" + sep + low); bytes.Add(Wide("users" + sep + low)); }
                 if (low.IndexOf('@') > 0) { bytes.Add(low); bytes.Add(Wide(low)); }
             }
-            List<Regex> secrets = new List<Regex>();
-            foreach (string[] s in Secrets) secrets.Add(new Regex(s[1], RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
-
             for (int i = 0; i < M.Files.Count; i++)
             {
                 FileItem f = M.Files[i];
                 progress(i * 100 / M.Files.Count);
-                foreach (Regex r in text) if (r.IsMatch(f.Path)) Found.Add(f.Entry + ": a personal name in the file's own name");
-                if (Any(allow, f.Path)) continue;
-                string t = AsText(Source[f.Entry], f.Size);
-                if (t == null) { ScanBytes(f, bytes); continue; }
-                for (int k = 0; k < text.Count; k++) Report(f, t, text[k], "a personal name");
-                for (int k = 0; k < secrets.Count; k++) Report(f, t, secrets[k], Secrets[k][0]);
+                foreach (Regex r in whole) if (r.IsMatch(f.Path.ToLowerInvariant())) Found.Add(f.Entry + ": a personal name in the file's own name");
+                if (!Any(allow, f.Path)) ScanFile(f, whole, bytes, secrets);
             }
         }
 
-        // Says where, never what: the message goes into chats and logs.
-        void Report(FileItem f, string t, Regex r, string what)
+        // Every file, whatever its size and kind, in pieces that overlap. Says where, never what: this goes into chats and logs.
+        void ScanFile(FileItem f, List<Regex> whole, List<string> bytes, List<Regex> secrets)
         {
-            Match m = r.Match(t);
-            if (!m.Success) return;
-            int line = 1;
-            for (int i = 0; i < m.Index; i++) if (t[i] == '\n') line++;
-            Found.Add(f.Entry + ": " + what + ", line " + line);
+            const int Overlap = 8192;
+            byte[] buf = new byte[(int)Math.Min(4L << 20, Math.Max(f.Size, 1) + Overlap)];
+            Encoding code = null;
+            Dictionary<string, bool> said = new Dictionary<string, bool>();
+            int kept = 0;
+            using (FileStream s = File.OpenRead(Source[f.Entry]))
+            {
+                int n;
+                while ((n = s.Read(buf, kept, buf.Length - kept)) > 0)
+                {
+                    int have = kept + n;
+                    if (code == null) code = Kind(buf, have);
+                    bool text = code != Latin;
+                    string t = code.GetString(buf, 0, have), low = t.ToLowerInvariant();
+                    foreach (string x in bytes) if (low.IndexOf(x, StringComparison.Ordinal) >= 0) said["a user folder or e-mail"] = true;
+                    if (text) foreach (Regex r in whole) if (r.IsMatch(low)) said["a personal name"] = true;
+                    for (int k = 0; k < secrets.Count; k++)
+                    {
+                        bool maybe = false;
+                        foreach (string w in Secrets[k][2].Split(',')) if (low.IndexOf(w, StringComparison.Ordinal) >= 0) { maybe = true; break; }
+                        if (maybe && secrets[k].IsMatch(t)) said[Secrets[k][0]] = true;
+                    }
+                    if (text && IsSettings.IsMatch(f.Path) && Short.IsMatch(t)) said["a password"] = true;
+                    kept = Math.Min(Overlap, have);
+                    if (have < buf.Length) { kept = have; continue; }       // room left: read on into it
+                    Buffer.BlockCopy(buf, have - kept, buf, 0, kept);
+                }
+            }
+            foreach (string w in said.Keys) Found.Add(f.Entry + ": " + w);
+        }
+
+        static readonly Encoding Latin = Encoding.GetEncoding(28591);
+
+        static Encoding Kind(byte[] b, int have)
+        {
+            if (have >= 2 && b[0] == 0xFF && b[1] == 0xFE) return Encoding.Unicode;
+            if (have >= 2 && b[0] == 0xFE && b[1] == 0xFF) return Encoding.BigEndianUnicode;
+            for (int i = 0; i < Math.Min(have, 8192); i++) if (b[i] == 0) return Latin;
+            return Encoding.UTF8;
         }
 
         static string Wide(string s)
@@ -232,41 +399,9 @@ namespace CompleteEdition
             return b.ToString();
         }
 
-        static string AsText(string real, long size)
-        {
-            if (size > 32L << 20) return null;
-            byte[] b = File.ReadAllBytes(real);
-            if (b.Length >= 2 && b[0] == 0xFF && b[1] == 0xFE) return Encoding.Unicode.GetString(b);
-            if (b.Length >= 2 && b[0] == 0xFE && b[1] == 0xFF) return Encoding.BigEndianUnicode.GetString(b);
-            int look = Math.Min(b.Length, 8192);
-            for (int i = 0; i < look; i++) if (b[i] == 0) return null;
-            return Encoding.UTF8.GetString(b);
-        }
-
-        void ScanBytes(FileItem f, List<string> needles)
-        {
-            Encoding latin = Encoding.GetEncoding(28591);
-            byte[] buf = new byte[4 << 20];
-            int kept = 0;
-            using (FileStream s = File.OpenRead(Source[f.Entry]))
-            {
-                int n;
-                while ((n = s.Read(buf, kept, buf.Length - kept)) > 0)
-                {
-                    int have = kept + n;
-                    for (int i = kept; i < have; i++) if (buf[i] >= 65 && buf[i] <= 90) buf[i] += 32;
-                    string t = latin.GetString(buf, 0, have);
-                    foreach (string x in needles)
-                        if (t.IndexOf(x, StringComparison.Ordinal) >= 0) { Found.Add(f.Entry + ": his user folder, inside a program or data file"); return; }
-                    kept = Math.Min(512, have);
-                    Buffer.BlockCopy(buf, have - kept, buf, 0, kept);
-                }
-            }
-        }
-
         // ---- packing ----
 
-        public void Pack(string outFolder, string version, Action<int> progress)
+        public void Pack(string outFolder, string name, string version, Action<int> progress)
         {
             M.Version = version;
             M.Built = DateTime.UtcNow.ToString("yyyy-MM-dd");
@@ -275,8 +410,8 @@ namespace CompleteEdition
             int at = 0;
             while (at < M.Files.Count)
             {
-                string name = "HustleCity-Complete-Edition.part" + (M.Parts.Count + 1) + ".zip";
-                string file = Path.Combine(outFolder, name);
+                string part = name + ".part" + (M.Parts.Count + 1) + ".zip";
+                string file = Path.Combine(outFolder, part);
                 using (FileStream s = new FileStream(file, FileMode.CreateNew, FileAccess.ReadWrite))
                 using (ZipArchive z = new ZipArchive(s, ZipArchiveMode.Create))
                 {
@@ -286,10 +421,10 @@ namespace CompleteEdition
                     {
                         FileItem f = M.Files[at];
                         ZipArchiveEntry e = z.CreateEntry(f.Entry, CompressionLevel.Optimal);
-                        using (FileStream a = new FileStream(Source[f.Entry], FileMode.Open, FileAccess.Read, FileShare.Read))
+                        using (FileStream a = new FileStream(Source[f.Entry], FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
                         using (Stream b = e.Open())
                             f.Sha = Files.CopySha(a, b);
-                        f.Part = name;
+                        f.Part = part;
                         sum += f.Size;
                         done += f.Size;
                         count++;
@@ -298,10 +433,10 @@ namespace CompleteEdition
                     }
                 }
                 PartInfo p = new PartInfo();
-                p.Name = name;
+                p.Name = part;
                 p.Size = new FileInfo(file).Length;
                 p.Sha = Files.Sha(file);
-                if (p.Size > PartHard) throw new InvalidDataException(name + " is too big for GitHub.");
+                if (!M.Local && p.Size > PartHard) throw new InvalidDataException(part + " is too big for GitHub.");
                 M.Parts.Add(p);
             }
         }
@@ -318,9 +453,20 @@ namespace CompleteEdition
                     {
                         if (f.Part != p.Name) continue;
                         using (Stream s = entries[f.Entry].Open())
+                        {
                             if (Files.CopySha(s, Stream.Null) != f.Sha) throw new InvalidDataException("Packed wrong: " + f.Entry);
+                        }
+                        if (entries[f.Entry].Length != f.Size) throw new InvalidDataException("It changed while it was packed: " + f.Entry);
                     }
                 }
+        }
+
+        // The sources that the GPL asks for, as one more file beside the parts.
+        public void PackSources(string file)
+        {
+            using (FileStream s = new FileStream(file, FileMode.CreateNew, FileAccess.ReadWrite))
+            using (ZipArchive z = new ZipArchive(s, ZipArchiveMode.Create))
+                foreach (KeyValuePair<string, string> k in SourceCode) z.CreateEntryFromFile(k.Value, k.Key, CompressionLevel.NoCompression);
         }
     }
 }

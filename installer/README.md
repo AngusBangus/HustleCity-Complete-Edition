@@ -1,47 +1,41 @@
 # The installer
 
-One `HustleCity-Complete-Edition.exe` and a few `.partN.zip` files beside it. **Private: most of these mods may not be passed on.** Not built yet: it is made from the real game folder once 0.2.0 is stable.
+Players: read [SETUP](../docs/SETUP.md). This page is for whoever builds it. **Nothing here has been built or released yet.**
 
-## Using it
+## How it decides
 
-1. Put the `.exe` and **all** part files from the release into one folder.
-2. Close the game and the VODKA launcher. Start the `.exe`.
-3. Check the two folders: the one with `vodka.exe`, and the game's one with `game_scarlett_master.exe`. **Install**.
-4. Do the steps it shows at the end ([BY-HAND.txt](BY-HAND.txt)). Leonida Outfitters, the Spotify login and .NET are among them.
-
-| Button | What it does |
+| List | What is in it |
 |---|---|
-| **Install** | Checks every part, unpacks, checks every file, and only then puts them in. Whatever it replaces is kept in `VODKA\_backups\Complete-Edition`. If something goes wrong it puts everything back |
-| **Check my files** | Compares every file with the list. Changed settings are listed apart: that is normal |
-| **Uninstall** | Takes out what it put in and puts back what was there. Files changed since are kept aside |
+| [pack.json](pack.json) | The only mods that may be packed, each with its licence and where that is written |
+| [links.json](links.json) | Everything else: author, page, version, where it goes |
+| [changes.json](changes.json) | Our small changes to linked mods: settings, or patches without a word of the original |
 
-Saves and progress are never touched, and are **not in this backup**. A look you saved in the character editor is only put in where there is none.
+- An unchanged file is packed only if it is **byte for byte in the author's own download**. A file we changed has to be named as such.
+- Settings are the author's defaults with our few values in them, never a copy of somebody's own.
+- The build stops at a missing licence text, a missing source for a GPL mod, a name, an e-mail, or a login.
+- The installer refuses to name saves, progress, or game archives at all.
 
-**Windows will warn.** The program is not signed, so SmartScreen says "unknown publisher". That is expected for a program we built ourselves. Compare it with `SHA256SUMS.txt` (`Get-FileHash .\HustleCity-Complete-Edition.exe`) and decide for yourself. Leave your protection on. If an antivirus objects to a file, stop and find out why.
+## Building
 
-The parts are plain zip files: without the installer, `vodka\` goes into the VODKA folder and `game\` into the game's.
+1. Unpack each author's download into `originals\<id>` (the ids are in `pack.json`), and put the source of every GPL and AGPL mod into `originals\source\<id>-<version>.zip`.
+2. For patches: the originals of `eatme`, `tuned-exhaust`, `realistic-guns`, `vi-emotes` and `subwoofer` into folders of those names. What is not there is left out, and the build says so. This step needs Python.
+3. Write `installer\names.local.txt`: names, user names and e-mails that must not be in anything, one a line. Git ignores it.
+4. Look, then build:
 
-## What it needs
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File installer\build.ps1 -Vodka <folder> -Game <folder> -HustleCity <unpacked release> -Originals <folder> -List
+powershell -NoProfile -ExecutionPolicy Bypass -File installer\build.ps1 -Vodka <folder> -Game <folder> -HustleCity <unpacked release> -Originals <folder>
+```
 
-- GTA VI for PC, build **1.0.2.1**. The game is not in here
-- Windows 10 or 11, 64 bit, about **9 GB** free while installing
-- An RTX or RX 6000 card or newer, 8 GB of video memory (VODKA's own minimum)
-- [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0) for the subwoofer
-- Microsoft Edge WebView2 for VODKA's launcher (Windows 11 has it)
-- The internet once, for the graphics files VODKA fetches itself
-- Leonida Outfitters 2.3.1, from its own page
-
-## Building it
-
-`powershell -NoProfile -ExecutionPolicy Bypass -File installer\build.ps1`
-
-Uses only what is in Windows. `-List` shows what would go in and writes nothing. It stops when `setup.json` does not know a file, when it finds a name, e-mail or login, or when its self test fails. How to test the result: [TEST-PLAN.md](TEST-PLAN.md).
+`-LeaveOut id,id` links a mod this time instead of packing it. Everything else it needs is in Windows. Before you give it to anybody: [TEST-PLAN](TEST-PLAN.md).
 
 | File | What it is |
 |---|---|
-| `setup.json` | Which file belongs to which mod, and what stays out and why |
-| `src/Core.cs` | Install, check, uninstall |
+| `src/Core.cs` | Install, check, uninstall, changes. Shared with the backup tool |
+| `src/Build.cs` | Picks, searches for personal things, packs |
 | `src/Window.cs` | The window |
-| `src/Build.cs` | Picks, scans and packs |
 | `src/SelfTest.cs` | Runs before every build |
-| `tests/` | `python3 -I tests/test_setup.py` and `test_journal.py`, run anywhere |
+| `make_setup.py` | Writes `docs/SETUP.md` from the lists |
+| `make_patch.py` | Makes a patch that holds only our text |
+| `local-backup/` | [A full backup of your own setup](local-backup/README.md), for your own PC |
+| `tests/` | `python3 tests/test_lists.py` and `test_journal.py`, on any system |

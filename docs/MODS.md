@@ -1,6 +1,6 @@
 # Every mod, and who made it
 
-Looked up on 2026-12-28 in the real game's folder. No file was changed there.
+Looked up on 2026-12-28. What is packed, what is only linked and how to set it all up: [SETUP.md](SETUP.md).
 
 How to read "Source of this":
 
@@ -12,7 +12,7 @@ Other words:
 
 - **Changed by us** means: do not just put the new version over it, or our changes are gone.
 - **Ask first** means: no licence was found. Then nobody but the author may allow sharing.
-- Many of these may not be shared. That is why this repo is private. **Private does not lift a "No"**: an installer with those files in it must stay with the owner alone.
+- Many of these may not be shared. Those are not in the installer: [SETUP.md](SETUP.md) links to their authors' pages.
 
 ## The base: without these nothing runs
 
@@ -32,9 +32,9 @@ Other words:
 | **- the rivals who remember you** |  | [wShimp](https://github.com/wShimp/Perpetuity) and contributors (Perpetuity) | Adapted into HustleCity |  | Sure: its LICENSE | Yes, MIT |
 | **- the police stops** |  | [Keiran Ross](https://github.com/keiranross/SorryOfficer) (Sorry Officer!) | Changed a lot by us | Two files: the stops and their looks | Sure: its LICENSE | Yes, GPL-3.0, stays GPL-3.0 |
 | **- the outfit bag** | 2.0.0 | [1FalseMemory](https://github.com/1FalseMemory/Outfit-Bag) | Carry and change outfits, F2. The bags and the bag charms (pins) are part of it | Changed by us | Sure: its LICENSE | Yes, MIT |
-| **- No Honor** | 1.1.0 | [noburu](https://github.com/noburuboer/gta6-no-honor) | Your criminal profile stays Professional | Only in this private edition, not in the public download | Sure: the header of its file, its LICENSE | Yes, MIT, keep the licence text |
+| **- No Honor** | 1.1.0 | [noburu](https://github.com/noburuboer/gta6-no-honor) | Your criminal profile stays Professional | Not in the pack: linked | Sure: the header of its file, its LICENSE | Yes, MIT, keep the licence text |
 | **- the police dog** |  | DutchxArms (K9-VI) | Only the idea, no code |  | Sure: its own readme | No code of it is used |
-| **Angus Speedo** | 5.0 | Our own | Speedometer |  | Sure: our own files | Yes, ours |
+| **HustleCity Speedo** | 5.0 | Our own | Speedometer |  | Sure: our own files | Yes, ours |
 
 ## Police and street
 
