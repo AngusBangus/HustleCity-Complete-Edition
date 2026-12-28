@@ -23,9 +23,9 @@ Ideas we took, with no code: **DutchxArms** (K9-VI, the police dog), **Maxello1*
 
 **Police and street:** tomtom123 (They Started It), Proper (VIbrant), Cjsociwll (Quit Freaking Out), 204lama (Realistic Traffic and Pedestrian Density).
 
-**Fighting and guns:** Reality Overlay (Total Pain), eyedeuh of Veil Studios (Fight Club VI, Southpaw), Ridz (Gore VI, Brutal Fistfights VI), AndrewFathMods (Muzzle Blast, Bullet Impacts, Real Gun Names), PXRPLEXUS (Enhanced Muzzle Flash, and we think Enhanced Penetration), Back2Back (Realistic Guns), kGierek, also called lagman (Fire Rate Fix), bside (Lights Out).
+**Fighting and guns:** Reality Overlay (Total Pain), eyedeuh of Veil Studios (Fight Club VI, Southpaw), Ridz (Gore VI, Brutal Fistfights VI), AndrewFathMods (Muzzle Blast, Bullet Impacts, Real Gun Names), PXRPLEXUS (Enhanced Muzzle Flash, Enhanced Penetration), Back2Back (Realistic Guns), kGierek, also called lagman (Fire Rate Fix), bside (Lights Out).
 
-**Moving and emotes:** undefined20m (Slide), skicarver522 and contributors (VI Emotes), sifou1234-CLOUD and contributors (Sit Anywhere), Derksniff and contributors (Sprint Indoors and Hotel Fast Travel).
+**Moving and emotes:** undefined20m (Slide), skicarver522 and contributors (VI Emotes), FonZodiFonzi (Sit Anywhere), Derksniff and contributors (Sprint Indoors and Hotel Fast Travel).
 
 **Clothes and looks:** SirReborn (Leonida Outfitters), Vausito (Extended Trunk Outfits), ZBGC (Back Seat Bags), the Modmee contributors (Modmee Character Editor), Yuskay0 (Wear Hat, Mask and Glasses Together).
 

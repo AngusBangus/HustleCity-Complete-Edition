@@ -473,13 +473,13 @@
     },
     {
       "name": "Sit Anywhere",
-      "author": "sifou1234-CLOUD and contributors",
+      "author": "FonZodiFonzi",
       "what": "Sit down, F6",
-      "url": "https://github.com/sifou1234-CLOUD/SitAnywhere",
+      "url": "https://libertycity.net/files/gta-6/251513-sit-anywhere-sit-on-sofas-chairs.html",
       "version": "5.3-ground",
       "where": "The VODKA folder: mods.",
       "settings": "SitKey F6, UseController 0, ShowNativePrompt 0.",
-      "note": "LibertyCity has another mod with the same name, by FonZodiFonzi. We use the one on GitHub.",
+      "note": "",
       "needed": false,
       "look": [
         "vodka/mods/SitAnywhere.asi"

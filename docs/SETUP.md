@@ -395,12 +395,11 @@ Rush hours, quiet nights.
 
 Sit down, F6.
 
-- Author: sifou1234-CLOUD and contributors
-- Page: https://github.com/sifou1234-CLOUD/SitAnywhere
+- Author: FonZodiFonzi
+- Page: https://libertycity.net/files/gta-6/251513-sit-anywhere-sit-on-sofas-chairs.html
 - Version we use: 5.3-ground
 - Where it goes: The VODKA folder: mods.
 - Settings: SitKey F6, UseController 0, ShowNativePrompt 0.
-- LibertyCity has another mod with the same name, by FonZodiFonzi. We use the one on GitHub.
 
 ## 6. Our small changes
 
