@@ -349,7 +349,7 @@ Sit down, F6.
 We use these too, but know no page of the author. We neither pack nor link them.
 
 - **EatMe** 1.0.0 (Vausito): order food on the phone
-- **Tuned Exhaust** 2.1.1 (kziox): pops, bangs and flames
+- **Tuned Exhaust** 2.1.1 (KZIOX): pops, bangs and flames
 - **Lights Out** 1.0.0 (bside): night vision goggles, hold left
 - **Realistic Rain on Glass** 1.0 (Mixmad): drops on the glass that move with your speed
 - **Brakes** 0.1.3 (not known to us): four brake kits in the car shop
