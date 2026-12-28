@@ -20,7 +20,7 @@ Other words:
 |---|---|---|---|---|---|---|
 | **VODKA** | 0.9.2 | [skuza](https://github.com/skuza-oss/vodka), on top of larp and many others | Runs the game on the PC | The NVIDIA, AMD and Microsoft files beside it have their own terms | Sure: its own README and LICENSE | Yes, GPL-3.0, with its source. Not the NVIDIA files |
 | **VISE** | 1.1.0 | [letilav0](https://github.com/letilav0/VISE) | Loads our scripts and half of the mods | Menu on Home | Sure: vise.log, its LICENSE | Yes, MIT, keep the licence text |
-| **ViceHook** | 0.31.0, our build | [Ethan Aldrich (0x000NULL)](https://github.com/0x000NULL/vicehook) | Loads the other half of the mods |  | Sure: written in ViceHook.dll | Yes, MIT, keep the licence text. Say that it is changed |
+| **ViceHook** | 0.31.0, the author's own file | [Ethan Aldrich (0x000NULL)](https://github.com/0x000NULL/vicehook) | Loads the other half of the mods |  | Sure: written in ViceHook.dll | Yes, MIT, keep the licence text |
 | **Truekeys** | 0.5.2 | [FiveNine](https://github.com/FiveNine/truekeys) | Keyboard and mouse | The key setup is in truekeys.ini | Sure: its project page and its LICENSE | Yes, GPL-3.0, with its source |
 | **Kerosene** | 0.15.0-alpha | [ACDevkit and contributors](https://github.com/ACDevkit/Kerosene) | Mod menu, cars, dances, themes | Menu on F4 | Sure: its own licence file, ViceHook.log | Yes, MIT, keep the licence text |
 
