@@ -333,6 +333,15 @@ Order food on the phone.
 - Where it goes: The mod's own readme says so.
 - Its licence forbids mod packs.
 
+### Tuned Exhaust
+
+Pops, bangs and flames.
+
+- Author: KZIOX
+- Page: https://libertycity.net/files/gta-6/251323-kziox-tuned-exhaust.html
+- Version we use: 2.1.1
+- Where it goes: The mod's own readme says so.
+
 ### Lights Out
 
 Night vision goggles, hold Left.
@@ -352,11 +361,21 @@ Drops on the glass that move with your speed.
 - Where it goes: The mod's own readme says so.
 - Only for VODKA 0.9.2. Take it out before you update VODKA.
 
+### Brakes
+
+Four brake kits in the car shop.
+
+- Author: Paraxyoz
+- Page: https://libertycity.net/files/gta-6/251161-brake-tuning-in-vehicle-workshops.html
+- Version we use: 0.1.3
+- Where it goes: The VODKA folder: plugins.
+- The page calls it Brake Tuning in Vehicle Workshops.
+
 ### Enhanced Penetration
 
 Bullets go through thin cover.
 
-- Author: PXRPLEXUS, we think
+- Author: PXRPLEXUS
 - Page: https://libertycity.net/files/gta-6/250761-enhanced-ballistic-mod-updated.html
 - Version we use: 1.2.1
 - Where it goes: The VODKA folder: mods.
@@ -381,14 +400,7 @@ Sit down, F6.
 - Version we use: 5.3-ground
 - Where it goes: The VODKA folder: mods.
 - Settings: SitKey F6, UseController 0, ShowNativePrompt 0.
-- The GitHub page says MIT. It is not clear whether both names are one person, so it comes from there.
-
-### Without a page
-
-We use these too, but know no page of the author. We neither pack nor link them.
-
-- **Tuned Exhaust** 2.1.1 (KZIOX): pops, bangs and flames
-- **Brakes** 0.1.3 (not known to us): four brake kits in the car shop
+- LibertyCity has another mod with the same name, by FonZodiFonzi. We use the one on GitHub.
 
 ## 6. Our small changes
 

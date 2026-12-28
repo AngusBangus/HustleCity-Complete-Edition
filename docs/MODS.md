@@ -91,10 +91,10 @@ Other words:
 | **VODKA-CarPacks** | 1.0.0 | comes with Valoria Real Vehicles | Loads the four cars |  | Sure: the loader folder of that pack | Yes, GPL-3.0, with its source |
 | **Vrais Logos (Real Car Logos)** | 1.9 | [robin00795](https://github.com/robin00795/gta6-real-car-logos) | Real badges and names on the cars | Back in since Dec 27. Off for the four Valoria cars | Sure: its project page and [LibertyCity](https://libertycity.net/files/gta-6/250658-real-car-logos-real-brand-badges-and.html) | **No.** No licence, real brands, and parts of GTA V mods by others in it |
 | **Realistic Rain on Glass** | 1.0 | Mixmad | Drops on the glass that move with your speed | Take it out before you update VODKA | Sure: its own readme. There is [a page](https://gta6-mods.fr/en/realistic-rain-on-glass/), closed to machines | Ask first, no licence given |
-| **Tuned Exhaust** | 2.1.1 | KZIOX | Pops, bangs and flames | On the wheel: Mods, Exhaust. Changed by us. Uses parts of Kerosene and Storm Chaser (A Nobody), both MIT | Sure: the header of its file. No page of it found | Ask first, no licence for the mod itself |
+| **Tuned Exhaust** | 2.1.1 | KZIOX | Pops, bangs and flames | On the wheel: Mods, Exhaust. Changed by us. Uses parts of Kerosene and Storm Chaser (A Nobody), both MIT | Sure: the header of its file, [LibertyCity](https://libertycity.net/files/gta-6/251323-kziox-tuned-exhaust.html) | **No.** The author: no upload to other sites, changes only with permission |
 | **Flash to Pass** | 6.5 | Nosee (NoseeMods) | High beams move traffic, Mouse 4 |  | Sure: written in its plugin, [LibertyCity](https://libertycity.net/files/gta-6/250649-nosee-flash-to-pass-headlight-flashing.html) | Ask first, no licence given |
 | **Auto Indicators** | 1.0.2 | [LoronsoDev](https://github.com/LoronsoDev/gta6-vise-mods) | Turn signals by themselves |  | Sure: written in its plugin | Yes, MIT, keep the licence text |
-| **Brakes** | 0.1.3 | *not known* | Four brake kits in the car shop |  | **Not known**: the file names nobody, no page found | Ask first |
+| **Brakes** | 0.1.3 | Paraxyoz | Four brake kits in the car shop |  | Sure: the owner, Dec 28, and [LibertyCity](https://libertycity.net/files/gta-6/251161-brake-tuning-in-vehicle-workshops.html): same version, file name and four prices | Ask first, no licence given |
 | **Garage Lens** | 0.5.1 | [GreyTheImp](https://github.com/GreyTheImp/Garage-Lens) and contributors | Car pictures in the garage list | Helped by our plugin | Likely: its plugin says "Garage Lens contributors", the name is from its project page | The code yes, MIT. The pictures and badges are not under it |
 | **Realistic Trunks** | 1.0.0 | [Tokochev23](https://github.com/Tokochev23/realistic-trunks) | More stash bags in big trunks | **Take the extra bags out before you remove it** | Likely: its project page | Yes, MIT, keep the licence text |
 
@@ -123,7 +123,7 @@ Other words:
 
 | File | Version in it | Size in bytes | What we have |
 |---|---|---|---|
-| `plugins\Brakes.asi` | 0.1.3 | 144,384 | Nobody named, no page found. Four brake kits, $300 / $900 / $1800 / $3700 |
+| `plugins\Brakes.asi` | 0.1.3 | 144,384 | Paraxyoz, "Brake tuning in vehicle workshops". Four brake kits, $300 / $900 / $1800 / $3700 |
 
 ## Newer versions out there
 
