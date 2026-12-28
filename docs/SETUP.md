@@ -337,7 +337,7 @@ Rush hours, quiet nights.
 
 Sit down, F6.
 
-- Author: FonZodiFonzi (LibertyCity); GitHub page by sifou1234-CLOUD and contributors
+- Author: sifou1234-CLOUD and contributors
 - Page: https://github.com/sifou1234-CLOUD/SitAnywhere
 - Version we use: 5.3-ground
 - Where it goes: The VODKA folder: mods.
