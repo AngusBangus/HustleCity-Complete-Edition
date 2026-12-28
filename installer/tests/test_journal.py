@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""The install and undo steps of src/Core.cs once more in Python, broken off at every step. It tests the idea, not the C#:
+src/SelfTest.cs does that on Windows, and build.ps1 runs it before every build."""
+import os, shutil, sys, tempfile
+
+class Cut(Exception): pass
+
+def rd(p): return open(p, 'rb').read()
+def wr(p, b):
+    os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'wb').write(b)
+
+def picture(top):
+    out = {}
+    for d, ds, fs in os.walk(top):
+        ds[:] = [x for x in ds if x != '_b']
+        rel = os.path.relpath(d, top)
+        out[rel] = None
+        for f in fs: out[os.path.join(rel, f)] = rd(os.path.join(d, f))
+    return out
+
+class Setup:
+    def __init__(s, top, files, step=lambda w: None): s.top, s.files, s.step = top, files, step
+    def runs(s):
+        b = os.path.join(s.top, '_b')
+        return sorted((os.path.join(b, r) for r in (os.listdir(b) if os.path.isdir(b) else ()) if os.path.exists(os.path.join(b, r, 'journal'))), reverse=True)
+    def install(s):
+        for r in s.runs():
+            if not rd(r + '/journal').endswith(b'DONE\n'): s.undo(r)
+        todo = [(p, c) for p, c in s.files if not (os.path.exists(os.path.join(s.top, p)) and rd(os.path.join(s.top, p)) == c)]
+        if not todo: return 0
+        base = os.path.join(s.top, '_b'); os.makedirs(base, exist_ok=True)
+        run = os.path.join(base, '%06d' % len(os.listdir(base)))
+        for p, c in todo: wr(os.path.join(run, 'new', p), c)
+        lines, planned, had = [], set(), []
+        for p, c in todo:
+            make, d = [], os.path.dirname(p)
+            while d and not os.path.isdir(os.path.join(s.top, d)) and d not in planned: make.append(d); d = os.path.dirname(d)
+            for d in reversed(make): planned.add(d); lines.append('DIR\t%s\t' % d)
+            had.append(os.path.exists(os.path.join(s.top, p)))
+            lines.append('%s\t%s\t%s' % ('OLD' if had[-1] else 'NEW', p, c.hex()))
+        wr(run + '/journal', ('\n'.join(lines) + '\n').encode())
+        try:
+            for (p, c), h in zip(todo, had):
+                t = os.path.join(s.top, p); os.makedirs(os.path.dirname(t), exist_ok=True); s.step('before')
+                if h:
+                    b = os.path.join(run, 'before', p); os.makedirs(os.path.dirname(b), exist_ok=True); os.rename(t, b); s.step('between')
+                os.rename(os.path.join(run, 'new', p), t); s.step('after')
+            open(run + '/journal', 'ab').write(b'DONE\n')
+        except Cut:
+            s.undo(run); raise
+        return len(todo)
+    def undo(s, run):
+        for line in reversed(rd(run + '/journal').decode().split('\n')):
+            c = line.split('\t')
+            if len(c) < 3: continue
+            t = os.path.join(s.top, c[1])
+            if c[0] == 'DIR':
+                if os.path.isdir(t) and not os.listdir(t): os.rmdir(t)
+                continue
+            s.step('undo')
+            b = os.path.join(run, 'before', c[1])
+            if c[0] == 'OLD' and not os.path.exists(b): continue
+            if os.path.exists(t):
+                if rd(t).hex() == c[2]: os.remove(t)
+                else: a = os.path.join(run, 'changed', c[1]); os.makedirs(os.path.dirname(a), exist_ok=True); os.rename(t, a)
+            if c[0] == 'OLD': os.makedirs(os.path.dirname(t), exist_ok=True); os.rename(b, t)
+        os.rename(run + '/journal', run + '/undone')
+    def uninstall(s):
+        for r in s.runs(): s.undo(r)
+
+files = [('mods/a.dll', b'new'), ('mods/deep/er/b', b'b'), ('mods/deep/c', b'c'), ('x.ini', b'1'), ('p/same', b'same')]
+bad = 0
+def check(g, w):
+    global bad; print(('ok    ' if g else 'FAIL  ') + w); bad += not g
+
+def fresh():
+    top = tempfile.mkdtemp(); wr(top + '/mods/a.dll', b'old'); wr(top + '/mods/his', b'his'); wr(top + '/x.ini', b'0'); wr(top + '/p/same', b'same'); return top
+
+for name, dead_after in (('an error', False), ('a power cut', True)):
+    good, at = True, 0
+    while True:
+        at += 1; top = fresh(); was = picture(top); st = {'n': 0, 'hit': False}
+        def step(w):
+            if st['hit']:
+                if dead_after: raise Cut()
+                return
+            if w == 'undo': return
+            st['n'] += 1
+            if st['n'] == at: st['hit'] = True; raise Cut()
+        try: Setup(top, files, step).install()
+        except Cut: pass
+        if not dead_after and st['hit'] and picture(top) != was: good = False
+        s = Setup(top, files)
+        if st['hit'] and s.install() != 4: good = False
+        if any(rd(os.path.join(top, p)) != c for p, c in files): good = False
+        s.uninstall()
+        if picture(top) != was: good = False
+        shutil.rmtree(top)
+        if not st['hit']: break
+    check(good and at > 8, '%s at any of %d steps: as before, then a clean install, then clean out' % (name, at - 1))
+top = fresh(); was = picture(top); s = Setup(top, files); s.install(); wr(top + '/x.ini', b'his change')
+Setup(top, [('mods/a.dll', b'newer'), ('x.ini', b'2')]).install(); s.uninstall()
+check(picture(top) == was, 'two versions over each other and a changed setting: out again as before')
+check(any(b'his change' in rd(os.path.join(d, f)) for d, _, fs in os.walk(top + '/_b') for f in fs), 'his changed setting is kept aside')
+shutil.rmtree(top)
+sys.exit(1 if bad else 0)

@@ -1,0 +1,4 @@
+*.zip
+*.exe
+complete-edition-out/
+__pycache__/
