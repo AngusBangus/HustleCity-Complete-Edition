@@ -387,7 +387,7 @@ Sit down, F6.
 
 We use these too, but know no page of the author. We neither pack nor link them.
 
-- **Tuned Exhaust** 2.1.1 (kziox): pops, bangs and flames
+- **Tuned Exhaust** 2.1.1 (KZIOX): pops, bangs and flames
 - **Brakes** 0.1.3 (not known to us): four brake kits in the car shop
 
 ## 6. Our small changes
