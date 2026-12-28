@@ -21,11 +21,11 @@ Ideas we took, with no code: **DutchxArms** (K9-VI, the police dog), **Maxello1*
 
 **The base:** skuza and the many people behind VODKA and larp, letilav0 (VISE), Ethan Aldrich (ViceHook), FiveNine (Truekeys), ACDevkit and contributors (Kerosene).
 
-**Police and street:** Proper (VIbrant), 204lama (Realistic Traffic and Pedestrian Density).
+**Police and street:** tomtom123 (They Started It), Proper (VIbrant), Cjsociwll (Quit Freaking Out), 204lama (Realistic Traffic and Pedestrian Density).
 
-**Fighting and guns:** Reality Overlay (Total Pain), eyedeuh of Veil Studios (Fight Club VI, Southpaw), Ridz (Gore VI, Brutal Fistfights VI), AndrewFathMods (Muzzle Blast, Bullet Impacts, Real Gun Names), Back2Back (Realistic Guns), kGierek, also called lagman (Fire Rate Fix), bside (Lights Out).
+**Fighting and guns:** Reality Overlay (Total Pain), eyedeuh of Veil Studios (Fight Club VI, Southpaw), Ridz (Gore VI, Brutal Fistfights VI), AndrewFathMods (Muzzle Blast, Bullet Impacts, Real Gun Names), PXRPLEXUS (Enhanced Muzzle Flash, and we think Enhanced Penetration), Back2Back (Realistic Guns), kGierek, also called lagman (Fire Rate Fix), bside (Lights Out).
 
-**Moving and emotes:** undefined20m (Slide), skicarver522 and contributors (VI Emotes), sifou1234-CLOUD and contributors (Sit Anywhere), Derksniff and contributors (Sprint Indoors and Hotel Fast Travel).
+**Moving and emotes:** undefined20m (Slide), skicarver522 and contributors (VI Emotes), FonZodiFonzi, and sifou1234-CLOUD with contributors (Sit Anywhere), Derksniff and contributors (Sprint Indoors and Hotel Fast Travel).
 
 **Clothes and looks:** SirReborn (Leonida Outfitters), Vausito (Extended Trunk Outfits), ZBGC (Back Seat Bags), the Modmee contributors (Modmee Character Editor), Yuskay0 (Wear Hat, Mask and Glasses Together).
 
@@ -39,7 +39,7 @@ Some of these names come from one page only. [MODS.md](MODS.md) says which ones:
 
 ## Still looking for
 
-We do not know for certain who made **They Started It**, **Quit Freaking Out**, **Brakes**, **Enhanced Muzzle Flash** and **Enhanced Penetration**. Thank you, whoever you are.
+We do not know who made **Brakes** (0.1.3, four brake kits in the car shop). For **Enhanced Penetration** we are not certain. Thank you, whoever you are.
 
 ## What may be passed on
 
