@@ -1,60 +1,102 @@
 # Bugs
 
-**Open** = still broken. **Fixed, test it** = repaired, but not seen working in the game yet. **Leave it** = stays as it is.
+Copied from the sheet on Dec 28, 2026. The sheet is the original.
+
+**Open** = still broken, or repaired but never run in the game. **Fixed, test it** = repaired, not proven in the owner's game. **Leave it** = stays as it is.
 
 ## Open
 
-| Bug | What happens | What is known |
-|---|---|---|
-| Messages app is slow | Slower than every other app on the phone, also without our own texts | A first cure brought nothing. The cause is open |
-| Game may be slow | Low frame rate in busy places | The processor is the limit. A small stutter every 5 seconds came from our own mod and is fixed |
-| Rename Messages in TRAP | It is a log of everything now | It becomes Ledger. Done, comes with the next build |
+| Bug | What happened | When | What Albert knows |
+|---|---|---|---|
+| Game may be slow | You hope Leonida Outfitters isn't the reason | Dec 25, 10:43 | Your processor is the limit, not the graphics card. Measured in the test game Dec 27, 60 mph on the same highway: snow costs about 1.7 of 41 ms a frame, the gun sounds and emotes almost nothing. It doesn't get slower over a full hour. The rest of the cause isn't known. Measure again after the new processor |
+| Messages app is laggy | Much slower than every other app on the phone, also before our own texts were in it | Dec 26, 16:37 | The cure worked in the test game: opening Messages went from 1.9 to 0.3 seconds of stutter. It's a small helper for your PC only and not in 0.2.0. Cause: Truekeys checks every text on the screen. Its maker should hear about it |
+| Gun from the car glitches on the first pick | Take a gun out of the car, pick it in the weapon wheel, it spazzes. Pick it again and it's fine. It should be on your back | Dec 27, 17:54 | Lucia has it too, marks 4 and 5. The gun from the trunk gets stuck in the hand, and the next gun goes on top of it. It isn't Selector, Gun Echo or our own scripts. First suspect: the mod that gives your trunk 10 outfits, because it changes the game's own trunk script. 47 tests with and without it |
+| Cops tase you over and over | Taze, taze, taze, no pause. And you can break out of an arrest with no stamina left | Dec 27, 18:16 | Cause not known: the game's police, or They Started It. A patch was written and taken out again, your rule: root causes only. A recorder in 0.2.0 now writes down who tases and after how long |
+| Break out of cuffs too early | Never finished pressing, the animation stopped and turned into a punch or kick, and you were free | Dec 27, 18:17 | First suspect: Southpaw. Its log shows it switching to Lucia's kicks while the cop was holding you. Not proven. A recorder writes it down, 47 still has to test it with and without. Lucia's kicks stay, your word |
+| Shut out of the Y Hotel after loading | Saved at the bed, loaded the game, and stood outside the flat between two locked doors | Dec 27, 20:07 | The hotel mod gives you the flat a moment after loading. Probably the game had already put you outside, because the flat wasn't yours yet. Not proven, 47 tests it. Until then, don't save there |
+| Nobody there for the hit on El Chino | Searched the whole ring, he and his guys never showed up | Dec 27, 20:24 | He was never spawned. Cause not known yet. 0.2.0 now writes the reason in the log. 47 still has to try the same spot. Not in your game yet |
+| Bank drill and bank hacks | The drilling minigame didn't work the way it did before (with a controller), and the hacks for the alarm and cameras are missing | Dec 27, 20:49 | Bank Heist 1.1.0 has both hacks. In the test game with keyboard: alarm code, mirrors, drill, and Yasmani paid the $100,000 from the big bank. Not in your game yet: last check is the one for Load Game near the bank. What felt different about the old drill isn't known |
+| Empty bag left on the back seat | Yasmani sold what was in the bag on your back seat, but the empty bag stayed there | Dec 27, 21:00 | Selling from the back seat works, you confirmed it. You picked: the empty bag disappears. A bag with anything left in it always stays. 47 still has to find out how the game marks a bag as empty, one call to try is written down. Then I build it |
+| Fuzzy numbers on safes | The numbers on the safes at robbery spots are blurry | Dec 27, 21:53 | Likely cause found: VODKA is cutting your nearby textures by two levels, to a quarter of the width and height. 47 tests a higher texture setting after 0.2.0 and shows you before and after pictures plus the FPS cost. If that doesn't fix it, I draw new numbers |
+| No quick way to turn parts off (players) | Speedometer in the way, bag shop pins, health effects | Dec 28, 09:34 | In 0.2.0 (candidate K): TRAP, Left once, Settings, with injuries, speedometer and brake lights. 47 still has to see it in the game. In 0.2.1 there are nine switches. The bag shop pins have their own: F2, then 6 |
+| Drug labs in Homestead houses (wish) | A player asks for it, Angus too since Dec 20 | Dec 28, 09:34 | Built for 0.2.1: a lab in any Homestead house you own, equipment anywhere on the property. Never run in the game yet |
+| Angus Speedo alone crashes in helicopters too | Albert's find: your separate public mod asks for the gears as well, versions 4 and 5.0 | Dec 28, 10:39 | Read in the code, nobody has reported it. 5.1 with the same repair is packed, not published. 47 tries it for 5 minutes after your real game is done |
+| The crew's SUV stands wrong | It stood on the customer's own spot, against a parked car | Dec 28, 10:58 | You wanted it back, but it didn't pass the test, so it's off again. It needs a better place to stop first |
+| The Plug's list starts on something he doesn't sell | 47's find: the marker sits on a grey row, and jumps back there after you buy | Dec 28, 00:50 | Repaired for 0.2.1, not seen in the game yet |
+| A rival talks to you inside a shop | 47's find: he stood there with his four answers on the way to the counter | Dec 28, 04:52 | Repaired for 0.2.1, not seen in the game yet. He waits outside and has his word there |
+| Checkpoint a quarter turn off | Albert's find: the police car, the officers and the road points faced the wrong way | Dec 28, 09:51 | Repaired for 0.2.1, not seen in the game yet |
+| Uninstall leaves five empty folders | 47's find, after removing 0.2.0 | Dec 28, 02:24 | Repaired for 0.2.1, not tried on a PC yet |
+| Put-away cars fill our list | Albert's find: cars put away before a Load Game stay on a list of 16. Many loads in one session could fill it | Dec 28, 08:03 | Repaired for 0.2.1 in the source. 47 has to build the helper first |
+| Speed limit sign in a helicopter | 47's find: it shows in helicopters and planes too | Dec 28, 10:02 | Harmless. For 0.2.1, not repaired yet |
+| Rear windows stay down | 47's find: after windows up, the game says the rear ones are still down | Dec 28, 10:15 | For 0.2.1, cause not known |
+| Police cars bump other cars on the way to you | 47's find: once it cut a corner and hit a standing car at 30 mph | Dec 27, 23:20 | Your car was never touched in 12 stops. Known problem in the 0.2.0 notes. Cause not known |
+| Armed man without a shirt shot Jason | 47's find, once in the test game. No line of ours names him | Dec 28, 00:50 | Not known who sent him. Maybe one of the Chemist's collectors, because of an unpaid debt from the test |
 
 ## Fixed, test it
 
-| Bug | What happened | What was done |
-|---|---|---|
-| Cops never reach you | You speed, pull over, and nobody comes | When his car is lost, another one is sent. In heavy traffic he can still get stuck |
-| Cops ignore you after a ticket | You speed off right after a stop and they do nothing | Small things stay free for a moment, big ones count right away |
-| Garage list shows the wrong car | Two cards on top of each other, and after an empty slot the picture is one car off | The right car on all 10 rows. An empty slot is not tested |
-| Messages: always marked new | You can't go from customer to customer, and they always look unread | From customer to customer works, and the mark goes when you close and reopen the app |
-| "VISE menu" on the wheel opens Kerosene | The wheel still presses F4, which is Kerosene's key now | Both menus open from the wheel |
-| Golf clubs can't be picked up | The E ring starts to fill but never finishes | Hold E with nobody near and the club list opens |
-| VIbrant's controls clash | Police lights and sirens use buttons that already do something else | Siren tones, lights and horn are on the wheel in a police car |
-| TRAP is hard to reach | Other apps took the free places on page 1 | TRAP is on page 1. Tuned Exhaust is on the wheel: Mods, Exhaust |
-| A joint didn't count | Smoked in the car, and the cop smelled nothing | The pack was moving things in the same moment and hid it |
-| Nobody at a gang leader's marker | You go there and nobody is there | The leader whose marker you stand at shows up |
-| Rolling was on E twice | Now on Ctrl twice | Ctrl once still crouches |
-| He works for you, then pulls a gun | He said yes and attacked anyway | He and his guards put their guns away and walk off |
-| "The police saw that deal" with no police around | Stars out of nowhere | A cop has to be within 45 m and able to see you |
-| "Press F24 to eat" | No keyboard has that key | Hold Mouse 5, Mods, Eat |
-| The phone got stuck | After opening and closing it a few times | Opened and closed 20 times without an error |
-| Every pull-over breaks the same way | The police car freezes | The officer gets out and comes to you |
-| Checkpoints stop everybody | They should wave people through | They only search with a reason |
-| A kidnapped man becomes someone else | He was forgotten past 110 m | He keeps his name |
-| First shot fails on a man who gave up | He should die, without a knock-out prompt | The first shot kills |
-| Faces in the phone | Pictures didn't match the people | They match. Customers' faces are still to come |
-| The pack feels slow | Hard to find your way in it | One page with everything, and packing on its own page |
+| Bug | What happened | When | What Albert knows |
+|---|---|---|---|
+| Every pull-over breaks the same way | The cops break the same way each time | Dec 25, morning | Test AD. If his car freezes, he now gets out and comes to you |
+| Checkpoints stop everybody | They should wave people through and only search with a reason | Dec 25, 9:59 | Test AB |
+| Marlon becomes someone else | Kidnapped him twice and he turned into another man | Dec 25, 10:02 | Test AC. He was forgotten past 110 m |
+| First shot fails on a man who gave up | It should kill him, and no knock-out prompt is needed | Dec 25, morning | Test AE |
+| Faces in the phone | Pictures didn't match the people | Dec 25, morning | Test AF. Your customers' faces are still to come |
+| Backpack feels slow to navigate. I think cramming it with the packing and medical stuff wasnt perfect. Bandages feel slow to put on because the menus are hard to navigate. I think we can dial this in and give the player everything they need in one panel kinda thing. We also need to restrict how many guns and take into account the size of guns going into bags. Bandages should be able to be used outside the backpack IMO. Drugs packaging should get its separate area and we can use the radial menu to assist with that too. |  | Dec 25 | In your game since Dec 26, 00:10: one page with everything, packing on its own page. Seen working in the test game after that, comes with the next install: opens on Bandage, and the arrows stay where you are |
+| I know the cops need help but teleporting is wild. lol |  | Dec 25 | No more jumps on screen: 12 of 12 stops in the test game on Dec 27 reached the window without one. See "Cops never reach me" below |
+| Too many apps on the phone, TRAP is hard to reach | EatMe and Tuned Exhaust take the free places on page 1, so TRAP lands alone on page 2 | Dec 26, 18:38 | In your game since Dec 26, 23:55, not seen in the test game yet. TRAP should be on page 1. Tuned Exhaust is on the wheel now: Mods, Exhaust |
+| A joint didn't count, so the cop didn't search | You smoked in the car, got stopped, and he smelled nothing | Dec 26, 18:38 | In your game since Dec 26, 23:55, not seen in the test game yet. Your pack was moving things in the same 3 seconds, and the mod mistook the joint for that |
+| Golf clubs can't be picked up | The E ring starts to fill on a tap but never finishes | Dec 26, 18:50 | In your game since Dec 27, 08:38. Hold E at the clubs with nobody near, the club list opens |
+| Nobody at a gang leader's marker | Walked and drove up, nobody was there | Dec 26, 18:50 | In your game since Dec 26, 23:55, not seen in the test game yet. The leader whose marker you stand at should show up now |
+| Rolling is on E twice | Obnoxious, make it Ctrl twice | Dec 26, 18:54 | In your game since Dec 26, 23:55, not seen in the test game yet. Ctrl twice rolls, E twice doesn't. Ctrl once still crouches |
+| He works for me, then pulls a gun on me | Javier Ruiz said yes and attacked anyway | Dec 26, 18:57 | In your game since Dec 26, 23:55, not seen in the test game yet. He and his guards should put their guns away and walk off |
+| Cops never reach me | Speeding, lights on, I pull over, and nobody comes. Three times in a row | Dec 26, 19:01 | In your game since Dec 27, 19:59. Two good stops in a row: 136 in a 70, and 100 in a 50 in a highway work zone. A few more like that and it's fixed |
+| "The police saw that deal" with no police around | Two sales while posted up, two times a star, nobody there | Dec 26, 19:10 | In your game since Dec 26, 23:55, not seen in the test game yet. A cop has to be within 45 m and able to see you |
+| "Press F24 to eat" | No keyboard has that key | Dec 26, 19:11 | In your game since Dec 26, 23:55, not seen in the test game yet. Hold Mouse 5, Mods, Eat |
+| The phone became a disaster at the end | At the end of your session, after opening and closing it a few times | Dec 26, 19:16 | In your game since Dec 26, 23:55. Opened and closed 20 times in the test game, on foot and in the car: no errors, nothing stuck. Whether it was the disaster you saw isn't proven |
+| VIbrant's controls clash | Police lights and sirens use buttons that already do something else | Dec 26, 20:05 | In your game since Dec 27, 08:38. Siren tones, light patterns and horn are on the wheel in a police car |
+| Garage list shows two cards and the wrong car | An ugly card on top of the old one, and after an empty slot the picture is one car off | Dec 27, 00:29 | In your game since Dec 27, 08:38. Right car on all 10 in the test game. An empty slot couldn't be tested, you look at that one |
+| Messages: stuck after one customer, always marked new | Can't go from customer to customer, and they always say there's a message | Dec 27, 00:34 | In your game since Dec 27, 08:38. Go through three customers in a row, then close and reopen the app: the mark should be gone |
+| Rename Messages in TRAP | It's a log of everything now. The talking is in Messages and News | Dec 27, 00:36 | It says Ledger. In your game since Dec 27, 19:59 |
+| Cops ignore you after a ticket | They just ticketed you, you speed off, and they do nothing | Dec 27, 00:45 | In your game since Dec 27, 08:38. Speed off after a ticket and he comes after you, 7 of 7 in the test game |
+| VISE menu on the wheel opens Kerosene | Albert's find: the wheel still presses F4, and that's Kerosene now | Dec 27, 01:10 | In your game since Dec 27, 08:38. Both menus open from the wheel |
+| Cop car on its roof | Seen on the stream of the test game: a police car sent to your stop lay upside down, and the stop just went on | Dec 27, 13:19 | In your game since Dec 27, 19:59, not seen happening since: another car comes, or you're free to go. Why it flips still isn't known. 27 fast runs at one place didn't show it |
+| Volumes can't be managed | No way to turn the exhaust down, and everything else is spread out | Dec 27, 18:03 | In your game since Dec 27, 19:59: wheel, Mods, Sound. One page for exhaust, guns, subwoofer and Spotify. Seen in the test game, the exhaust slider worked |
+| Too many exhaust buttons on the wheel | 15 options on two pages, atrocious. The wheel should just open the exhaust's app | Dec 27, 18:06 | In your game since Dec 27, 19:59: wheel, Mods, Exhaust opens its own app, the 15 buttons are gone. Seen in the test game on foot. From inside a car not tried yet |
+| HIGH PRIORITY: click and the gun doesn't fire | In hectic fights with cops, nothing comes out. It feels so bad | Dec 27, 18:30 | Selector is out and our own fire mode is on Mouse 4, in your game since Dec 27, 19:59. Seen in the test game at 18 frames: 50 clicks, 50 shots. Straight out of a sprint one press can still give two shots. Low frames in big fights stay a separate problem |
+| Can't run after the hospital | Couldn't run for a bit, then it magically worked again | Dec 27, 18:31 | In your game since Dec 27, 19:59: that one setting is now reset too. Seen in the test game: died twice, could run both times. Who sets it isn't known |
+| No Chemist on his dock | It says "You met The Chemist" and "lock on to him to buy", but nobody stands there | Dec 27, 20:15 | Seen right in the test game Dec 28, as Jason and Lucia: by day a line with his hours, at 9 PM he stands there. In 0.2.0, not in your game yet |
+| Nobody cares about the bodies | A cop drove past dead people around you and did nothing, and people didn't freak out | Dec 27, 20:36 | It was ours. Seen right in the test game Dec 28, as Jason and Lucia: people ran, one phoned, and an officer who saw it came, 2 stars. In 0.2.0, not in your game yet |
+| Messages can close the game | Opening Messages with 64 chats in it crashes the game | Dec 28, 1:45 | NOT IN YOUR GAME YET, so don't open Messages until it is. It crashed 3 of 3 times with 64 chats. Now the list stops at 63: 12 openings in the test game, no crash. In 0.2.0 |
+| Load Game can close the game | Rare crash when you press Load Game while playing | Dec 28, 4:37 | NOT IN YOUR GAME YET. Our mod asked the game for people, cars or objects while the screen was dark. Now it waits for the picture. 21 loads at the worst moment and several normal ones in the test game, no crash. In 0.2.0 |
+| The Plug's cars pile up | A new car was made inside the old one on every visit, until it tipped over | Dec 28, 0:10 | Not in your game yet. It's one car now and it stands straight, right in the test game six times in a row. In 0.2.0 |
+| Game crashes in a helicopter (player) | A player: the game closes when you get into a helicopter | Dec 28, 09:34 | NOT IN YOUR GAME YET. Seen: it crashed at once in the test game. Our speedometer asked the helicopter for its gears. Now only cars, motorbikes and quads are asked. Eight kinds of vehicle and a takeoff in the test game, no crash. In 0.2.0 |
+| Bag comes off at desks and counters | 47's find: at the bank and at Yasmani's counter your backpack disappears | Dec 27, 21:27 | The mod took bending over a desk for lying in bed. Seen in the test game: it stays on at Yasmani's counter, as Jason and Lucia. In 0.2.0, not in your game yet. It learns each bed again the next time you sleep |
 
 ## Fixed
 
-| Bug | What was done |
-|---|---|
-| Rivals find you too often | They go where they last saw you, and only see what is in front of them |
-| Two chats in a row | The second one opens |
-| A real text opens one of ours | Fixed together with the one above |
-| Real car names are gone | Back for 174 cars and makes. Only for this setup, never in the public mod |
-| Can't run from a traffic stop | Shift and a direction, or the gas, counts as running |
-| The doctor is broken | Fifteen doctors and nurses now, cheaper than the hospital and further out of the way |
-| Space twice for a dive clashes with jumping | Shift + Space twice dives |
-| Angus Speedo: late, wrong gears, stretched on ultrawide | Fixed in 5.0 |
+| Bug | What happened | When | What Albert knows |
+|---|---|---|---|
+| Rivals find you too often | They keep turning up while you're doing something. Getting away and losing them should be possible. Right now it's a hindrance, you just have to kill someone every time | Dec 25, 11:06 | Proven in the test game Dec 26, far away and by hiding. They used to know where you were for 4 seconds after losing sight. Now they go where they last saw you and only see what's in front of them. Hiding comes with the next install |
+| Two chats in a row | Open one chat, go back, and the second one won't open | Dec 25, 10:39 | Proven in the test game Dec 26: 18 tries, the right chat every time. The failure of Dec 25 didn't come back. Comes with the next install |
+| Real car names are gone | Cars show the game's names again | Dec 25, 10:39 | Real names for 174 cars and makes, seen in the test game. Only for your PC, never in the public mod. Comes with the next install |
+| Got out of car during traffic stop to run and could not run until stars hit. |  | Dec 25 | Proven in the test game Dec 26, on foot and in the car. The choices on screen held your legs and gas pedal. Now Shift and a direction, or the gas after he asks, counts as running. Comes with the next install |
+| When I open a real text in messages app it lets me open one of our new ones. FYI. |  | Dec 25 | Proven in the test game Dec 26, together with two chats in a row. Comes with the next install |
+| The doctor at fight club has been broken but lets expand it. More doctors. So Hospital lets you heal to full but its pricey because no insurance. Underground doctors that u find or get connected with through customers,rivals,or whatever blind luck. Those doctors help u even when you are wanted but not being actively chased. They will heal you to full for cheaper than hospital but out of the way. |  | Dec 25 | Proven in the test game Dec 26: pay $7,000, 3 in the morning becomes 7, health from 20 to a full 48. Nurses too, for $20,000. Fifteen doctors, all seen in the game. In your game since Dec 26, 00:10 |
+| So we have issues with Max Payne with it being space bar twice. I think Shift + Spacebar is a better mechanic. |  | Dec 25, 12:19 | Proven in the test game Dec 25, 21:35. Shift + Space twice dives, Space once jumps, Space twice doesn't dive. It's in your game since 12:22 |
+| Angus Speedo, from a player | Delayed, wrong gears when shifting, stretched on ultrawide | Dec 25 | 5.0 seen driving in the test game Dec 26: within 1 mph of the real speed, gear and revs fit each other, and it's right on ultrawide. Public since Dec 25, in your game since Dec 26, 09:42 |
+| Instant stars for speeding | No lights, no chance to stop, just stars | Dec 27, 18:23 | In your game since Dec 27, 19:59. Seen there: 136 mph, lights and siren first, no stars. Your word: it worked great |
+| Woke up on a hospital roof | Oct 10 | Dec 27, 18:30 | In your game since Dec 27, 19:59. Seen there: you woke up at the door of Vice Beach Hospital, at street level |
 
 ## Leave it
 
-| Bug | Why |
-|---|---|
-| Added clothes clip through some jackets | Comes with the extra clothes |
-| Melee, dodging and knife throws | Everything here is the game's own again and stays that way |
-| Contract job with nobody there | Not a bug. The target is sometimes out with his own gang. Killing him still pays |
-| Ride Me drivers go into the grass | Not worth the work |
-| Easy to get hurt, hard to heal | Fine since there are more doctors |
+| Bug | What happened | When | What Albert knows |
+|---|---|---|---|
+| Added clothes clip | Some of the new clothes clip with vanilla jackets | Dec 25, 10:43 | Your word: no biggie, just deal with it |
+| Hitting with a gun in your hand | Up close it should be a punch, further away or holding S a shot | Dec 25, 12:17 | Your word: taken out. The game decides again |
+| Also the melee doesnt work with right click. Right click and left click with no gun does nothing and dodging is very unresponsive and very finicky now. I want to make sure that vanilla mechanics do not get fucked with like this in the future. I know what I said about melee up close but I think its easier to deal with that and get distance via rolling or diving than trying to mess with this. |  | Dec 25, 12:17 | Your word, Dec 25, 22:35: all of it back to vanilla and left alone. Nobody touches melee anymore |
+| Contract job with nobody there | Albert's find: in 1 of 42 test runs the second contract had no target | Dec 25 | Not a bug. Sometimes the target is already out with his own gang, so no second one shows up. Killing him still pays the $3,000 |
+| Knife throws too fast | The hold for a throw needs to be longer. It worked before | Dec 25 | Your word, Dec 25, 22:35: the knife is the game's own |
+| Ride Me drivers | Drives away from you, then into the grass | Dec 25 | Your word, Dec 26: don't worry about it |
+| Too easy to get hurt, too hard to heal | Getting hurt is annoyingly easy and healing is hard | Dec 25 | Your word, Dec 26: fine now that there are more doctors. One real bug in it is fixed, in your game since Dec 26, 13:56: you could lose 15% of your health after an arrest or a sleep |
+| No stars for shooting in public | Shot the gun in public, 0 stars | Dec 27, 18:03 | Not a bug, your word: it worked in a busy street. The first time was an empty street at 2:20 at night, probably nobody saw it |
+| Lucia just stands there at Bayside | Like the Exorcist. She should sit or lounge at home | Dec 27, 18:19 | Your word: after sleep she was fine. Her routine at home just hadn't started yet when you walked in |
