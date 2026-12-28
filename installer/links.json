@@ -129,7 +129,7 @@
       "name": "Brutal Fistfights VI",
       "author": "Ridz",
       "what": "Harder melee",
-      "url": "https://libertycity.net/files/gta-6/250326-brutal-fistfights-vi-brutal-fistfights.html",
+      "url": "https://gta6-mods.fr/en/gorevi/",
       "version": "0.5.6",
       "where": "The VODKA folder: mods.",
       "settings": "IncreasePerHit 5, MaximumPercent 35, DurationMs 50.",
@@ -143,7 +143,7 @@
       "name": "Gore VI",
       "author": "Ridz",
       "what": "More blood. F11 stops it",
-      "url": "https://libertycity.net/files/gta-6/250328-gorevi-enhanced-dismemberment-and.html",
+      "url": "https://gta6-mods.fr/en/gorevi/",
       "version": "0.6",
       "where": "The VODKA folder: mods.",
       "settings": "Both Chance values 15, CorpseSeconds 240, MaxCorpses 10.",
@@ -197,9 +197,9 @@
     },
     {
       "name": "Enhanced Muzzle Flash",
-      "author": "PXRPLEXUS on its page, Freebuff in its file",
+      "author": "PXRPLEXUS",
       "what": "Better muzzle flash",
-      "url": "https://libertycity.net/files/gta-6/250665-enhanced-muzzle-flash-vfx-updated.html",
+      "url": "https://libertycity.net/files/gta-6/250665-enhanced-muzzle-flash-vfx-huge-update.html",
       "version": "1.0.1",
       "where": "The VODKA folder: mods.",
       "settings": "",
@@ -225,7 +225,7 @@
     },
     {
       "name": "They Started It",
-      "author": "not known to us",
+      "author": "tomtom123",
       "what": "Hitting back is no crime when they started it",
       "url": "https://gta6-mods.fr/en/they-started-it-police-arrest-whoever-attacks-you/",
       "version": "1.0.0",
@@ -239,7 +239,7 @@
     },
     {
       "name": "Quit Freaking Out",
-      "author": "not known to us",
+      "author": "Cjsociwll",
       "what": "People stop diving away from passing cars",
       "url": "https://gta6-mods.fr/en/quit-freaking-out/",
       "version": "no version",
@@ -379,11 +379,11 @@
       "name": "EatMe",
       "author": "Vausito",
       "what": "Order food on the phone",
-      "url": "",
+      "url": "https://github.com/Vausito/eatme",
       "version": "1.0.0",
       "where": "The mod's own readme says so.",
       "settings": "",
-      "note": "We found no page of its author for it.",
+      "note": "Its licence forbids mod packs.",
       "needed": false,
       "look": [
         "vodka/scripts/eatme.luau"
@@ -407,11 +407,11 @@
       "name": "Lights Out",
       "author": "bside",
       "what": "Night vision goggles, hold Left",
-      "url": "",
+      "url": "https://gta6-mods.fr/en/lights-out/",
       "version": "1.0.0",
       "where": "The mod's own readme says so.",
       "settings": "",
-      "note": "We found no page of its author for it.",
+      "note": "",
       "needed": false,
       "look": [
         "vodka/mods/LightsOut.asi"
@@ -421,11 +421,11 @@
       "name": "Realistic Rain on Glass",
       "author": "Mixmad",
       "what": "Drops on the glass that move with your speed",
-      "url": "",
+      "url": "https://gta6-mods.fr/en/realistic-rain-on-glass/",
       "version": "1.0",
       "where": "The mod's own readme says so.",
       "settings": "",
-      "note": "We found no page of its author for it. Take it out before you update VODKA.",
+      "note": "Only for VODKA 0.9.2. Take it out before you update VODKA.",
       "needed": false,
       "look": []
     },
@@ -445,13 +445,13 @@
     },
     {
       "name": "Enhanced Penetration",
-      "author": "Freebuff in its file",
+      "author": "PXRPLEXUS, we think",
       "what": "Bullets go through thin cover",
-      "url": "",
+      "url": "https://libertycity.net/files/gta-6/250761-enhanced-ballistic-mod-updated.html",
       "version": "1.2.1",
-      "where": "The mod's own readme says so.",
+      "where": "The VODKA folder: mods.",
       "settings": "",
-      "note": "We found no page for it.",
+      "note": "Its page calls it Enhanced Ballistic Mod and gives no version, so it may be newer than ours.",
       "needed": false,
       "look": [
         "vodka/mods/Penetration.asi"
@@ -465,7 +465,7 @@
       "version": "0.9.0",
       "where": "The VODKA folder: plugins.",
       "settings": "",
-      "note": "Its page names no licence, so it comes from there.",
+      "note": "MIT by the licence file in its download. Its page does not say so, so it comes from there.",
       "needed": false,
       "look": [
         "vodka/plugins/RealisticTrafficPedDensity.asi"
@@ -473,13 +473,13 @@
     },
     {
       "name": "Sit Anywhere",
-      "author": "sifou1234-CLOUD and contributors",
+      "author": "FonZodiFonzi; the GitHub page is by sifou1234-CLOUD and contributors",
       "what": "Sit down, F6",
       "url": "https://github.com/sifou1234-CLOUD/SitAnywhere",
       "version": "5.3-ground",
       "where": "The VODKA folder: mods.",
       "settings": "SitKey F6, UseController 0, ShowNativePrompt 0.",
-      "note": "We could not read its licence yet.",
+      "note": "The GitHub page says MIT. It is not clear whether both names are one person, so it comes from there.",
       "needed": false,
       "look": [
         "vodka/mods/SitAnywhere.asi"

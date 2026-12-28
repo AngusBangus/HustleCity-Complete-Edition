@@ -158,7 +158,7 @@ Jason gets Lucia's kicks and throws.
 Harder melee.
 
 - Author: Ridz
-- Page: https://libertycity.net/files/gta-6/250326-brutal-fistfights-vi-brutal-fistfights.html
+- Page: https://gta6-mods.fr/en/gorevi/
 - Version we use: 0.5.6
 - Where it goes: The VODKA folder: mods.
 - Settings: IncreasePerHit 5, MaximumPercent 35, DurationMs 50.
@@ -168,7 +168,7 @@ Harder melee.
 More blood. F11 stops it.
 
 - Author: Ridz
-- Page: https://libertycity.net/files/gta-6/250328-gorevi-enhanced-dismemberment-and.html
+- Page: https://gta6-mods.fr/en/gorevi/
 - Version we use: 0.6
 - Where it goes: The VODKA folder: mods.
 - Settings: Both Chance values 15, CorpseSeconds 240, MaxCorpses 10.
@@ -205,8 +205,8 @@ Real names on the guns.
 
 Better muzzle flash.
 
-- Author: PXRPLEXUS on its page, Freebuff in its file
-- Page: https://libertycity.net/files/gta-6/250665-enhanced-muzzle-flash-vfx-updated.html
+- Author: PXRPLEXUS
+- Page: https://libertycity.net/files/gta-6/250665-enhanced-muzzle-flash-vfx-huge-update.html
 - Version we use: 1.0.1
 - Where it goes: The VODKA folder: mods.
 
@@ -223,7 +223,7 @@ Real gun sounds that change with distance and rooms.
 
 Hitting back is no crime when they started it.
 
-- Author: not known to us
+- Author: tomtom123
 - Page: https://gta6-mods.fr/en/they-started-it-police-arrest-whoever-attacks-you/
 - Version we use: 1.0.0
 - Where it goes: The VODKA folder: plugins.
@@ -232,7 +232,7 @@ Hitting back is no crime when they started it.
 
 People stop diving away from passing cars.
 
-- Author: not known to us
+- Author: Cjsociwll
 - Page: https://gta6-mods.fr/en/quit-freaking-out/
 - Version we use: no version
 - Where it goes: The VODKA folder: scripts.
@@ -323,6 +323,45 @@ Your criminal profile stays Professional.
 - Version we use: 1.1.0
 - Where it goes: The mod's own readme says so.
 
+### EatMe
+
+Order food on the phone.
+
+- Author: Vausito
+- Page: https://github.com/Vausito/eatme
+- Version we use: 1.0.0
+- Where it goes: The mod's own readme says so.
+- Its licence forbids mod packs.
+
+### Lights Out
+
+Night vision goggles, hold Left.
+
+- Author: bside
+- Page: https://gta6-mods.fr/en/lights-out/
+- Version we use: 1.0.0
+- Where it goes: The mod's own readme says so.
+
+### Realistic Rain on Glass
+
+Drops on the glass that move with your speed.
+
+- Author: Mixmad
+- Page: https://gta6-mods.fr/en/realistic-rain-on-glass/
+- Version we use: 1.0
+- Where it goes: The mod's own readme says so.
+- Only for VODKA 0.9.2. Take it out before you update VODKA.
+
+### Enhanced Penetration
+
+Bullets go through thin cover.
+
+- Author: PXRPLEXUS, we think
+- Page: https://libertycity.net/files/gta-6/250761-enhanced-ballistic-mod-updated.html
+- Version we use: 1.2.1
+- Where it goes: The VODKA folder: mods.
+- Its page calls it Enhanced Ballistic Mod and gives no version, so it may be newer than ours.
+
 ### Realistic Traffic and Pedestrian Density
 
 Rush hours, quiet nights.
@@ -331,29 +370,25 @@ Rush hours, quiet nights.
 - Page: https://libertycity.net/files/gta-6/251481-realistic-traffic-pedestrian-density.html
 - Version we use: 0.9.0
 - Where it goes: The VODKA folder: plugins.
-- Its page names no licence, so it comes from there.
+- MIT by the licence file in its download. Its page does not say so, so it comes from there.
 
 ### Sit Anywhere
 
 Sit down, F6.
 
-- Author: sifou1234-CLOUD and contributors
+- Author: FonZodiFonzi; the GitHub page is by sifou1234-CLOUD and contributors
 - Page: https://github.com/sifou1234-CLOUD/SitAnywhere
 - Version we use: 5.3-ground
 - Where it goes: The VODKA folder: mods.
 - Settings: SitKey F6, UseController 0, ShowNativePrompt 0.
-- We could not read its licence yet.
+- The GitHub page says MIT. It is not clear whether both names are one person, so it comes from there.
 
 ### Without a page
 
 We use these too, but know no page of the author. We neither pack nor link them.
 
-- **EatMe** 1.0.0 (Vausito): order food on the phone
 - **Tuned Exhaust** 2.1.1 (kziox): pops, bangs and flames
-- **Lights Out** 1.0.0 (bside): night vision goggles, hold left
-- **Realistic Rain on Glass** 1.0 (Mixmad): drops on the glass that move with your speed
 - **Brakes** 0.1.3 (not known to us): four brake kits in the car shop
-- **Enhanced Penetration** 1.2.1 (Freebuff in its file): bullets go through thin cover
 
 ## 6. Our small changes
 
