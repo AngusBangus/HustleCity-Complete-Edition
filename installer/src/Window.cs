@@ -61,7 +61,7 @@ namespace CompleteEdition
                 if (what == "/install") { foreach (string n in s.Notes()) log.AppendLine("Note: " + n); s.WithProgress = o.ContainsKey("/progress") && o["/progress"] == "yes"; log.AppendLine("Put in: " + s.Install()); }
                 if (what == "/changes") log.AppendLine("Changed: " + s.AddChanges());
                 if (what == "/uninstall") log.AppendLine("Taken out: " + s.Uninstall());
-                if (what == "/check") { CheckResult r = s.Check(); log.Append(Tell(r)); if (r.Missing.Count + r.Changed.Count > 0) code = 1; }
+                if (what == "/check") { CheckResult r = s.Check(); log.Append(Tell(r)); foreach (string n in s.Needs()) log.AppendLine("Note: " + n); if (r.Missing.Count + r.Changed.Count > 0 || !s.Playable()) code = 1; }
             }
             catch (Exception e) { log.AppendLine("ERROR: " + e.Message); code = 2; }
             if (o.ContainsKey("/log")) File.WriteAllText(o["/log"], log.ToString());
@@ -368,6 +368,8 @@ namespace CompleteEdition
         readonly BackgroundWorker work = new BackgroundWorker();
         readonly string where;   // the folder under VODKA\_backups that holds what was replaced
         Action<DialogResult> answer;     // what happens after the question on the page
+        string about = "";       // the overview, as it stands in the box
+        bool overview;           // the box shows it now
         string running = "";     // the work going on: install, changes, uninstall, check
         readonly List<Control> actions = new List<Control>(), asking = new List<Control>(), done = new List<Control>();
 
@@ -490,12 +492,13 @@ namespace CompleteEdition
             changes.Click += delegate { Run("changes"); };
             play.Click += delegate { Play(); };
             finish.Click += delegate { Close(); };
-            more.Click += delegate { Mode(actions); Status(); };
+            more.Click += delegate { Mode(actions); Overview(); Status(); };
             yes.Click += delegate { Answer(DialogResult.Yes); };
             no.Click += delegate { Answer(DialogResult.No); };
             cancel.Click += delegate { Answer(DialogResult.Cancel); };
-            vodka.TextChanged += delegate { Status(); };
-            game.TextChanged += delegate { Status(); };
+            vodka.TextChanged += delegate { Status(); Base(); };
+            game.TextChanged += delegate { Status(); Base(); };
+            log.TextChanged += delegate { overview = false; };      // Overview and Base set it again
             work.WorkerReportsProgress = true;
             work.DoWork += Work;
             work.ProgressChanged += delegate(object s, ProgressChangedEventArgs e)
@@ -595,9 +598,32 @@ namespace CompleteEdition
             else if (!Directory.Exists(v)) Tell("There is no such VODKA folder. Pick the right one, then click " + go + ".");
             else if (!Directory.Exists(g)) Tell("There is no such game folder. Pick the right one, then click " + go + ".");
             else if (Files.Running(m.Closed).Count > 0) Tell("The game is running. Close it, then click " + go + ".");
-            else if (!m.Local && !File.Exists(Path.Combine(v, "vodka.exe"))) Tell("VODKA is not in that folder yet. Get it from its author (Get the other mods), then click Install.");
+            else if (Missing().Length > 0) Tell(Missing() + " not in that folder yet. Click Get the other mods, get " + (Missing().EndsWith("are") ? "them from their authors" : "it from its author") + ", then click Install.");
             else if (Installed(v)) Tell(m.Local ? "This backup is in place. Verify checks it; Undo that goes back to before it." : "The pack is installed. Verify checks it, Repair puts any file back, Uninstall takes it all out.");
+            else if (!m.Local && Make().Needs().Count > 0) Tell("You can install. First read what is in the box below.");
             else Tell(m.Local ? "Ready. Click Put it back to go back to this backup." : "Ready. Click Install to put the mod pack in.");
+        }
+
+        // The needed mods that are not there: "VODKA 0.9.2 and VISE 1.2.0 are", "VISE 1.2.0 is", or nothing.
+        string Missing()
+        {
+            if (m.Local) return "";
+            Setup s = Make();
+            List<string> l = new List<string>();
+            foreach (LinkItem x in m.Links) if (x.Needed && x.Look.Count > 0 && !s.IsThere(x)) l.Add(x.Name + " " + x.Version);
+            return l.Count == 0 ? "" : string.Join(" and ", l.ToArray()) + (l.Count == 1 ? " is" : " are");
+        }
+
+        // What is to be said about VODKA and VISE, on top of the overview. Asked again when a folder changes.
+        void Base()
+        {
+            if (m.Local || work.IsBusy || answer != null || !overview) return;
+            string v = vodka.Text.Trim(), g = game.Text.Trim();
+            string told = "";
+            if (Directory.Exists(v) && Directory.Exists(g)) told = string.Join("\r\n\r\n", Make().Needs().ToArray());
+            log.Text = (told.Length == 0 ? "" : told + "\r\n\r\n") + about;
+            log.Select(0, 0);
+            overview = true;
         }
 
         bool Installed(string v)
@@ -624,19 +650,24 @@ namespace CompleteEdition
             else
             {
                 b.AppendLine("How it goes:");
-                b.AppendLine("  1. Get the other mods: VODKA first, from its author.");
+                b.AppendLine("  1. Get the other mods: VODKA first, then VISE, each from its author's page. They are not in this pack.");
                 b.AppendLine("  2. Install.");
                 b.AppendLine("  3. Get the other mods you want.");
                 b.AppendLine("  4. Add our small changes.");
                 b.AppendLine();
+                b.AppendLine("What it changes: it puts " + m.Files.Count + " files into the two folders above, nothing anywhere else. Nothing is downloaded, and nothing in Windows is changed.");
+                foreach (FileItem f in m.Files) if (f.KeepAs.Length > 0) b.AppendLine("One file of the game is swapped: " + f.Path + " (" + f.Mod + "). The game's own is kept beside it as " + f.KeepAs + ".");
                 b.AppendLine("Your saves and progress are not touched. Settings files you already have stay yours.");
             }
             b.AppendLine("Everything that gets replaced is kept in VODKA\\_backups\\" + where + ", so " + (m.Local ? "Undo that" : "Uninstall") + " puts it back.");
             b.AppendLine();
             b.AppendLine("In this pack:");
             foreach (KeyValuePair<string, long[]> k in by) b.AppendLine("  " + k.Key + ": " + k.Value[0] + " files, " + (k.Value[1] / 1048576.0).ToString("0.0") + " MB");
-            log.Text = b.ToString();
+            about = b.ToString();
+            log.Text = about;
             log.Select(0, 0);
+            overview = true;
+            Base();
         }
 
         Setup Make()
@@ -655,6 +686,7 @@ namespace CompleteEdition
             catch (Exception e) { Say(e.Message); }
             using (LinkWindow w = new LinkWindow(m, s)) w.ShowDialog(this);
             Status();
+            Base();
         }
 
         bool Ready()
@@ -802,14 +834,22 @@ namespace CompleteEdition
             s.Log = delegate(string t) { work.ReportProgress(-1, t); };
             s.Progress = delegate(int p, string t) { work.ReportProgress(p, t); };
             // what goes into the box, the sentence on top, and whether the game can be played now
-            if (what == "install") e.Result = new object[] { s.Install() + " files put in.\r\n\r\n" + byHand, m.Local ? "Done. Your backup is back in place." : "Installed. Play now, or get the other mods you want and add our small changes first.", true };
+            if (what == "install")
+            {
+                int put = s.Install();
+                List<string> needs = s.Needs();
+                bool ready = s.Playable();
+                e.Result = new object[] { put + " files put in.\r\n\r\n" + (needs.Count > 0 ? string.Join("\r\n\r\n", needs.ToArray()) + "\r\n\r\n" : "") + byHand,
+                    m.Local ? "Done. Your backup is back in place." : ready ? "Installed. Click More options, then Add our small changes. After that you can play." : "Installed, but something is missing before you can play. It is named in the box below.", ready };
+            }
             else if (what == "changes") { int n = s.AddChanges(); e.Result = new object[] { n + " files changed.", n == 0 ? "Nothing to change: our changes are in already, or the mods they belong to are not there yet." : "Done. Our small changes are in.", true }; }
             else if (what == "uninstall") e.Result = new object[] { s.Uninstall() + " files taken out or put back.", m.Local ? "Done. Everything is as it was before the backup went in." : "Done. Everything is as it was before the install.", false };
             else
             {
                 CheckResult r = s.Check();
                 int off = r.Missing.Count + r.Changed.Count;
-                e.Result = new object[] { Program.Tell(r), off == 0 ? "All " + r.Good + " files are in place and as they should be." : off + " files are missing or changed; the list is below. Click " + (m.Local ? "Put it back" : "Repair") + " to put them right.", false };
+                List<string> needs = s.Needs();
+                e.Result = new object[] { (needs.Count > 0 ? string.Join("\r\n\r\n", needs.ToArray()) + "\r\n\r\n" : "") + Program.Tell(r), off == 0 && !s.Playable() ? "Our " + r.Good + " files are in place, but something from another author is missing. It is named in the box below." : off == 0 ? "All " + r.Good + " files are in place and as they should be." : off + " files are missing or changed; the list is below. Click " + (m.Local ? "Put it back" : "Repair") + " to put them right.", false };
             }
         }
 
@@ -960,7 +1000,7 @@ namespace CompleteEdition
             Rectangle r = e.Bounds;
             r.Inflate(-8, 0);
             Color c = e.ColumnIndex == 0 || picked ? Theme.Heading : Theme.Text;
-            if (e.ColumnIndex == 4) c = e.SubItem.Text == "yes" ? Theme.Text : e.SubItem.Text == "no" ? Theme.AccentHover : Theme.Muted;
+            if (e.ColumnIndex == 4) c = e.SubItem.Text == "yes" ? Theme.Text : e.SubItem.Text == "no" || e.SubItem.Text == "not whole" ? Theme.AccentHover : Theme.Muted;
             TextRenderer.DrawText(e.Graphics, e.SubItem.Text, Theme.Body, r, c, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }
 
@@ -969,7 +1009,12 @@ namespace CompleteEdition
             list.Items.Clear();
             foreach (LinkItem l in m.Links)
             {
-                string there = l.Look.Count == 0 || setup == null ? "look yourself" : setup.IsThere(l) ? "yes" : "no";
+                string there = "look yourself";
+                if (l.Look.Count > 0 && setup != null)
+                {
+                    LinkState s = setup.Look(l);
+                    there = !s.There ? "no" : !s.Whole ? "not whole" : s.Version.Length > 0 && s.Version != l.Version ? "yes, " + s.Version : "yes";
+                }
                 ListViewItem i = new ListViewItem(new string[] { l.Name, l.Author, l.Version, l.Needed ? "needed" : "optional", there });
                 i.Tag = l;
                 list.Items.Add(i);
@@ -986,12 +1031,14 @@ namespace CompleteEdition
             open.Enabled = l != null && l.Url.Length > 0;
             if (l == null) return;
             StringBuilder b = new StringBuilder();
+            if (setup != null) foreach (string t in setup.Look(l).Told) b.AppendLine(t);
             b.AppendLine(l.What);
             b.AppendLine("Page: " + (l.Url.Length > 0 ? l.Url : "none known"));
             b.AppendLine("Where it goes: " + l.Where);
             if (l.Settings.Length > 0) b.AppendLine("Settings: " + l.Settings);
             if (l.Note.Length > 0) b.AppendLine(l.Note);
             about.Text = b.ToString();
+            about.Select(0, 0);
         }
 
         void OpenPage()

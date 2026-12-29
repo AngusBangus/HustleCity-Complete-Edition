@@ -170,15 +170,19 @@ namespace CompleteEdition
                 }
                 string home = id == "hustlecity" ? edition : Path.Combine(originals, id);
                 if (!Directory.Exists(home)) { Problems.Add(name + ": its own download is not there: " + home); continue; }
-                Dictionary<string, string> known = new Dictionary<string, string>();
+                // sum and name together: a leftover that a mod wrote on this PC can have the same bytes as a file of its author under another name
+                Dictionary<string, bool> known = new Dictionary<string, bool>();
                 List<string> theirs = Walk(home, nothing);
-                foreach (string p in theirs) known[Files.Sha(Path.Combine(home, p.Replace('/', '\\')))] = p;
+                foreach (string p in theirs) known[Files.Sha(Path.Combine(home, p.Replace('/', '\\'))) + Path.GetFileName(p).ToLowerInvariant()] = true;
 
                 int took = 0;
                 if (id == "hustlecity")
                 {
+                    List<Regex> without = new List<Regex>();
+                    foreach (object x in Manifest.Many(mod, "without")) without.AddRange(Patterns((Dictionary<string, object>)x, "files"));
                     foreach (string p in theirs)
-                        if (p.StartsWith("files/", StringComparison.Ordinal)) { Add("vodka", p.Substring(6), Edited(mod, p.Substring(6), Path.Combine(home, p.Replace('/', '\\')), temp), name); took++; }
+                        if (p.StartsWith("files/", StringComparison.Ordinal) && Any(without, p.Substring(6))) Told.Add(name + ": " + p.Substring(6) + " stays out");
+                        else if (p.StartsWith("files/", StringComparison.Ordinal)) { Add("vodka", p.Substring(6), Edited(mod, p.Substring(6), Path.Combine(home, p.Replace('/', '\\')), temp), name); took++; }
                         else if (p.StartsWith("licenses/", StringComparison.Ordinal) || p == "CREDITS.txt" || p == "LICENSE.txt" || p == "KEYS.txt") Add("extra", "licenses/HustleCity/" + Path.GetFileName(p), Path.Combine(home, p.Replace('/', '\\')), name);
                 }
                 List<Regex> changed = Patterns(mod, "changed"), either = Patterns(mod, "ifTheirs");
@@ -195,7 +199,7 @@ namespace CompleteEdition
                         if (!must && !ch && !(root == "vodka" && Any(either, p))) continue;
                         if (Any(never, p) || set.Contains(p.ToLowerInvariant())) continue;
                         string real = Path.Combine(root == "vodka" ? vodka : game, p.Replace('/', '\\'));
-                        bool same = known.ContainsKey(Files.Sha(real));
+                        bool same = known.ContainsKey(Files.Sha(real) + Path.GetFileName(p).ToLowerInvariant());
                         if (!same && !ch)
                         {
                             if (must) Problems.Add(name + ": " + p + " is not in its author's download, and pack.json does not call it changed by us");
@@ -222,6 +226,14 @@ namespace CompleteEdition
                 foreach (string p in theirs)
                     if (wanted.Length > 0 ? p.Equals(wanted, StringComparison.OrdinalIgnoreCase)
                         : Regex.IsMatch(Path.GetFileName(p), "^(licen[cs]e|copying)([._-].*)?$", RegexOptions.IgnoreCase) && (text == null || p.Length < text.Length)) text = p;
+                if (text != null && id != "hustlecity")
+                {
+                    // the text itself has to be the licence pack.json names: a mod can change its licence with a new version
+                    string says = Manifest.Str(mod, "licenceSays"), head = File.ReadAllText(Path.Combine(home, text.Replace('/', '\\'))).TrimStart('\uFEFF', ' ', '\r', '\n', '\t');
+                    if (says.Length == 0) says = licence == "MIT" ? "MIT License" : licence.StartsWith("AGPL-3.0") ? "GNU AFFERO GENERAL PUBLIC LICENSE" : licence.StartsWith("GPL-3.0") ? "GNU GENERAL PUBLIC LICENSE" : "";
+                    if (says.Length == 0) Problems.Add(name + ": pack.json does not say how the text of its licence begins (licenceSays)");
+                    else if (!head.StartsWith(says, StringComparison.OrdinalIgnoreCase)) Problems.Add(name + ": " + text + " does not begin with \"" + says + "\", so it is not " + licence + ". Read it before this is packed");
+                }
                 if (text == null) Problems.Add(name + ": no licence text in its download. " + licence + " asks for it");
                 else if (id != "hustlecity") Add("extra", "licenses/" + id + "/" + Path.GetFileName(text), Path.Combine(home, text.Replace('/', '\\')), name);
 
@@ -256,10 +268,24 @@ namespace CompleteEdition
             }
             foreach (string s in leaveOut)
                 if (packJson.IndexOf("\"id\": \"" + s + "\"", StringComparison.Ordinal) < 0) Problems.Add("Nothing is called " + s + " in pack.json");
+            foreach (object o in Manifest.Many(pack, "notOurs")) StayOut((Dictionary<string, object>)o);
             Sort();
         }
 
-        // Our own files and the ones we changed: a text that is different in this edition. Each text has to be there exactly once.
+        // What must not be in anything that is handed out, wherever it would come from: our own release, a mod, a source zip.
+        void StayOut(Dictionary<string, object> d)
+        {
+            List<Regex> files = Patterns(d, "files");
+            string what = Manifest.Str(d, "what");
+            foreach (FileItem f in M.Files) if (Any(files, f.Path)) Problems.Add(what + " is not handed out by us: " + f.Entry + " (" + f.Mod + ")");
+            foreach (KeyValuePair<string, string> k in SourceCode)
+                using (ZipArchive z = ZipFile.OpenRead(k.Value))
+                    foreach (ZipArchiveEntry e in z.Entries)
+                        if (Any(files, e.FullName.Replace('\\', '/'))) Problems.Add(what + " is not handed out by us: " + k.Key + "/" + e.FullName);
+        }
+
+        // Our own files and the ones we changed: a text that is different in this edition. 'is' has to be there exactly once,
+        // 'like' (a pattern, for a text that must not be repeated in pack.json) exactly 'times' times.
         static string Edited(Dictionary<string, object> mod, string path, string real, string temp)
         {
             string text = null;
@@ -268,6 +294,14 @@ namespace CompleteEdition
                 Dictionary<string, object> d = (Dictionary<string, object>)o;
                 if (Manifest.Str(d, "path") != path) continue;
                 if (text == null) text = File.ReadAllText(real);
+                string like = Manifest.Str(d, "like");
+                if (like.Length > 0)
+                {
+                    int found = Regex.Matches(text, like).Count;
+                    if (found == 0 || found.ToString() != Manifest.Str(d, "times")) throw new InvalidDataException("pack.json, edit: there " + found + " times, not " + Manifest.Str(d, "times") + ", in " + path + ": " + like);
+                    text = Regex.Replace(text, like, Manifest.Str(d, "becomes").Replace("$", "$$"));
+                    continue;
+                }
                 string a = Manifest.Str(d, "is");
                 int at = text.IndexOf(a, StringComparison.Ordinal);
                 if (at < 0 || text.IndexOf(a, at + 1, StringComparison.Ordinal) >= 0) throw new InvalidDataException("pack.json, edit: not there exactly once in " + path + ": " + a);

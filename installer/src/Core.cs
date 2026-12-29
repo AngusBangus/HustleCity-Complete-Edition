@@ -39,8 +39,19 @@ namespace CompleteEdition
     public class LinkItem
     {
         public string Name, Author, What, Url, Version, Where, Settings, Note;
-        public bool Needed;
+        public bool Needed;                              // without it nothing is put in
         public List<string> Look = new List<string>();   // "vodka/mods/x.asi": there if one of them is there
+        public List<string> Parts = new List<string>();  // all of these have to be there too, else it is not whole
+        public string VersionIn = "";                    // a json file of its own with a "version" in it
+        public List<string[]> Clash = new List<string[]>();   // a file that must not be there, and what to do about it
+    }
+
+    // What the folders say about a mod that comes from its author. Only looks whether files are there; never opens a program.
+    public class LinkState
+    {
+        public bool There, Whole = true, Unknown;
+        public string Version = "";                      // as its own file says; "" = not known
+        public List<string> Told = new List<string>();   // plain sentences: what is missing, another version, what clashes
     }
 
     // Something of ours for a file that came from its author: a patch or a few settings.
@@ -49,6 +60,7 @@ namespace CompleteEdition
         public string Mod, Path, What;
         public Dictionary<string, object> Patch;
         public Dictionary<string, object> Set;
+        public bool Add;         // a value of Set that the file does not have yet is written into its section
     }
 
     public class Manifest
@@ -110,9 +122,26 @@ namespace CompleteEdition
             l.Settings = Str(p, "settings");
             l.Note = Str(p, "note");
             l.Needed = Yes(p, "needed");
-            foreach (object o in Many(p, "look")) l.Look.Add((string)o);
+            foreach (object o in Many(p, "look")) l.Look.Add(Place((string)o));
+            foreach (object o in Many(p, "parts")) l.Parts.Add(Place((string)o));
+            l.VersionIn = Str(p, "versionIn");
+            if (l.VersionIn.Length > 0) Place(l.VersionIn);
+            foreach (object o in Many(p, "clash"))
+            {
+                Dictionary<string, object> d = (Dictionary<string, object>)o;
+                l.Clash.Add(new string[] { Place(Str(d, "file")), Str(d, "what") });
+            }
             if (l.Url.Length > 0 && !l.Url.StartsWith("https://", StringComparison.Ordinal)) throw new InvalidDataException("Not a page: " + l.Url);
             return l;
+        }
+
+        // "vodka/..." or "game/...", and never out of that folder
+        static string Place(string s)
+        {
+            int i = s.IndexOf('/');
+            if (i < 1) throw new InvalidDataException("Bad place: " + s);
+            CheckPath(s.Substring(0, i), s.Substring(i + 1), false);
+            return s;
         }
 
         public static ChangeItem ReadChange(Dictionary<string, object> p)
@@ -124,6 +153,7 @@ namespace CompleteEdition
             object v;
             if (p.TryGetValue("patch", out v)) c.Patch = v as Dictionary<string, object>;
             if (p.TryGetValue("set", out v)) c.Set = v as Dictionary<string, object>;
+            c.Add = Yes(p, "add");
             CheckPath("vodka", c.Path, false);
             return c;
         }
@@ -203,6 +233,16 @@ namespace CompleteEdition
                 Dictionary<string, object> d = new Dictionary<string, object>();
                 d["name"] = l.Name; d["author"] = l.Author; d["what"] = l.What; d["url"] = l.Url; d["version"] = l.Version;
                 d["where"] = l.Where; d["settings"] = l.Settings; d["note"] = l.Note; d["needed"] = l.Needed; d["look"] = l.Look;
+                if (l.Parts.Count > 0) d["parts"] = l.Parts;
+                if (l.VersionIn.Length > 0) d["versionIn"] = l.VersionIn;
+                List<object> clash = new List<object>();
+                foreach (string[] x in l.Clash)
+                {
+                    Dictionary<string, object> k = new Dictionary<string, object>();
+                    k["file"] = x[0]; k["what"] = x[1];
+                    clash.Add(k);
+                }
+                if (clash.Count > 0) d["clash"] = clash;
                 links.Add(d);
             }
             foreach (ChangeItem c in m.Changes)
@@ -211,6 +251,7 @@ namespace CompleteEdition
                 d["mod"] = c.Mod; d["path"] = c.Path; d["what"] = c.What;
                 if (c.Patch != null) d["patch"] = c.Patch;
                 if (c.Set != null) d["set"] = c.Set;
+                if (c.Add) d["add"] = true;
                 changes.Add(d);
             }
             StringBuilder b = new StringBuilder();
@@ -342,9 +383,11 @@ namespace CompleteEdition
         }
 
         // "[Section] key" or "key". Changes the value only, keeps every note. Missing collects what the file does not have.
-        public static string Set(string text, Dictionary<string, object> set, List<string> missing)
+        // add: a value the file does not have goes to the top of its section, and a section it does not have to the end.
+        public static string Set(string text, Dictionary<string, object> set, List<string> missing, bool add = false)
         {
-            string[] lines = text.Split('\n');
+            List<string> lines = new List<string>(text.Split('\n'));
+            string end = text.IndexOf("\r\n", StringComparison.Ordinal) >= 0 ? "\r" : "";
             foreach (KeyValuePair<string, object> k in set)
             {
                 string section = "", key = k.Key;
@@ -352,19 +395,48 @@ namespace CompleteEdition
                 Regex line = new Regex("^(\\s*" + Regex.Escape(key) + "\\s*=[ \\t]*)[^\\r]*?(\\r?)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
                 string now = "";
                 bool found = false;
-                for (int i = 0; i < lines.Length && !found; i++)
+                int top = section.Length == 0 ? 0 : -1;
+                for (int i = 0; i < lines.Count && !found; i++)
                 {
                     string t = lines[i].Trim();
-                    if (t.StartsWith("[") && t.EndsWith("]")) { now = t.Substring(1, t.Length - 2); continue; }
+                    if (t.StartsWith("[") && t.EndsWith("]"))
+                    {
+                        now = t.Substring(1, t.Length - 2);
+                        if (top < 0 && string.Equals(now, section, StringComparison.OrdinalIgnoreCase)) top = i + 1;
+                        continue;
+                    }
                     if (section.Length > 0 && !string.Equals(now, section, StringComparison.OrdinalIgnoreCase)) continue;
                     Match m = line.Match(lines[i]);
                     if (!m.Success) continue;
                     lines[i] = m.Groups[1].Value + k.Value + m.Groups[2].Value;
                     found = true;
                 }
-                if (!found) missing.Add(k.Key);
+                if (found) continue;
+                if (!add) { missing.Add(k.Key); continue; }
+                if (top < 0)
+                {
+                    while (lines.Count > 0 && lines[lines.Count - 1].Trim().Length == 0) lines.RemoveAt(lines.Count - 1);
+                    if (lines.Count > 0 && !lines[lines.Count - 1].EndsWith("\r")) lines[lines.Count - 1] += end;
+                    lines.Add("[" + section + "]" + end);
+                    lines.Add(key + " = " + k.Value + end);
+                    lines.Add("");
+                }
+                else lines.Insert(top, key + " = " + k.Value + end);
             }
-            return string.Join("\n", lines);
+            return string.Join("\n", lines.ToArray());
+        }
+
+        // The same for a json file: "key": value, changed where it stands. The key has to be there exactly once.
+        public static string SetJson(string text, Dictionary<string, object> set, List<string> missing)
+        {
+            foreach (KeyValuePair<string, object> k in set)
+            {
+                Regex r = new Regex("(\"" + Regex.Escape(k.Key) + "\"\\s*:\\s*)(\"[^\"\\\\]*\"|[^\\s,}\\]\"\\[{]+)", RegexOptions.CultureInvariant);
+                if (r.Matches(text).Count != 1) { missing.Add(k.Key); continue; }
+                string value = k.Value.ToString();
+                text = r.Replace(text, delegate(Match m) { return m.Groups[1].Value + value; });
+            }
+            return text;
         }
     }
 
@@ -484,7 +556,8 @@ namespace CompleteEdition
             List<string> l = new List<string>();
             foreach (string r in Files.Running(m.Closed)) l.Add("Still running, close it first: " + r);
             if (!Directory.Exists(roots["vodka"])) l.Add("The VODKA folder does not exist: " + roots["vodka"]);
-            else if (!m.Local && !File.Exists(Path.Combine(roots["vodka"], "vodka.exe"))) l.Add("There is no vodka.exe in that folder. Get VODKA first: see 'From their authors'.");
+            else foreach (LinkItem x in m.Links)
+                if (x.Needed && x.Look.Count > 0 && !IsThere(x)) l.Add(x.Name + " " + x.Version + " is not in that folder yet. Get it from its author first: \"Get the other mods\" opens the page.");
             if (!Directory.Exists(roots["game"])) l.Add("The game folder does not exist: " + roots["game"]);
             if (Same(roots["vodka"], roots["game"])) l.Add("VODKA and the game cannot be the same folder.");
             foreach (PartInfo p in m.Parts)
@@ -556,7 +629,7 @@ namespace CompleteEdition
             return lines.Length > 0 && lines[lines.Length - 1].StartsWith("DONE\t");
         }
 
-        // Inside, every time is UTC (the manifest, the comparisons). What a person reads is the clock of this PC (Angus, Dec 28, 2026: one clock for all).
+        // Inside, every time is UTC (the manifest, the comparisons). What a person reads is the clock of this PC (one clock for all).
         static string When(string file) { return File.GetLastWriteTimeUtc(file).ToString("yyyy-MM-dd HH:mm:ss"); }
         static string Shown(string file) { return File.GetLastWriteTime(file).ToString("yyyy-MM-dd HH:mm"); }
         static string Shown(string utc, string none)
@@ -618,7 +691,7 @@ namespace CompleteEdition
         // Worth knowing, does not stop anything.
         public List<string> Notes()
         {
-            List<string> l = new List<string>();
+            List<string> l = Needs();
             string exe = Path.Combine(roots["game"], m.GameExe);
             if (!File.Exists(exe)) l.Add("No " + m.GameExe + " in the game folder. Fine for a test, else pick the folder that holds it.");
             else if (Files.PeTimestamp(exe) != m.GameExeTimestamp) l.Add("This is not game build " + m.GameBuild + ". Many of the mods only work with that one.");
@@ -632,15 +705,68 @@ namespace CompleteEdition
             return Directory.Exists(d) && Directory.GetDirectories(d, "10.*").Length > 0;
         }
 
+        string PlaceOf(string s)
+        {
+            int i = s.IndexOf('/');
+            return Path.Combine(roots[s.Substring(0, i)], s.Substring(i + 1).Replace('/', Path.DirectorySeparatorChar));
+        }
+
         public bool IsThere(LinkItem l)
         {
             foreach (string s in l.Look)
             {
-                int i = s.IndexOf('/');
-                string p = Path.Combine(roots[s.Substring(0, i)], s.Substring(i + 1).Replace('/', Path.DirectorySeparatorChar));
+                string p = PlaceOf(s);
                 if (File.Exists(p) || Directory.Exists(p)) return true;
             }
             return false;
+        }
+
+        public LinkState Look(LinkItem l)
+        {
+            LinkState r = new LinkState();
+            r.Unknown = l.Look.Count == 0;
+            r.There = IsThere(l);
+            if (!r.There)
+            {
+                if (l.Needed && !r.Unknown) r.Told.Add(l.Name + " " + l.Version + " is missing. Nothing of this works without it. Get it from its author: " + l.Url);
+                return r;
+            }
+            List<string> gone = new List<string>();
+            foreach (string s in l.Parts) if (!File.Exists(PlaceOf(s))) gone.Add(s.Substring(s.IndexOf('/') + 1).Replace('/', '\\'));
+            if (gone.Count > 0)
+            {
+                r.Whole = false;
+                r.Told.Add(l.Name + " is not whole. Missing: " + string.Join(", ", gone.ToArray()) + ". If your antivirus took a file away, leave it there and ask the author of " + l.Name + ": we cannot tell whether it is a false alarm.");
+            }
+            if (l.VersionIn.Length > 0)
+            {
+                try { r.Version = Manifest.Str(Manifest.Json(File.ReadAllText(PlaceOf(l.VersionIn))), "version"); }
+                catch (Exception e) { if (!(e is IOException || e is UnauthorizedAccessException || e is ArgumentException || e is InvalidOperationException || e is InvalidCastException)) throw; }
+                if (r.Version.Length == 0) r.Told.Add("Which version of " + l.Name + " this is cannot be seen. This edition was put together with " + l.Version + ".");
+                else if (r.Version != l.Version) r.Told.Add(l.Name + " " + r.Version + " is there. This edition was put together with " + l.Version + "; we have not tried " + r.Version + ".");
+            }
+            foreach (string[] c in l.Clash) if (File.Exists(PlaceOf(c[0]))) r.Told.Add(c[1]);
+            return r;
+        }
+
+        // About the mods nothing works without: what is missing, not whole, another version, in the way. Empty = all good.
+        public List<string> Needs()
+        {
+            List<string> l = new List<string>();
+            foreach (LinkItem x in m.Links) if (x.Needed) l.AddRange(Look(x).Told);
+            return l;
+        }
+
+        // Can the game be played with this? The needed mods are there and whole; another version is no obstacle.
+        public bool Playable()
+        {
+            foreach (LinkItem x in m.Links)
+            {
+                if (!x.Needed) continue;
+                LinkState s = Look(x);
+                if (!s.Unknown && !(s.There && s.Whole)) return false;
+            }
+            return true;
         }
 
         static void Free(string folder, long need)
@@ -732,7 +858,7 @@ namespace CompleteEdition
                 else
                 {
                     List<string> missing = new List<string>();
-                    now = Change.Set(was, c.Set, missing);
+                    now = c.Path.EndsWith(".json", StringComparison.OrdinalIgnoreCase) ? Change.SetJson(was, c.Set, missing) : Change.Set(was, c.Set, missing, c.Add);
                     if (missing.Count > 0) { Log(c.Mod + ": its settings file does not know " + string.Join(", ", missing.ToArray()) + ". Left as it is"); continue; }
                     if (now == was) { Log(c.Mod + ": already in"); continue; }
                 }

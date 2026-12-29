@@ -51,9 +51,11 @@ namespace CompleteEdition
             {
                 Directory.CreateDirectory(top + "\\out");
                 Manifest m = Building();
+                Edition();
                 Scanning();
                 Installing(m);
                 Changing();
+                Needing();
                 Local();
             }
             catch (Exception e) { Console.WriteLine("FAIL  " + e); failed++; }
@@ -64,7 +66,7 @@ namespace CompleteEdition
 
         static Builder Public(string v, string g, string[] leave)
         {
-            string pack = "{" + Head + ",\"never\":[\"*.log\",\"**/.data/**\"],\"skipFolders\":[\"_backups/\"],\"mods\":["
+            string pack = "{" + Head + ",\"never\":[\"*.log\",\"**/.data/**\"],\"skipFolders\":[\"_backups/\"],\"notOurs\":[{\"what\":\"The loader\",\"files\":[\"loader_*.asi\"]}],\"mods\":["
                 + "{\"id\": \"a\",\"name\":\"A\",\"licence\":\"MIT\",\"url\":\"https://a.example/\",\"files\":[\"mods/a.*\",\"mods/deep/**\"],\"changed\":[\"mods/ours.dll\"],\"edit\":[{\"path\":\"mods/ours.dll\",\"is\":\"for somebody\",\"becomes\":\"for all\"}],\"settings\":[{\"path\":\"mods/a.ini\",\"set\":{\"[S] x\":\"5\"}}]},"
                 + "{\"id\": \"k\",\"name\":\"K\",\"licence\":\"GPL-3.0\",\"gameFiles\":[\"/truekeys*\",\"/loader.dll\"],\"changed\":[\"/loader.dll\"],\"keep\":{\"/loader.dll\":\"loader_original.dll\"},\"notices\":[\"THIRD.txt\"],\"source\":\"k-1.zip\",\"sourceHas\":[\"src/main.c\"],\"settings\":[{\"root\":\"game\",\"path\":\"truekeys.ini\",\"lines\":\"tk.json\"}]}]}";
             Builder b = new Builder();
@@ -72,13 +74,14 @@ namespace CompleteEdition
             return b;
         }
 
-        static void Zip(string entry)
+        static void Zip(params string[] entries)
         {
             string z = top + "\\orig\\source\\k-1.zip";
             Directory.CreateDirectory(Path.GetDirectoryName(z));
             if (File.Exists(z)) File.Delete(z);
             using (System.IO.Compression.ZipArchive a = System.IO.Compression.ZipFile.Open(z, System.IO.Compression.ZipArchiveMode.Create))
-            using (StreamWriter w = new StreamWriter(a.CreateEntry(entry).Open())) w.Write("int main;");
+            foreach (string entry in entries)
+                using (StreamWriter w = new StreamWriter(a.CreateEntry(entry).Open())) w.Write("int main;");
         }
 
         static Manifest Building()
@@ -91,7 +94,7 @@ namespace CompleteEdition
             Put(v + "\\mods\\a.ini", "[S]\r\nx=99\r\nname=private"); Put(a + "\\a.ini", "; note\r\n[R]\r\nx=1\r\n[S]\r\nx = 1\r\ny=2");
             Put(v + "\\mods\\a.log", "log");
             Put(v + "\\scripts\\.data\\p.json", "progress");
-            Put(a + "\\LICENSE", "MIT text"); Put(k + "\\LICENSE.txt", "GPL text");
+            Put(a + "\\LICENSE", "MIT License\ntext"); Put(k + "\\LICENSE.txt", "  GNU GENERAL PUBLIC LICENSE\ntext");
             Put(g + "\\truekeys.ini", "the keys of this PC"); Put(k + "\\truekeys.ini", "[foot]\r\nC = LOOK # note\r\nC = OTHER\r\n[car]\r\nC = HORN");
             Put(g + "\\g.exe", "x");
             Put(g + "\\loader.dll", "ours loader");
@@ -113,6 +116,18 @@ namespace CompleteEdition
             Put(v + "\\mods\\a.dll", "somebody changed it");
             Is(Public(v, g, new string[0]).Problems.Count == 1, "a file that is not the author's stops the build");
             Put(v + "\\mods\\a.dll", "new a");
+            Put(v + "\\mods\\a.copy", "new a");
+            Is(Public(v, g, new string[0]).Problems.Count == 1, "a leftover with an author's bytes under another name stops the build");
+            File.Delete(v + "\\mods\\a.copy");
+            Put(a + "\\LICENSE", "A Licence\nMIT License");
+            Is(Public(v, g, new string[0]).Problems.Count == 1, "a licence text that is not the licence named stops the build");
+            Put(a + "\\LICENSE", "MIT License\ntext");
+            Put(v + "\\mods\\deep\\loader_x.asi", "x"); Put(a + "\\loader_x.asi", "x");
+            Is(Public(v, g, new string[0]).Problems.Count == 1, "what we do not hand out stops the build, also when its author allows it");
+            File.Delete(v + "\\mods\\deep\\loader_x.asi");
+            Zip("k/src/main.c", "bin/loader_y.asi");
+            Is(Public(v, g, new string[0]).Problems.Count == 1, "... and in a source zip");
+            Zip("k/src/main.c");
             Builder c = Public(v, g, new string[] { "a" });
             Is(c.Problems.Count == 0 && c.M.Links.Count == 2 && c.M.Files.Count == 4, "a mod left out is linked instead");
 
@@ -123,6 +138,25 @@ namespace CompleteEdition
             foreach (string bad in new string[] { "../x", "a/../../x", "C:/x", "/x", "scripts/.data/x.json", "scripts/lib/.data/x", "vise.storage.json", "a//b", "mods/rpf/data.rpf", "mods/Homestead/homestead-owned.tsv" })
                 Is(Throws(delegate { Manifest.CheckPath("vodka", bad, false); }) != null, "refuses " + bad);
             return m;
+        }
+
+        // Our own release: files that stay out of this edition, and a text named by a pattern.
+        static void Edition()
+        {
+            string h = top + "\\own";
+            Put(h + "\\LICENSE.txt", "terms");
+            Put(h + "\\files\\scripts\\a.luau", "-- for Ann's game (1)\n-- for Bob's game (2)\n");
+            Put(h + "\\files\\scripts\\ring.wav", "not known whose");
+            foreach (string times in new string[] { "2", "1" })
+            {
+                string pack = "{" + Head + ",\"mods\":[{\"id\": \"hustlecity\",\"name\":\"H\",\"licence\":\"ours\",\"without\":[{\"files\":[\"scripts/ring.wav\"],\"why\":\"w\"}],"
+                    + "\"edit\":[{\"path\":\"scripts/a.luau\",\"like\":\"for \\\\w+'s game\",\"times\":\"" + times + "\",\"becomes\":\"for $1 all\"}]}]}";
+                Builder b = new Builder();
+                string wrong = Throws(delegate { b.PlanPublic(pack, "{\"links\":[]}", top + "\\from\\vodka", top + "\\from\\game", top + "\\orig", h, top + "\\ours", top + "\\temp", new string[0]); });
+                if (times == "1") { Is(wrong != null, "a pattern that fits more often than it says stops the build"); continue; }
+                Is(b.Problems.Count == 0 && b.M.Files.Count == 2 && !b.Source.ContainsKey("vodka/scripts/ring.wav") && b.Told.Count == 1, "a file of our own that stays out is not packed, and it is said");
+                Is(File.ReadAllText(b.Source["vodka/scripts/a.luau"]) == "-- for $1 all (1)\n-- for $1 all (2)\n", "a text named by a pattern is another one in the pack");
+            }
         }
 
         static void Scanning()
@@ -313,6 +347,35 @@ namespace CompleteEdition
             Is(File.ReadAllText(v + "\\scripts\\p.luau") == theirs && File.ReadAllText(v + "\\mods\\s.ini") == "[S]\r\na = 1 \r\n", "and come out again");
             Put(v + "\\scripts\\p.luau", theirs + "newer");
             Is(s.AddChanges() == 1 && File.ReadAllText(v + "\\scripts\\p.luau") == theirs + "newer", "another version is left alone");
+        }
+
+        // A mod everything needs, from its author: missing, not whole, another version, something in the way.
+        static void Needing()
+        {
+            string v = top + "\\need\\vodka", g = top + "\\need\\game";
+            Put(v + "\\vodka.exe", "x");
+            Directory.CreateDirectory(g);
+            string json = "{" + Head + ",\"files\":[],\"parts\":[],\"links\":[{\"name\":\"L\",\"url\":\"https://l.example/1.2\",\"version\":\"1.2\",\"needed\":true,\"look\":[\"vodka/core.dll\"],\"parts\":[\"vodka/plugins/one.asi\"],"
+                + "\"versionIn\":\"vodka/bundle.json\",\"clash\":[{\"file\":\"vodka/plugins/keys.asi\",\"what\":\"Take keys.asi out.\"}]},{\"name\":\"O\",\"url\":\"https://o.example/\",\"look\":[\"vodka/o.dll\"]}],"
+                + "\"changes\":[{\"mod\":\"L\",\"path\":\"l.ini\",\"what\":\"w\",\"add\":true,\"set\":{\"[a] blob\":\"false\",\"[new] n\":\"1\"}},{\"mod\":\"L\",\"path\":\"plugins/l.json\",\"what\":\"w\",\"set\":{\"toggle\":\"36\"}}]}";
+            Setup s = new Setup(Manifest.Read(Manifest.Write(Manifest.Read(json))), top, v, g);
+            Is(s.Problems().Count == 1 && s.Problems()[0].IndexOf("L 1.2") >= 0 && s.Needs().Count == 1 && !s.Playable(), "a needed mod is missing: named with its version, nothing is put in");
+            Put(v + "\\core.dll", "x"); Put(v + "\\bundle.json", "{\"version\":\"1.2\"}");
+            Is(s.Problems().Count == 0 && s.Needs().Count == 1 && s.Needs()[0].IndexOf("plugins\\one.asi") >= 0 && !s.Playable(), "a file of it is gone: named, and the game is not offered");
+            Put(v + "\\plugins\\one.asi", "x");
+            Is(s.Needs().Count == 0 && s.Playable(), "the right version, whole: nothing to say");
+            Put(v + "\\bundle.json", "{\"version\":\"1.3\"}");
+            Is(s.Needs().Count == 1 && s.Needs()[0].IndexOf("1.3") >= 0 && s.Playable(), "another version: said, and no obstacle");
+            Put(v + "\\bundle.json", "not json");
+            Is(s.Needs().Count == 1 && s.Playable(), "a version that cannot be read: said");
+            Put(v + "\\bundle.json", "{\"version\":\"1.2\"}");
+            Put(v + "\\plugins\\keys.asi", "x");
+            Is(s.Needs().Count == 1 && s.Needs()[0] == "Take keys.asi out.", "a file in the way: said what to do");
+            Put(v + "\\l.ini", "[a]\r\nx = 1\r\n"); Put(v + "\\plugins\\l.json", "{\"ui\": {\"toggle\": 45, \"b\": 1}}");
+            Is(s.AddChanges() == 2 && File.ReadAllText(v + "\\l.ini") == "[a]\r\nblob = false\r\nx = 1\r\n[new]\r\nn = 1\r\n" && File.ReadAllText(v + "\\plugins\\l.json") == "{\"ui\": {\"toggle\": 36, \"b\": 1}}", "values its settings do not have yet are written in, a json value is changed in place");
+            Is(s.AddChanges() == 0, "and a second time there is nothing to change");
+            s.Uninstall();
+            Is(File.ReadAllText(v + "\\l.ini") == "[a]\r\nx = 1\r\n" && File.ReadAllText(v + "\\plugins\\l.json") == "{\"ui\": {\"toggle\": 45, \"b\": 1}}", "and they come out again");
         }
 
         static void Local()
