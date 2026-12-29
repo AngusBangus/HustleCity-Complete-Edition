@@ -1,5 +1,5 @@
 {
-  "about": "What may be in the pack: only mods whose licence clearly allows passing them on (docs/MODS.md). Everything else is in links.json. 'files' go in only when they are byte for byte in the author's own download, 'ifTheirs' the same but silently skipped when not, 'changed' are files we changed, 'notices' are texts that have to go along, 'source' is the zip in originals\\source with the files 'sourceHas' in it, 'settings' are the author's defaults with our values, 'licenceFile' names the licence text when it is not called LICENSE, 'keep' names what the game's own file is renamed to when ours takes its place. * stays inside a folder, ** goes through folders, a leading / means the top.",
+  "about": "What may be in the pack: only mods whose licence clearly allows passing them on (docs/MODS.md). Everything else is in links.json. 'files' go in only when they are byte for byte in the author's own download, 'ifTheirs' the same but silently skipped when not, 'changed' are files we changed, 'edit' is a text in one of those or in our own files that is different in this edition, 'notices' are texts that have to go along, 'source' is the zip in originals\\source with the files 'sourceHas' in it, 'settings' are the author's defaults with our values, 'licenceFile' names the licence text when it is not called LICENSE, 'keep' names what the game's own file is renamed to when ours takes its place. * stays inside a folder, ** goes through folders, a leading / means the top.",
   "edition": "HustleCity Complete Edition",
   "gameBuild": "1.0.2.1",
   "gameExe": "game_scarlett_master.exe",
@@ -141,13 +141,12 @@
         "/input_icons_truekeys.gfx"
       ],
       "changed": [
-        "/amd_fidelityfx_loader_xbox.dll",
-        "/input_icons_truekeys.gfx"
+        "/amd_fidelityfx_loader_xbox.dll"
       ],
       "keep": {
         "/amd_fidelityfx_loader_xbox.dll": "amd_fidelityfx_loader_xbox_original.dll"
       },
-      "changes": "amd_fidelityfx_loader_xbox.dll: Truekeys 0.6.3 built by us with our patches (the grab key held is a toggle, the stand-in build), from the source beside the parts; the game's own file of that name is kept as amd_fidelityfx_loader_xbox_original.dll, as the author's app does. input_icons_truekeys.gfx: the button pictures the author's app writes at install (its own CC0 pictures, nothing of the game), carried along so the app is not needed. truekeys.ini: our key setup, each change named in installer/ours/truekeys-changes.json",
+      "changes": "amd_fidelityfx_loader_xbox.dll: Truekeys 0.6.3 built by us with four patches, marked 0.6.3+hc1 (fast clicks of the attack button all count; our build's mark and the meter; a key that grabs and lets go on its next press, off until it is set in truekeys.ini; a safer look at a prompt's text). The source is beside the parts. The game's own file of that name is kept as amd_fidelityfx_loader_xbox_original.dll, as the author's app does. truekeys.ini: our key setup, each change named in installer/ours/truekeys-changes.json. input_icons_truekeys.gfx is the author's own, out of his 0.6.3 app",
       "settings": [
         {
           "root": "game",
@@ -416,7 +415,7 @@
       "licence": "MIT",
       "proof": "its project page",
       "what": "Turn signals by themselves",
-      "note": "If you already have it: your own copy may be an older build than the author's current release; both work.",
+      "note": "If you already have it, your copy may be an older build than the author's current release.",
       "look": [
         "vodka/plugins/AutoIndicators.asi"
       ],
@@ -471,7 +470,7 @@
         "scripts/bhm.luau",
         "scripts/lib/bhm_heist.luau"
       ],
-      "changes": "bhm.luau and lib/bhm_heist.luau: our changes for this edition (the closed bank reopens after three game days and with an older save; the alarm guard works with our traffic); the rest is the author's 1.1.0",
+      "changes": "scripts/bhm.luau and scripts/lib/bhm_heist.luau: nothing is asked for while the screen is dark (one open request at Load Game closed the game); the buttons shown are those of what was used last, not of what is connected; the marker no longer names another bank's place; somebody the player holds neither calls for help nor gets orders. Switched on in the settings at the top: minigame_alarm, minigame_cctv and jason_can_drill (its author calls the last one untested)",
       "ifTheirs": [
         "plugins/bhm-alarm-guard.asi",
         "plugins/bhm-heist.asi",
@@ -479,6 +478,38 @@
       ],
       "notices": [
         "THIRD-PARTY-NOTICES.md"
+      ],
+      "edit": [
+        {
+          "path": "scripts/bhm.luau",
+          "is": "Changed for Angus's own game (2026-12-28): no object is asked for",
+          "becomes": "Changed in the HustleCity edition (2026-12-28): no object is asked for"
+        },
+        {
+          "path": "scripts/bhm.luau",
+          "is": "Changed for Angus's own game (2026-12-28): the buttons shown",
+          "becomes": "Changed in the HustleCity edition (2026-12-28): the buttons shown"
+        },
+        {
+          "path": "scripts/bhm.luau",
+          "is": "Changed for Angus's own game (2026-12-28): no `place` of another bank",
+          "becomes": "Changed in the HustleCity edition (2026-12-28): no `place` of another bank"
+        },
+        {
+          "path": "scripts/lib/bhm_heist.luau",
+          "is": "Changed for Angus's own game (2026-12-28): connected is not used",
+          "becomes": "Changed in the HustleCity edition (2026-12-28): connected is not used"
+        },
+        {
+          "path": "scripts/lib/bhm_heist.luau",
+          "is": "Changed for Angus's own game (2026-12-28, Bank Heist Mod by SIEMIPIER)",
+          "becomes": "Changed in the HustleCity edition (2026-12-28, Bank Heist Mod by SIEMIPIER)"
+        },
+        {
+          "path": "scripts/lib/bhm_heist.luau",
+          "is": "Changed for Angus's own game (2026-12-28): somebody the player holds",
+          "becomes": "Changed in the HustleCity edition (2026-12-28): somebody the player holds"
+        }
       ]
     },
     {

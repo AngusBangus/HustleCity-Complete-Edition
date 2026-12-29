@@ -202,7 +202,7 @@ namespace CompleteEdition
                             continue;
                         }
                         if (!same) Told.Add(name + ": " + p + " goes in changed by us");
-                        FileItem f = Add(root, p, real, name);
+                        FileItem f = Add(root, p, same ? real : Edited(mod, p, real, temp), name);
                         foreach (string k in keep.Keys)
                             if (f != null && k.TrimStart('/') == p) { f.KeepAs = (string)keep[k]; Manifest.CheckPath(root, f.KeepAs, M.Local); }
                         took++;
@@ -259,7 +259,7 @@ namespace CompleteEdition
             Sort();
         }
 
-        // Our own files only: a value that is different in this edition. Each text has to be there exactly once.
+        // Our own files and the ones we changed: a text that is different in this edition. Each text has to be there exactly once.
         static string Edited(Dictionary<string, object> mod, string path, string real, string temp)
         {
             string text = null;

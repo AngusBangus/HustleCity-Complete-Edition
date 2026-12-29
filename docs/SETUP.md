@@ -47,7 +47,7 @@ Settings files you already have stay yours. That goes for `truekeys.ini` in the 
 |---|---|---|---|---|
 | [VISE](https://github.com/letilav0/VISE) | 1.2.0 | letilav0 | MIT | Settings only |
 | [ViceHook](https://github.com/0x000NULL/vicehook) | 0.37.0 | Ethan Aldrich (0x000NULL) | MIT | Settings only |
-| [Truekeys](https://github.com/FiveNine/truekeys) | 0.6.3+hc1 | FiveNine | GPL-3.0 | amd_fidelityfx_loader_xbox.dll: Truekeys 0.6.3 built by us with our patches (the grab key held is a toggle, the stand-in build), from the source beside the parts; the game's own file of that name is kept as amd_fidelityfx_loader_xbox_original.dll, as the author's app does. input_icons_truekeys.gfx: the button pictures the author's app writes at install (its own CC0 pictures, nothing of the game), carried along so the app is not needed. truekeys.ini: our key setup, each change named in installer/ours/truekeys-changes.json |
+| [Truekeys](https://github.com/FiveNine/truekeys) | 0.6.3+hc1 | FiveNine | GPL-3.0 | amd_fidelityfx_loader_xbox.dll: Truekeys 0.6.3 built by us with four patches, marked 0.6.3+hc1 (fast clicks of the attack button all count; our build's mark and the meter; a key that grabs and lets go on its next press, off until it is set in truekeys.ini; a safer look at a prompt's text). The source is beside the parts. The game's own file of that name is kept as amd_fidelityfx_loader_xbox_original.dll, as the author's app does. truekeys.ini: our key setup, each change named in installer/ours/truekeys-changes.json. input_icons_truekeys.gfx is the author's own, out of his 0.6.3 app |
 | [Kerosene](https://github.com/ACDevkit/Kerosene) | 0.15.0-alpha | ACDevkit and contributors | MIT |  |
 | HustleCity | 0.2.1 | built on VICEHUSTLING by sylvester; CREDITS.txt names everybody | CC-BY-NC-4.0; the traffic stops in it GPL-3.0 |  |
 | [Outfit-Bag, the bags and charms](https://github.com/1FalseMemory/Outfit-Bag) | 2.0.0 | 1FalseMemory | MIT |  |
@@ -61,7 +61,7 @@ Settings files you already have stay yours. That goes for `truekeys.ini` in the 
 | [Wear Hat, Mask and Glasses Together](https://github.com/Yuskay0/Wear-Hat-Mask-Glasses-Together-GTA-VI) | 1.0.0 | Yuskay0 | MIT |  |
 | [Auto Indicators](https://github.com/LoronsoDev/gta6-vise-mods) | 1.0.2 | LoronsoDev | MIT |  |
 | [Realistic Trunks](https://github.com/Tokochev23/realistic-trunks) | 1.0.0 | Tokochev23 | MIT |  |
-| [Bank Heist Mod](https://github.com/SIEMIPIER/Bank-Heist-Mod) | 1.1.0 | SIEMIPIER | MIT | bhm.luau and lib/bhm_heist.luau: our changes for this edition (the closed bank reopens after three game days and with an older save; the alarm guard works with our traffic); the rest is the author's 1.1.0 |
+| [Bank Heist Mod](https://github.com/SIEMIPIER/Bank-Heist-Mod) | 1.1.0 | SIEMIPIER | MIT | scripts/bhm.luau and scripts/lib/bhm_heist.luau: nothing is asked for while the screen is dark (one open request at Load Game closed the game); the buttons shown are those of what was used last, not of what is connected; the marker no longer names another bank's place; somebody the player holds neither calls for help nor gets orders. Switched on in the settings at the top: minigame_alarm, minigame_cctv and jason_can_drill (its author calls the last one untested) |
 | [Valoria Weather, Noel](https://github.com/Biscuitfr/Valoria-Weather) | 0.4.4 | BSC (Valoria), from Dynamic Weather and Seasons by lagman (kGierek) | GPL-3.0 | Settings only |
 | [Spotify for GTA VI](https://github.com/MenfaMAN/gta-vi-spotify-radio) | 0.2.0 | MenfaMAN | AGPL-3.0 | Number pad keys in the radio menu, only your own playlists, bass and rattle for the subwoofer. Our source is beside the parts |
 | [Street Names](https://github.com/DarthPotato/street-names) | 0.7.3 | DarthPotato | MIT | Settings only |
@@ -73,7 +73,7 @@ Good to know:
 
 - **VISE:** VISE brings its own keyboard plugin, vise-mnk. It is left out, because Truekeys does the keys.
 - **Outfit-Bag, the bags and charms:** The script itself comes changed with HustleCity.
-- **Auto Indicators:** If you already have it: your own copy may be an older build than the author's current release; both work.
+- **Auto Indicators:** If you already have it, your copy may be an older build than the author's current release.
 - **Realistic Trunks:** Take the extra bags out before you remove it.
 - **Valoria Weather, Noel:** VODKA has a weather fix of its own. With this mod: launcher, Settings, Game, Fixes, Rain fix off.
 - **Spotify for GTA VI:** Spotify's own player is not in the pack. The mod's Settings page in the game and its author's readme say how to add it. Sign in yourself.

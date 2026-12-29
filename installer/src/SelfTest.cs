@@ -65,7 +65,7 @@ namespace CompleteEdition
         static Builder Public(string v, string g, string[] leave)
         {
             string pack = "{" + Head + ",\"never\":[\"*.log\",\"**/.data/**\"],\"skipFolders\":[\"_backups/\"],\"mods\":["
-                + "{\"id\": \"a\",\"name\":\"A\",\"licence\":\"MIT\",\"url\":\"https://a.example/\",\"files\":[\"mods/a.*\",\"mods/deep/**\"],\"changed\":[\"mods/ours.dll\"],\"settings\":[{\"path\":\"mods/a.ini\",\"set\":{\"[S] x\":\"5\"}}]},"
+                + "{\"id\": \"a\",\"name\":\"A\",\"licence\":\"MIT\",\"url\":\"https://a.example/\",\"files\":[\"mods/a.*\",\"mods/deep/**\"],\"changed\":[\"mods/ours.dll\"],\"edit\":[{\"path\":\"mods/ours.dll\",\"is\":\"for somebody\",\"becomes\":\"for all\"}],\"settings\":[{\"path\":\"mods/a.ini\",\"set\":{\"[S] x\":\"5\"}}]},"
                 + "{\"id\": \"k\",\"name\":\"K\",\"licence\":\"GPL-3.0\",\"gameFiles\":[\"/truekeys*\",\"/loader.dll\"],\"changed\":[\"/loader.dll\"],\"keep\":{\"/loader.dll\":\"loader_original.dll\"},\"notices\":[\"THIRD.txt\"],\"source\":\"k-1.zip\",\"sourceHas\":[\"src/main.c\"],\"settings\":[{\"root\":\"game\",\"path\":\"truekeys.ini\",\"lines\":\"tk.json\"}]}]}";
             Builder b = new Builder();
             b.PlanPublic(pack, "{\"links\":[{\"name\":\"V\",\"url\":\"https://v.example/\",\"needed\":true,\"look\":[\"vodka/vodka.exe\"]}]}", v, g, top + "\\orig", top + "\\none", top + "\\ours", top + "\\temp", leave);
@@ -87,7 +87,7 @@ namespace CompleteEdition
             string big = new string('b', 300000);
             Put(v + "\\mods\\a.dll", "new a"); Put(a + "\\x\\a.dll", "new a");
             Put(v + "\\mods\\deep\\er\\b.bin", big); Put(a + "\\b.bin", big);
-            Put(v + "\\mods\\ours.dll", "ours"); Put(a + "\\ours.dll", "theirs");
+            Put(v + "\\mods\\ours.dll", "ours for somebody"); Put(a + "\\ours.dll", "theirs");
             Put(v + "\\mods\\a.ini", "[S]\r\nx=99\r\nname=private"); Put(a + "\\a.ini", "; note\r\n[R]\r\nx=1\r\n[S]\r\nx = 1\r\ny=2");
             Put(v + "\\mods\\a.log", "log");
             Put(v + "\\scripts\\.data\\p.json", "progress");
@@ -106,6 +106,7 @@ namespace CompleteEdition
             b = Public(v, g, new string[0]);
             Is(b.M.Files.Count == 9 && File.ReadAllText(b.Source["game/truekeys.ini"]) == "[foot]\r\nC = SHOULDER\r\nC = OTHER\r\n[car]\r\nC = HORN\r\nX = Y", "keys: the author's file with our named lines, not the one of this PC");
             Is(b.Problems.Count == 0 && b.M.Files.Count == 9 && b.SourceCode.Count == 1, "takes nine files, no log, no progress");
+            Is(File.ReadAllText(b.Source["vodka/mods/ours.dll"]) == "ours for all" && File.ReadAllText(v + "\\mods\\ours.dll") == "ours for somebody", "a text in a file we changed is another one in the pack, the file here stays");
             FileItem loader = b.M.Files.Find(delegate(FileItem x) { return x.Path == "loader.dll"; });
             Is(loader != null && loader.KeepAs == "loader_original.dll", "the loader knows the name the game's own file is kept under");
             Is(File.ReadAllText(b.Source["vodka/mods/a.ini"]) == "; note\r\n[R]\r\nx=1\r\n[S]\r\nx = 5\r\ny=2", "settings: the author's file with our value, not the one of this PC");
