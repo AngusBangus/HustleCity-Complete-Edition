@@ -1,0 +1,1 @@
+# Hits of tools/pii_check.py that were read and are nobody's secret. One 'allow: REGEX' a line, for one file, under a line with its reason.

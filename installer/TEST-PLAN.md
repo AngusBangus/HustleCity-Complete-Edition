@@ -13,7 +13,7 @@ Game and launcher closed. Stop at the first surprise.
 4. `build.ps1 ... -List`.
    - "not in its author's download": another version, or a file we changed. Find out which. Do not just add it to `changed`.
    - "no .ini in its download": start that mod once in a clean folder and see what it writes.
-   - A personal thing: take it out of the file. `-FalseAlarm` only after reading the line.
+   - A personal thing: take it out of the file. `-FalseAlarm` (the search before packing) and `pii_allow.txt` (the one after) only after reading the line.
    - Truekeys: `python installer\name_changes.py <the author's truekeys.ini> <ours> > installer\ours\truekeys-changes.json`, then write a reason into every line and take out personal taste. Without it the build stops.
    - Truekeys: are all its files in the game folder called `truekeys*`? If not, name them in `gameFiles`.
    - HustleCity's wheel opens VISE on Home and Kerosene on F4 in this edition (`edit` in `pack.json`).

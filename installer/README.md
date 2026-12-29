@@ -21,8 +21,9 @@ Players: read [SETUP](../docs/SETUP.md). This page is for whoever builds it. **N
 ## Building
 
 1. Unpack each author's download into `originals\<id>` (the ids are in `pack.json`), and put the source of every GPL mod into `originals\source`, by the exact name in `pack.json`.
-2. For patches: the originals of `eatme`, `tuned-exhaust`, `realistic-guns`, `vi-emotes` and `subwoofer` into folders of those names. What is not there is left out, and the build says so. This step needs Python.
-3. Write `installer\names.local.txt`: names, user names and e-mails that must not be in anything, one a line. Git ignores it.
+2. For patches: the originals of `eatme`, `tuned-exhaust`, `realistic-guns`, `vi-emotes` and `subwoofer` into folders of those names. What is not there is left out, and the build says so.
+3. The private list of names, user names and e-mails that must not be in anything: `tools\pii_patterns.txt`, or `-Patterns <file>`. Git ignores it. [tools](../tools/README.md) says what goes in.
+   At the end the build looks through everything it made with `tools\pii_check.py`, inside the zips too, and stops at any hit. A hit that was read and is nobody's secret goes into `pii_allow.txt`, with its reason.
 4. Look, then build:
 
 ```
@@ -30,7 +31,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File installer\build.ps1 -Vodka <
 powershell -NoProfile -ExecutionPolicy Bypass -File installer\build.ps1 -Vodka <folder> -Game <folder> -HustleCity <unpacked release> -Originals <folder>
 ```
 
-`-LeaveOut id,id` links a mod this time instead of packing it. Everything else it needs is in Windows. Before you give it to anybody: [TEST-PLAN](TEST-PLAN.md).
+`-LeaveOut id,id` links a mod this time instead of packing it. It needs Python 3; everything else is in Windows. Before you give it to anybody: [TEST-PLAN](TEST-PLAN.md).
 
 | File | What it is |
 |---|---|

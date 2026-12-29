@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Our changes to a mod we may not pass on, as a file that holds only what WE wrote and places in the original.
-  make_patch.py <the author's file> <ours> <out.json> [names.local.txt]
+  make_patch.py <the author's file> <ours> <out.json> [names, one a line]
 With a list of names, a note of ours that has one in it is taken out of the result; a name anywhere else stops it.
 Whoever has the original puts it on with the installer; it refuses any other version. Every stretch of 16 letters or more that is
 also in the original is said as a place, never repeated, wherever it stands. Two hashes prove the start and the result."""

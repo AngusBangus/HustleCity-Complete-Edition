@@ -97,8 +97,9 @@ function Assert-Closed($Builder) {
 
 function Get-Progress { [Action[int]] { param($p) Write-Progress -Activity 'Complete Edition' -PercentComplete $p } }
 
-# list, program, guide and sums, beside the parts that are there already
-function Complete-Result($Builder, [string]$Made, [string]$ExeName, [string]$Guide) {
+# list, program, guide and sums, beside the parts that are there already. $Before gets the folder before the sums are written: what it adds
+# is in the sums, and when it throws, the folder keeps its name .incomplete.
+function Complete-Result($Builder, [string]$Made, [string]$ExeName, [string]$Guide, [scriptblock]$Before = $null) {
     $utf8 = New-Object Text.UTF8Encoding($false)
     $json = [CompleteEdition.Manifest]::Write($Builder.M)
     [void][CompleteEdition.Manifest]::Read($json)
@@ -109,6 +110,7 @@ function Complete-Result($Builder, [string]$Made, [string]$ExeName, [string]$Gui
     Invoke-Csc @('/target:winexe', "/out:$Made\$ExeName", '/r:System.Drawing.dll', '/r:System.Windows.Forms.dll',
         "/resource:$Made\manifest.json,manifest.json", "/resource:$Made\SETUP.txt,SETUP.txt", "/resource:$($script:Art)\banner.png,banner.png", "/win32icon:$($script:Icon)",
         "$($script:Src)\Core.cs", "$($script:Src)\Window.cs")
+    if ($Before) { & $Before $Made }
     $sums = foreach ($f in (Get-ChildItem -LiteralPath $Made -File | Sort-Object Name)) { [CompleteEdition.Files]::Sha($f.FullName) + '  ' + $f.Name }
     [IO.File]::WriteAllText("$Made\SHA256SUMS.txt", (($sums -join "`n") + "`n"), $utf8)
     foreach ($f in (Get-ChildItem -LiteralPath $Made -File)) { Write-Host ('{0,9:N1} MB  {1}' -f ($f.Length / 1MB), $f.Name) }

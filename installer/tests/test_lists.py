@@ -128,6 +128,15 @@ for name in sorted(os.listdir(os.path.join(up, 'src'))):
         if c in '([{': stack.append(c)
         elif c in ')]}' and (not stack or stack.pop() != {')': '(', ']': '[', '}': '{'}[c]): good = False; break
     check(good and not stack, name + ': brackets close')
+# 6. nothing leaves the build unseen, and a false alarm is one named file with a reason
+b = rd('build.ps1').split('#>')[1]
+check(b.find('make_files_zip.py') < b.find('pii_check.py') and "throw" in b[b.find('pii_check.py'):][:300], 'the build looks through everything it made, the files zip too, and stops at a hit')
+why = False
+for l in rd('pii_allow.txt').split('\n'):
+    if l.startswith('allow:'):
+        t = l[6:].strip(); re.compile(t)
+        check(why and '!/' in t and not re.search(t, 'x.zip!/vodka/other.dll:@1: name: X***'), 'false alarm with a reason, for one file: ' + t[:70])
+    why = l.startswith('#') or (why and l.startswith('allow:'))
 for n in ('build.ps1', 'common.ps1', 'local-backup/backup.ps1'): check(rd(n).isascii(), n + ': plain ASCII')
 print('LISTS GOOD' if not bad else '%d FAILED' % len(bad))
 sys.exit(1 if bad else 0)
