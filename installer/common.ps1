@@ -1,6 +1,8 @@
 # Shared by build.ps1 and local-backup\backup.ps1. Needs only what comes with Windows.
 $ErrorActionPreference = 'Stop'
 $script:Src = Join-Path $PSScriptRoot 'src'
+$script:Art = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\art'))     # banner.png goes into the exe, app.png becomes its icon
+$script:Icon = $null
 $script:Csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $script:Refs = '/r:System.dll', '/r:System.Core.dll', '/r:System.Web.Extensions.dll', '/r:System.IO.Compression.dll', '/r:System.IO.Compression.FileSystem.dll'
 
@@ -9,8 +11,46 @@ function Invoke-Csc([string[]]$Arguments) {
     if ($LASTEXITCODE -ne 0) { throw "csc.exe stopped with $LASTEXITCODE" }
 }
 
+# The icon of the exe, made from a picture: a square cut from it at 256, 48, 32 and 16 px, each a PNG inside the .ico (Windows Vista and up read those).
+# $Cut: x, y and side of the square in the picture; left out, the middle of it.
+function New-Icon([string]$Png, [string]$Ico, [int[]]$Cut = $null) {
+    Add-Type -AssemblyName System.Drawing
+    $src = [Drawing.Image]::FromFile($Png)
+    try {
+        if (-not $Cut) { $side = [Math]::Min($src.Width, $src.Height); $Cut = @([int](($src.Width - $side) / 2), [int](($src.Height - $side) / 2), $side) }
+        $from = New-Object Drawing.Rectangle $Cut[0], $Cut[1], $Cut[2], $Cut[2]
+        $blobs = foreach ($n in 256, 48, 32, 16) {
+            $b = New-Object Drawing.Bitmap $n, $n
+            $g = [Drawing.Graphics]::FromImage($b)
+            $g.InterpolationMode = 'HighQualityBicubic'; $g.PixelOffsetMode = 'HighQuality'
+            $g.DrawImage($src, (New-Object Drawing.Rectangle 0, 0, $n, $n), $from, 'Pixel')
+            $g.Dispose()
+            $m = New-Object IO.MemoryStream
+            $b.Save($m, [Drawing.Imaging.ImageFormat]::Png)
+            $b.Dispose()
+            , @($n, $m.ToArray())
+        }
+    }
+    finally { $src.Dispose() }
+    $w = New-Object IO.BinaryWriter ([IO.File]::Create($Ico))
+    try {
+        $w.Write([uint16]0); $w.Write([uint16]1); $w.Write([uint16]$blobs.Count)
+        $at = 6 + 16 * $blobs.Count
+        foreach ($e in $blobs) {
+            $w.Write([byte]($e[0] % 256)); $w.Write([byte]($e[0] % 256)); $w.Write([byte]0); $w.Write([byte]0)     # 256 is written as 0
+            $w.Write([uint16]1); $w.Write([uint16]32); $w.Write([uint32]$e[1].Length); $w.Write([uint32]$at)
+            $at += $e[1].Length
+        }
+        foreach ($e in $blobs) { $w.Write([byte[]]$e[1]) }
+    }
+    finally { $w.Dispose() }
+    $Ico
+}
+
 function Initialize-Tools([string]$Temp) {
     if (-not (Test-Path -LiteralPath $script:Csc)) { throw "csc.exe is not where Windows keeps it: $($script:Csc)" }
+    foreach ($f in 'banner.png', 'app.png') { if (-not (Test-Path -LiteralPath "$($script:Art)\$f")) { throw "The picture for the window is missing: $($script:Art)\$f" } }
+    $script:Icon = New-Icon "$($script:Art)\app.png" (Join-Path $Temp 'app.ico') @(20, 60, 400)     # the top of the first phone
     Write-Host 'Self test'
     $t = Join-Path $Temp 'selftest.exe'
     Invoke-Csc @('/target:exe', "/out:$t", "$($script:Src)\Core.cs", "$($script:Src)\Build.cs", "$($script:Src)\SelfTest.cs")
@@ -65,7 +105,10 @@ function Complete-Result($Builder, [string]$Made, [string]$ExeName, [string]$Gui
     [IO.File]::WriteAllText("$Made\manifest.json", $json, $utf8)
     $text = [IO.File]::ReadAllText($Guide).Replace("`r`n", "`n").Replace("`n", "`r`n")
     [IO.File]::WriteAllText("$Made\SETUP.txt", $text, $utf8)
-    Invoke-Csc @('/target:winexe', "/out:$Made\$ExeName", '/r:System.Drawing.dll', '/r:System.Windows.Forms.dll', "/resource:$Made\manifest.json,manifest.json", "/resource:$Made\SETUP.txt,SETUP.txt", "$($script:Src)\Core.cs", "$($script:Src)\Window.cs")
+    if (-not $script:Icon) { throw 'Initialize-Tools first: it makes the icon.' }
+    Invoke-Csc @('/target:winexe', "/out:$Made\$ExeName", '/r:System.Drawing.dll', '/r:System.Windows.Forms.dll',
+        "/resource:$Made\manifest.json,manifest.json", "/resource:$Made\SETUP.txt,SETUP.txt", "/resource:$($script:Art)\banner.png,banner.png", "/win32icon:$($script:Icon)",
+        "$($script:Src)\Core.cs", "$($script:Src)\Window.cs")
     $sums = foreach ($f in (Get-ChildItem -LiteralPath $Made -File | Sort-Object Name)) { [CompleteEdition.Files]::Sha($f.FullName) + '  ' + $f.Name }
     [IO.File]::WriteAllText("$Made\SHA256SUMS.txt", (($sums -join "`n") + "`n"), $utf8)
     foreach ($f in (Get-ChildItem -LiteralPath $Made -File)) { Write-Host ('{0,9:N1} MB  {1}' -f ($f.Length / 1MB), $f.Name) }
