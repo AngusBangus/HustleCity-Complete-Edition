@@ -94,7 +94,7 @@
       "url": "https://git.gtahub.st/seven/homestead",
       "version": "0.4.0",
       "where": "The mod's own readme says so.",
-      "settings": "",
+      "settings": "Newer versions bring police raids of their own. Switch those off in its settings: HustleCity has its own raids.",
       "note": "On December 29, 2026 Windows Defender called its app, Homestead.exe, a trojan (Win32/Malgent). We do not know whether that is a false alarm. Read its page and decide for yourself.",
       "needed": false,
       "look": [
@@ -235,7 +235,7 @@
       "version": "1.0.1",
       "where": "The VODKA folder: mods.",
       "settings": "",
-      "note": "",
+      "note": "Use only the page's own download button: its author warns of a bad link in the comments.",
       "needed": false,
       "look": [
         "vodka/mods/MuzzleFlash.asi"

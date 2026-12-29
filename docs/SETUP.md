@@ -132,6 +132,7 @@ Buy homes, furniture, pets, garages. T on foot.
 - Page: https://git.gtahub.st/seven/homestead
 - Version we use: 0.4.0
 - Where it goes: The mod's own readme says so.
+- Settings: Newer versions bring police raids of their own. Switch those off in its settings: HustleCity has its own raids.
 - On December 29, 2026 Windows Defender called its app, Homestead.exe, a trojan (Win32/Malgent). We do not know whether that is a false alarm. Read its page and decide for yourself.
 
 ### VI Emotes
@@ -228,6 +229,7 @@ Better muzzle flash.
 - Page: https://libertycity.net/files/gta-6/250665-enhanced-muzzle-flash-vfx-huge-update.html
 - Version we use: 1.0.1
 - Where it goes: The VODKA folder: mods.
+- Use only the page's own download button: its author warns of a bad link in the comments.
 
 ### Realistic Guns
 
