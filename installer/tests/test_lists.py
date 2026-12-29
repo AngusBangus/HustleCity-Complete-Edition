@@ -135,7 +135,7 @@ why = False
 for l in rd('pii_allow.txt').split('\n'):
     if l.startswith('allow:'):
         t = l[6:].strip(); re.compile(t)
-        check(why and '!/' in t and not re.search(t, 'x.zip!/vodka/other.dll:@1: name: X***'), 'false alarm with a reason, for one file: ' + t[:70])
+        check(why and '!/' in t and re.search(r'(absolute|user|network) path|127|email|mac address|zip comment|run file', t) and not re.search(r'\bname\b|\bhost\b|\.\*', t), 'false alarm with a reason, for one file: ' + t[:70])
     why = l.startswith('#') or (why and l.startswith('allow:'))
 for n in ('build.ps1', 'common.ps1', 'local-backup/backup.ps1'): check(rd(n).isascii(), n + ': plain ASCII')
 print('LISTS GOOD' if not bad else '%d FAILED' % len(bad))
