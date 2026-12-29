@@ -3,23 +3,31 @@
 
 # Modmee's own tests: paths made up for the test (C:\Users\someone, C:\Users\Pat, D:\Games\GTA). Read on December 29, 2026.
 allow: sources\.zip!/modmee-0\.42\.4\.zip!/modmee-character-editor-0\.42\.4/tests/[^/:]+:\d+: (absolute path|user path|network path): 
+# Modmee's guides for its tools: example folders (D:\Games\VISE\plugins, D:\Models\Teal), and where Windows keeps settings.
+allow: sources\.zip!/modmee-0\.42\.4\.zip!/modmee-character-editor-0\.42\.4/tools/((clothing/|previews/)?README|local_observations)\.md:\d+: (absolute path|user path: %LOCALAPPDATA%)
+# Sums with matrices (n@np.linalg.inv), no address.
+allow: sources\.zip!/modmee-0\.42\.4\.zip!/modmee-character-editor-0\.42\.4/tools/characters/tools/custom_rig\.py:482: email: 
+# Truekeys: paths made up for its tests, and where Windows keeps its fonts.
+allow: sources\.zip!/truekeys-0\.6\.3\+hc1\.zip!/truekeys-0\.6\.3\+hc1/(crates/controls/src/vodka|crates/host/src/sys|installer/src/app/data|installer/src/fonts)\.rs:\d+: (absolute path|network path): 
+# Truekeys: names of pictures with their size in them, logo-bar@125.png.
+allow: sources\.zip!/truekeys-0\.6\.3\+hc1\.zip!/truekeys-0\.6\.3\+hc1/installer/src/ui/logo\.rs:\d+: email: l\*+@\d\*\*\.png
 # Modmee looks for the folder of whoever plays, by the name Windows has for it.
 allow: sources\.zip!/modmee-0\.42\.4\.zip!/modmee-character-editor-0\.42\.4/source/src/(garment_studio/gs_gamefiles|models/websession)\.hpp:\d+: user path: %(USERPROFILE|LOCALAPPDATA)%
 # "/i/users/me" is an address on a web page, in the source and in the program made from it.
 allow: sources\.zip!/modmee-0\.42\.4\.zip!/modmee-character-editor-0\.42\.4/source/src/models/websession\.cpp:\d+: user path: /users/<user>
 allow: zip!/vodka/plugins/modmee_core/modmee_online\.exe:@0x(87a38|88185): user path in a program: 
-# 127.0.0.1 is every PC's own address: Modmee's sign-in page, and a test in Fire Rate Fix.
-allow: sources\.zip!/modmee-0\.42\.4\.zip!/modmee-character-editor-0\.42\.4/(source/src/models/(oauth\.hpp|websession\.cpp)|tests/model_browser\.cpp):\d+: (ip address: 127\.|private link: 127\.)
+# 127.0.0.1 is every PC's own address: Modmee's sign-in page and its tool for pictures, and a test in Fire Rate Fix.
+allow: sources\.zip!/modmee-0\.42\.4\.zip!/modmee-character-editor-0\.42\.4/(source/src/models/(oauth\.hpp|websession\.cpp)|tests/(model_browser|web_session)\.cpp|tools/previews/(browser_lifecycle|browser_lifecycle\.test|serve)\.mjs):\d+: (ip address: 127\.|private link: 127\.)
 allow: sources\.zip!/fireratefix-1\.0\.0\.zip!/fire-rate-fix-1\.0\.0/src/update\.rs:\d+: (ip address: 127\.|private link: 127\.)
 # Not a network card but two times of day in a note, 02:14:13-02:14:23.
 allow: sources\.zip!/modmee-0\.42\.4\.zip!/modmee-character-editor-0\.42\.4/source/src/creator\.inc:13564: mac address: 
 # A made-up web address with an @ in it, in a test.
 allow: sources\.zip!/modmee-0\.42\.4\.zip!/modmee-character-editor-0\.42\.4/tests/gtafits_parse\.cpp:11: email: 
 # The author of a library names himself in its licence, and that text has to go along.
-allow: zip!/(extra/)?licenses/valoriaweather/THIRD-PARTY\.txt:405: email: 
+allow: zip!/((extra/)?licenses/valoriaweather|valoriaweather-0\.4\.4\.zip!/Valoria-Weather-0\.4\.4)/THIRD-PARTY\.txt:405: email: 
 # Four letters in the data of a 3D model that happen to look like an address.
 allow: zip!/vodka/mods/stream/addon/obag_lucia_saddle_(black|burgundy|cream|tan)\.zdr:@0xb1d4: email in a program: 
 # Cargo.lock is the list of libraries of a Rust program, not a lock file of a run.
-allow: sources\.zip!/(districtlogos-1\.0\.0\.zip!/district-logos-always-1\.0/(tools/loadcheck/)?|fireratefix-1\.0\.0\.zip!/fire-rate-fix-1\.0\.0/)Cargo\.lock:0: run file: 
+allow: sources\.zip!/(districtlogos-1\.0\.0\.zip!/district-logos-always-1\.0/(tools/loadcheck/)?|fireratefix-1\.0\.0\.zip!/fire-rate-fix-1\.0\.0/|truekeys-0\.6\.3\+hc1\.zip!/truekeys-0\.6\.3\+hc1/(installer/)?|valoriaweather-0\.4\.4\.zip!/Valoria-Weather-0\.4\.4/)Cargo\.lock:0: run file: 
 # GitHub writes the number of the commit into the source zips it makes.
-allow: sources\.zip!/(districtlogos-1\.0\.0|fireratefix-1\.0\.0|modmee-0\.42\.4)\.zip:@zip: zip comment: [0-9a-f]{40}$
+allow: sources\.zip!/(districtlogos-1\.0\.0|fireratefix-1\.0\.0|modmee-0\.42\.4|valoriaweather-0\.4\.4)\.zip:@zip: zip comment: [0-9a-f]{40}$

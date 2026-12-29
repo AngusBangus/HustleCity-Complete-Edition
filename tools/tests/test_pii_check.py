@@ -212,5 +212,18 @@ class Made(unittest.TestCase):
         self.assertIn("ip address", r.stdout)
 
 
+    def test_a_letter_the_console_does_not_know_stops_nothing(self):
+        # Windows gives a pipe the old code page: the list broke off at such a hit, and the ones after it were never seen
+        d = os.path.join(self.root, "letters")
+        os.makedirs(d, exist_ok=True)
+        for name in ("a.ini", "b.ini"):
+            with open(os.path.join(d, name), "w", encoding="utf-8") as f:
+                f.write("x = D:\\Gry\\\u0141\u00f3d\u017a\\plugins\n")
+        r = subprocess.run([sys.executable, TOOL, "--patterns", self.pat, d], capture_output=True, env=dict(os.environ, PYTHONIOENCODING="cp1252"))
+        self.assertEqual((r.returncode, r.stderr), (1, b""))
+        self.assertIn(b"b.ini:1: absolute path", r.stdout)
+        self.assertIn(b"NOT CLEAN", r.stdout)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

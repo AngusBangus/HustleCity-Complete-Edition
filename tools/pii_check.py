@@ -525,4 +525,5 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(errors="backslashreplace")    # a letter the console does not know must not end the list
     sys.exit(main(sys.argv[1:]))
