@@ -66,7 +66,7 @@ namespace CompleteEdition
         {
             string pack = "{" + Head + ",\"never\":[\"*.log\",\"**/.data/**\"],\"skipFolders\":[\"_backups/\"],\"mods\":["
                 + "{\"id\": \"a\",\"name\":\"A\",\"licence\":\"MIT\",\"url\":\"https://a.example/\",\"files\":[\"mods/a.*\",\"mods/deep/**\"],\"changed\":[\"mods/ours.dll\"],\"settings\":[{\"path\":\"mods/a.ini\",\"set\":{\"[S] x\":\"5\"}}]},"
-                + "{\"id\": \"k\",\"name\":\"K\",\"licence\":\"GPL-3.0\",\"gameFiles\":[\"/truekeys*\"],\"notices\":[\"THIRD.txt\"],\"source\":\"k-1.zip\",\"sourceHas\":[\"src/main.c\"],\"settings\":[{\"root\":\"game\",\"path\":\"truekeys.ini\",\"lines\":\"tk.json\"}]}]}";
+                + "{\"id\": \"k\",\"name\":\"K\",\"licence\":\"GPL-3.0\",\"gameFiles\":[\"/truekeys*\",\"/loader.dll\"],\"changed\":[\"/loader.dll\"],\"keep\":{\"/loader.dll\":\"loader_original.dll\"},\"notices\":[\"THIRD.txt\"],\"source\":\"k-1.zip\",\"sourceHas\":[\"src/main.c\"],\"settings\":[{\"root\":\"game\",\"path\":\"truekeys.ini\",\"lines\":\"tk.json\"}]}]}";
             Builder b = new Builder();
             b.PlanPublic(pack, "{\"links\":[{\"name\":\"V\",\"url\":\"https://v.example/\",\"needed\":true,\"look\":[\"vodka/vodka.exe\"]}]}", v, g, top + "\\orig", top + "\\none", top + "\\ours", top + "\\temp", leave);
             return b;
@@ -94,6 +94,7 @@ namespace CompleteEdition
             Put(a + "\\LICENSE", "MIT text"); Put(k + "\\LICENSE.txt", "GPL text");
             Put(g + "\\truekeys.ini", "the keys of this PC"); Put(k + "\\truekeys.ini", "[foot]\r\nC = LOOK # note\r\nC = OTHER\r\n[car]\r\nC = HORN");
             Put(g + "\\g.exe", "x");
+            Put(g + "\\loader.dll", "ours loader");
             Builder b = Public(v, g, new string[0]);
             Is(b.Problems.Count == 3, "no source, no notice, no list of our key changes: each stops the build");
             Put(k + "\\THIRD.txt", "thanks");
@@ -103,19 +104,21 @@ namespace CompleteEdition
             Zip("k/src/main.c");
             Put(top + "\\ours\\tk.json", "{\"changes\":[{\"section\":\"foot\",\"was\":\"C = LOOK\",\"becomes\":\"C = SHOULDER\",\"why\":\"w\"},{\"section\":\"car\",\"was\":\"\",\"becomes\":\"X = Y\",\"why\":\"w\"}]}");
             b = Public(v, g, new string[0]);
-            Is(b.M.Files.Count == 8 && File.ReadAllText(b.Source["game/truekeys.ini"]) == "[foot]\r\nC = SHOULDER\r\nC = OTHER\r\n[car]\r\nC = HORN\r\nX = Y", "keys: the author's file with our named lines, not the one of this PC");
-            Is(b.Problems.Count == 0 && b.M.Files.Count == 8 && b.SourceCode.Count == 1, "takes eight files, no log, no progress");
+            Is(b.M.Files.Count == 9 && File.ReadAllText(b.Source["game/truekeys.ini"]) == "[foot]\r\nC = SHOULDER\r\nC = OTHER\r\n[car]\r\nC = HORN\r\nX = Y", "keys: the author's file with our named lines, not the one of this PC");
+            Is(b.Problems.Count == 0 && b.M.Files.Count == 9 && b.SourceCode.Count == 1, "takes nine files, no log, no progress");
+            FileItem loader = b.M.Files.Find(delegate(FileItem x) { return x.Path == "loader.dll"; });
+            Is(loader != null && loader.KeepAs == "loader_original.dll", "the loader knows the name the game's own file is kept under");
             Is(File.ReadAllText(b.Source["vodka/mods/a.ini"]) == "; note\r\n[R]\r\nx=1\r\n[S]\r\nx = 5\r\ny=2", "settings: the author's file with our value, not the one of this PC");
             Put(v + "\\mods\\a.dll", "somebody changed it");
             Is(Public(v, g, new string[0]).Problems.Count == 1, "a file that is not the author's stops the build");
             Put(v + "\\mods\\a.dll", "new a");
             Builder c = Public(v, g, new string[] { "a" });
-            Is(c.Problems.Count == 0 && c.M.Links.Count == 2 && c.M.Files.Count == 3, "a mod left out is linked instead");
+            Is(c.Problems.Count == 0 && c.M.Links.Count == 2 && c.M.Files.Count == 4, "a mod left out is linked instead");
 
             b.Pack(top + "\\out", "t", "1", Nothing);
             b.Verify(top + "\\out");
             Manifest m = Manifest.Read(Manifest.Write(b.M));
-            Is(m.Files.Count == 8 && m.Parts.Count == 1 && m.Links.Count == 1 && m.Links[0].Needed && m.Files[0].Sha == b.M.Files[0].Sha, "the list survives writing and reading");
+            Is(m.Files.Count == 9 && m.Parts.Count == 1 && m.Links.Count == 1 && m.Links[0].Needed && m.Files[0].Sha == b.M.Files[0].Sha && m.Files.Find(delegate(FileItem x) { return x.Path == "loader.dll"; }).KeepAs == "loader_original.dll", "the list survives writing and reading");
             foreach (string bad in new string[] { "../x", "a/../../x", "C:/x", "/x", "scripts/.data/x.json", "scripts/lib/.data/x", "vise.storage.json", "a//b", "mods/rpf/data.rpf", "mods/Homestead/homestead-owned.tsv" })
                 Is(Throws(delegate { Manifest.CheckPath("vodka", bad, false); }) != null, "refuses " + bad);
             return m;
@@ -170,11 +173,14 @@ namespace CompleteEdition
             Directory.CreateDirectory(g1);
             Is(new Setup(m, o, v1, g1).Problems().Count == 1, "without VODKA it does not start");
             Put(v1 + "\\vodka.exe", "x");
+            Is(new Setup(m, o, v1, g1).Problems().Count == 1, "without the game's own loader it does not start");
+            Put(g1 + "\\loader.dll", "the game's loader");
             Setup s = new Setup(m, o, v1, g1);
             Is(s.IsThere(m.Links[0]), "sees that a linked mod is there");
-            Is(s.Install() == 8, "puts eight files into fresh folders");
+            Is(s.Install() == 9, "puts nine files into fresh folders");
+            Is(File.ReadAllText(g1 + "\\loader.dll") == "ours loader" && File.ReadAllText(g1 + "\\loader_original.dll") == "the game's loader", "the game's own loader is kept beside ours under its _original name");
             CheckResult r = s.Check();
-            Is(r.Good == 8 && r.Missing.Count + r.Changed.Count == 0, "check: all good");
+            Is(r.Good == 9 && r.Missing.Count + r.Changed.Count == 0, "check: all good");
             Is(s.Install() == 0, "a second time there is nothing to do");
             File.WriteAllText(v1 + "\\mods\\a.dll", "broken");
             File.WriteAllText(v1 + "\\mods\\a.ini", "x=2");
@@ -190,6 +196,13 @@ namespace CompleteEdition
             Is(File.Exists(g1 + "\\truekeys.ini") && Directory.GetFiles(g9).Length == 0, "and touches neither");
             s.Uninstall();
             Is(!File.Exists(v1 + "\\mods\\a.dll") && !File.Exists(g1 + "\\truekeys.ini") && File.Exists(v1 + "\\vodka.exe"), "uninstall takes it all out");
+            Is(File.ReadAllText(g1 + "\\loader.dll") == "the game's loader" && !File.Exists(g1 + "\\loader_original.dll"), "and the game's own loader is back in its place");
+            Put(g1 + "\\loader.dll", "the game's loader");
+            s.Install();
+            File.Delete(g1 + "\\loader_original.dll");
+            s.Uninstall();
+            Is(File.ReadAllText(g1 + "\\loader.dll") == "ours loader", "the kept loader gone: ours stays, so the game has a working file");
+            File.Delete(g1 + "\\loader.dll");
             Is(Directory.GetFiles(v1 + "\\_backups", "a.ini", SearchOption.AllDirectories).Length == 1, "the changed settings are kept aside");
 
             // over an older setup, out again: byte for byte as before
@@ -201,10 +214,11 @@ namespace CompleteEdition
             Put(v2 + "\\scripts\\.data\\p.json", "progress");
             Put(g2 + "\\truekeys.ini", "older keys");
             Put(g2 + "\\game.txt", "the game");
+            Put(g2 + "\\loader.dll", "the game's loader");
             string was = Picture(v2) + Picture(g2);
             s = new Setup(m, o, v2, g2);
             int count = s.Install();
-            Is(count == 6 && File.ReadAllText(g2 + "\\truekeys.ini") == "older keys" && File.ReadAllText(v2 + "\\mods\\a.ini") == "x=older", "over an older setup: settings and keys that are there stay");
+            Is(count == 7 && File.ReadAllText(g2 + "\\truekeys.ini") == "older keys" && File.ReadAllText(v2 + "\\mods\\a.ini") == "x=older", "over an older setup: settings and keys that are there stay");
             Is(File.ReadAllText(v2 + "\\scripts\\.data\\p.json") == "progress", "progress stays");
             s.Uninstall();
             Is(Picture(v2) + Picture(g2) == was, "after uninstall everything is as before");

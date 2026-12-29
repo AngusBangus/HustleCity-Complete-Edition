@@ -1,0 +1,203 @@
+{
+  "about": "Our key setup on top of the author's truekeys.ini 0.6.3, line by line. Lines that only spell an action by number (ID_302) where the author now names it are not changes and are not here; the author's new lines of 0.6.3 (photo I J K L, G in a company car, overlay_key) stay as he wrote them.",
+  "changes": [
+    {
+      "section": "options",
+      "was": "vodka = off",
+      "becomes": "vodka = on",
+      "why": "This edition runs under VODKA. Truekeys then switches VODKA's own keyboard mode off in the bindings file VODKA uses, so the two do not fight over the same places in the game."
+    },
+    {
+      "section": "native",
+      "was": "Backspace = DYNAMIC_REST_SCENARIO",
+      "becomes": "F23 = DYNAMIC_REST_SCENARIO",
+      "why": "Rest gets a spare key of its own (F23), so crouching never starts the timed rest prompt. Z sends it (see Z on foot)."
+    },
+    {
+      "section": "native",
+      "was": "Z = SELECT_RADAR_MODE MAINTAIN_RADAR_MODE REVEAL_HUD",
+      "becomes": "L = SELECT_RADAR_MODE MAINTAIN_RADAR_MODE REVEAL_HUD",
+      "why": "Z is prone (Prone Restored) in this edition, so the radar moves to L: tap shows the minimap, hold shows nearby places."
+    },
+    {
+      "section": "native",
+      "was": "Mouse1 = ATTACK DRAW_WEAPON",
+      "becomes": "Mouse1 = ATTACK DRAW_WEAPON MELEE_ATTACK MELEE_ATTACK_HOLD_ON MELEE_ATTACK_LIGHT MELEE_ATTACK_HEAVY MELEE_ATTACK_COMBO",
+      "why": "Unarmed, the left mouse button punches, as it fires. Truekeys 0.6.3 sends melee through the spare key F23 and R; this edition uses F23 for rest, so melee goes straight on the mouse."
+    },
+    {
+      "section": "native",
+      "was": "",
+      "becomes": "Mouse1 = MELEE_GRAPPLE_ATTACK MELEE_GRAPPLE_ATTACK_HOLD_ON MELEE_GRAPPLE_ATTACK_LIGHT MELEE_GRAPPLE_ATTACK_HEAVY MELEE_GRAPPLE_ATTACK_COMBO",
+      "why": "The same left button punches while holding someone (the grapple attacks), so a fight never needs a second key."
+    },
+    {
+      "section": "native",
+      "was": "F23 = MELEE_ATTACK MELEE_ATTACK_HOLD_ON MELEE_ATTACK_LIGHT MELEE_ATTACK_HEAVY MELEE_ATTACK_COMBO MELEE_GRAPPLE_ATTACK MELEE_GRAPPLE_ATTACK_HOLD_ON MELEE_GRAPPLE_ATTACK_LIGHT MELEE_GRAPPLE_ATTACK_HEAVY",
+      "becomes": "",
+      "why": "F23 is the rest key in this edition (see above); melee is on the mouse, so this line would make rest a punch."
+    },
+    {
+      "section": "native",
+      "was": "Esc = CINEMATIC_CAM",
+      "becomes": "Backslash = CINEMATIC_CAM",
+      "why": "Esc stays the game's menu alone. The cinematic view gets the backslash key, which the vehicle layer below turns into hold = in, tap = out; auto drive (a waypoint, cinematic view, then hold X) needs a key for it."
+    },
+    {
+      "section": "foot",
+      "was": "E = short(0-80):key:F21 short(115-195):key:F22 hold:key:F22",
+      "becomes": "E = short(0-80):key:F22 short(160-240):key:F21 hold:key:F22",
+      "why": "Next to a body with a gun on the ground: a short E now loots or interacts first (F22) and takes the gun only on a longer press (F21); it was the other way round and guns on the floor came before loot."
+    },
+    {
+      "section": "foot",
+      "was": "Mouse3 = key:C",
+      "becomes": "Mouse3 = MELEE_ATTACK MELEE_ATTACK_HOLD_ON MELEE_ATTACK_LIGHT MELEE_ATTACK_HEAVY MELEE_ATTACK_COMBO",
+      "why": "The wheel pressed is a hit (gun butt or fists), also at a door; it was look behind, which C still is."
+    },
+    {
+      "section": "foot",
+      "was": "R = key:F23",
+      "becomes": "",
+      "why": "R reloads and sets the fire rate only. Truekeys 0.6.3 made R a melee key through F23; in this edition F23 is rest and melee is on the mouse."
+    },
+    {
+      "section": "foot",
+      "was": "",
+      "becomes": "C = MINIGAME_USE_PLUNGER",
+      "why": "C swaps the shoulder: the edition's own plugin (hc_dive.asi) reads C and clicks Total Pain's R3. This action does nothing on foot; it only keeps the game's look behind off C."
+    },
+    {
+      "section": "foot",
+      "was": "Left = key:F15 layer:radio",
+      "becomes": "Left = short:key:Left hold:key:F15 layer:radio",
+      "why": "A tap of Left is the game's own (the phone's home screen needs it); only a held Left opens the radio menu. A tap used to step a radio station while moving left in a phone app."
+    },
+    {
+      "section": "foot",
+      "was": "",
+      "becomes": "Z = key:LCtrl key:F23",
+      "why": "Z is prone (Prone Restored): crouch and the game's hold-to-rest together, as the pad's B does. Hold Z = prone, tap Z = crouch."
+    },
+    {
+      "section": "melee : -",
+      "was": "Mouse1 = key:F23",
+      "becomes": "",
+      "why": "Melee is on the left mouse button natively in this edition (see [native]); F23 is rest."
+    },
+    {
+      "section": "aim : -",
+      "was": "X = key:F16",
+      "becomes": "X = pad:RS",
+      "why": "While aiming, X swaps the shoulder. Total Pain owns the shoulder camera and swaps it on the pad's R3, so X presses R3. Without Total Pain the author's X = key:F16 does the same."
+    },
+    {
+      "section": "aim : -",
+      "was": "",
+      "becomes": "E = short(0-80):key:F22 hold:key:F22",
+      "why": "Right click held + E questions a gang man in HustleCity; while aiming E never picks up a gun from the ground."
+    },
+    {
+      "section": "aim : -",
+      "was": "",
+      "becomes": "C = MINIGAME_USE_PLUNGER",
+      "why": "As on foot: C is the other shoulder through hc_dive.asi; this action only keeps look behind off C while aiming."
+    },
+    {
+      "section": "vehicle",
+      "was": "",
+      "becomes": "Backslash = hold:key:L tap(950-1200):CINEMATIC_CAM short:CINEMATIC_CAM_EXIT short:key:Down",
+      "why": "Cinematic view in a car: hold the backslash key 1.5 s to go in, tap it to come out again (Angus asked for a hold in and a way out)."
+    },
+    {
+      "section": "vehicle",
+      "was": "",
+      "becomes": "M = SCRIPT_SELECT VEHICLE_RESET ID_2AF DYNAMIC_REST_SCENARIO PLAYER_TASKLOG FEED_INTERACT",
+      "why": "Sleep in Car's \"Night, hold M\" prompt: natively M also opens the map, which cut the hold short. In a vehicle M sends every action native M carries but the map."
+    },
+    {
+      "section": "vehicle",
+      "was": "Q = toggle:key:F15 toggle:layer:radio",
+      "becomes": "Q = short:key:Q hold:key:F15 layer:radio",
+      "why": "A tap of Q is the game's own Q (smoke a joint); the radio menu opens only while Q is held. As a toggle it ate the smoke."
+    },
+    {
+      "section": "vehicle",
+      "was": "",
+      "becomes": "Left = short:key:Left hold:key:F15 layer:radio",
+      "why": "A tap of Left is the native Left (indicator, radio on and off); a held Left opens the radio menu, as on foot."
+    },
+    {
+      "section": "radio : -",
+      "was": "",
+      "becomes": "Space = tap:HUD_QUICK_SELECT_QUICK_USE_RDOWN",
+      "why": "While the radio menu is held, Space switches the station on and off, like the left mouse button (Angus, 2026-12-26). Once the menu is closed Space is the handbrake again."
+    },
+    {
+      "section": "radio : -",
+      "was": "",
+      "becomes": "P =",
+      "why": "Spotify for GTA VI reads this key itself while its panel is up (the radio menu held). Named empty here, the game gets nothing from it: P is not Esc, comma and period do not step stations, the numpad works the playlist."
+    },
+    {
+      "section": "radio : -",
+      "was": "",
+      "becomes": "Comma =",
+      "why": "Spotify for GTA VI reads this key itself while its panel is up (the radio menu held). Named empty here, the game gets nothing from it: P is not Esc, comma and period do not step stations, the numpad works the playlist."
+    },
+    {
+      "section": "radio : -",
+      "was": "",
+      "becomes": "Period =",
+      "why": "Spotify for GTA VI reads this key itself while its panel is up (the radio menu held). Named empty here, the game gets nothing from it: P is not Esc, comma and period do not step stations, the numpad works the playlist."
+    },
+    {
+      "section": "radio : -",
+      "was": "",
+      "becomes": "Home =",
+      "why": "Spotify for GTA VI reads this key itself while its panel is up (the radio menu held). Named empty here, the game gets nothing from it: P is not Esc, comma and period do not step stations, the numpad works the playlist."
+    },
+    {
+      "section": "radio : -",
+      "was": "",
+      "becomes": "Num2 =",
+      "why": "Spotify for GTA VI reads this key itself while its panel is up (the radio menu held). Named empty here, the game gets nothing from it: P is not Esc, comma and period do not step stations, the numpad works the playlist."
+    },
+    {
+      "section": "radio : -",
+      "was": "",
+      "becomes": "Num4 =",
+      "why": "Spotify for GTA VI reads this key itself while its panel is up (the radio menu held). Named empty here, the game gets nothing from it: P is not Esc, comma and period do not step stations, the numpad works the playlist."
+    },
+    {
+      "section": "radio : -",
+      "was": "",
+      "becomes": "Num5 =",
+      "why": "Spotify for GTA VI reads this key itself while its panel is up (the radio menu held). Named empty here, the game gets nothing from it: P is not Esc, comma and period do not step stations, the numpad works the playlist."
+    },
+    {
+      "section": "radio : -",
+      "was": "",
+      "becomes": "Num6 =",
+      "why": "Spotify for GTA VI reads this key itself while its panel is up (the radio menu held). Named empty here, the game gets nothing from it: P is not Esc, comma and period do not step stations, the numpad works the playlist."
+    },
+    {
+      "section": "radio : -",
+      "was": "",
+      "becomes": "Num7 =",
+      "why": "Spotify for GTA VI reads this key itself while its panel is up (the radio menu held). Named empty here, the game gets nothing from it: P is not Esc, comma and period do not step stations, the numpad works the playlist."
+    },
+    {
+      "section": "radio : -",
+      "was": "",
+      "becomes": "Num8 =",
+      "why": "Spotify for GTA VI reads this key itself while its panel is up (the radio menu held). Named empty here, the game gets nothing from it: P is not Esc, comma and period do not step stations, the numpad works the playlist."
+    },
+    {
+      "section": "radio : -",
+      "was": "",
+      "becomes": "Num9 =",
+      "why": "Spotify for GTA VI reads this key itself while its panel is up (the radio menu held). Named empty here, the game gets nothing from it: P is not Esc, comma and period do not step stations, the numpad works the playlist."
+    }
+  ]
+}

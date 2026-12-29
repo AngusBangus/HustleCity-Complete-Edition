@@ -30,6 +30,7 @@ namespace CompleteEdition
         public string Part;
         public bool Keep;        // a settings file: one that is there already is never replaced
         public bool Progress;    // backup tool only: saves and progress, put back only when asked for
+        public string KeepAs = ""; // the game's own file ours stands in for (Truekeys' loader DLL): renamed to this name beside it, not backed up, and put back at uninstall
         public string Time = "";  // backup tool only: when it was last written (UTC, sortable)
         public string Entry { get { return Root + "/" + Path; } }
     }
@@ -158,6 +159,7 @@ namespace CompleteEdition
                 f.Part = Str(p, "part");
                 f.Keep = Yes(p, "keep");
                 f.Progress = Yes(p, "progress");
+                f.KeepAs = Str(p, "keepAs");
                 f.Time = Str(p, "time");
                 CheckPath(f.Root, f.Path, m.Local);
                 if (seen.ContainsKey(f.Entry)) throw new InvalidDataException("Twice in the list: " + f.Entry);
@@ -221,7 +223,7 @@ namespace CompleteEdition
             {
                 FileItem f = m.Files[i];
                 b.Append((i > 0 ? "," : "") + "\n{\"root\":" + js.Serialize(f.Root) + ",\"path\":" + js.Serialize(f.Path) + ",\"size\":" + f.Size + ",\"sha256\":" + js.Serialize(f.Sha)
-                    + ",\"mod\":" + js.Serialize(f.Mod) + ",\"part\":" + js.Serialize(f.Part) + (f.Keep ? ",\"keep\":true" : "") + (f.Progress ? ",\"progress\":true" : "") + (f.Time.Length > 0 ? ",\"time\":" + js.Serialize(f.Time) : "") + "}");
+                    + ",\"mod\":" + js.Serialize(f.Mod) + ",\"part\":" + js.Serialize(f.Part) + (f.Keep ? ",\"keep\":true" : "") + (f.Progress ? ",\"progress\":true" : "") + (f.KeepAs.Length > 0 ? ",\"keepAs\":" + js.Serialize(f.KeepAs) : "") + (f.Time.Length > 0 ? ",\"time\":" + js.Serialize(f.Time) : "") + "}");
             }
             b.Append("\n]}\n");
             return b.ToString();
@@ -492,7 +494,25 @@ namespace CompleteEdition
                 else if (f.Length != p.Size) l.Add("Not complete, download it again: " + p.Name);
             }
             if (l.Count == 0) { l.AddRange(OtherFolders()); l.AddRange(OtherTool(false)); }
+            if (l.Count == 0) l.AddRange(MissingOriginals());
             return l;
+        }
+
+        // A file of ours that stands in for one of the game's own: the game's must be there, in its place or kept beside it.
+        List<string> MissingOriginals()
+        {
+            List<string> l = new List<string>();
+            foreach (FileItem f in m.Files)
+                if (f.KeepAs.Length > 0 && !File.Exists(Target(f.Root, f.Path)) && !File.Exists(Target(f.Root, f.KeepAs)))
+                    l.Add("The game's own " + f.Path + " is missing (not there, not as " + f.KeepAs + "). Verify the game's files in its launcher first.");
+            return l;
+        }
+
+        // The game's own file that ours stands in for, when it is still in ours' place: it is renamed to the kept name, not backed up.
+        string Kept(FileItem f, bool had)
+        {
+            if (!had || f.KeepAs.Length == 0 || File.Exists(Target(f.Root, f.KeepAs))) return null;
+            return Target(f.Root, f.KeepAs);
         }
 
         // An install belongs to the two folders it was made for.
@@ -839,7 +859,8 @@ namespace CompleteEdition
                         j.WriteLine("DIR\t" + f.Root + "\t" + (d.Length > r.Length ? d.Substring(r.Length + 1).Replace('\\', '/') : "") + "\t");
                     }
                     had[i] = File.Exists(t);
-                    j.WriteLine((had[i] ? "OLD" : "NEW") + "\t" + f.Root + "\t" + f.Path + "\t" + f.Sha + (f.Progress ? "\tP" : ""));
+                    bool kept = Kept(f, had[i]) != null;
+                    j.WriteLine((kept ? "KEPT" : had[i] ? "OLD" : "NEW") + "\t" + f.Root + "\t" + f.Path + "\t" + f.Sha + (kept ? "\t" + f.KeepAs : f.Progress ? "\tP" : ""));
                 }
                 j.Flush();
                 s.Flush(true);
@@ -854,7 +875,8 @@ namespace CompleteEdition
             if (had)
             {
                 File.SetAttributes(t, FileAttributes.Normal);
-                Files.Move(t, BackupOf(run, f.Root, f.Path));
+                string kept = Kept(f, had);
+                Files.Move(t, kept != null ? kept : BackupOf(run, f.Root, f.Path));
                 Step("between");
             }
             Files.Move(Path.Combine(stage, f.Entry.Replace('/', Path.DirectorySeparatorChar)), t);
@@ -969,8 +991,14 @@ namespace CompleteEdition
             }
             Step("undo");
             if (File.Exists(t + Files.Half)) File.Delete(t + Files.Half);
-            string b = BackupOf(run, c[1], c[2]);
+            string b = c[0] == "KEPT" ? Target(c[1], c[4]) : BackupOf(run, c[1], c[2]);
             if (c[0] == "OLD" && !File.Exists(b)) return false;     // had not moved yet, or is back already
+            if (c[0] == "KEPT" && !File.Exists(b))
+            {
+                // the game's own file is not kept beside ours: ours stays, so the game keeps a working file
+                if (File.Exists(t) && Files.Sha(t) == c[3]) Log("The game's own " + c[2] + " is not here as " + c[4] + ", so ours stays. Verify the game's files in its launcher to get the game's back.");
+                return false;
+            }
             if (File.Exists(t))
             {
                 File.SetAttributes(t, FileAttributes.Normal);
@@ -989,7 +1017,7 @@ namespace CompleteEdition
                     Log("Changed since the install, kept in " + a);
                 }
             }
-            if (c[0] == "OLD") Files.Move(b, t);
+            if (c[0] == "OLD" || c[0] == "KEPT") Files.Move(b, t);
             return true;
         }
 

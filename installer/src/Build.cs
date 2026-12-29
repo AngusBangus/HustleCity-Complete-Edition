@@ -182,6 +182,8 @@ namespace CompleteEdition
                         else if (p.StartsWith("licenses/", StringComparison.Ordinal) || p == "CREDITS.txt" || p == "LICENSE.txt" || p == "KEYS.txt") Add("extra", "licenses/HustleCity/" + Path.GetFileName(p), Path.Combine(home, p.Replace('/', '\\')), name);
                 }
                 List<Regex> changed = Patterns(mod, "changed"), either = Patterns(mod, "ifTheirs");
+                object kv;
+                Dictionary<string, object> keep = mod.TryGetValue("keep", out kv) ? (Dictionary<string, object>)kv : new Dictionary<string, object>();
                 List<string> set = new List<string>();
                 foreach (object x in Manifest.Many(mod, "settings")) set.Add(Manifest.Str((Dictionary<string, object>)x, "path").ToLowerInvariant());
                 foreach (string root in new string[] { "vodka", "game" })
@@ -201,6 +203,8 @@ namespace CompleteEdition
                         }
                         if (!same) Told.Add(name + ": " + p + " goes in changed by us");
                         FileItem f = Add(root, p, real, name);
+                        foreach (string k in keep.Keys)
+                            if (f != null && k.TrimStart('/') == p) { f.KeepAs = (string)keep[k]; Manifest.CheckPath(root, f.KeepAs, M.Local); }
                         took++;
                     }
                 }
@@ -213,9 +217,11 @@ namespace CompleteEdition
                 }
                 if (took == 0) Problems.Add(name + ": none of its files found");
 
-                string text = null;
+                // The licence text: the file pack.json names (licenceFile), else the shortest LICENSE / COPYING path in the download.
+                string text = null, wanted = Manifest.Str(mod, "licenceFile");
                 foreach (string p in theirs)
-                    if (Regex.IsMatch(Path.GetFileName(p), "^(licen[cs]e|copying)([._-].*)?$", RegexOptions.IgnoreCase) && (text == null || p.Length < text.Length)) text = p;
+                    if (wanted.Length > 0 ? p.Equals(wanted, StringComparison.OrdinalIgnoreCase)
+                        : Regex.IsMatch(Path.GetFileName(p), "^(licen[cs]e|copying)([._-].*)?$", RegexOptions.IgnoreCase) && (text == null || p.Length < text.Length)) text = p;
                 if (text == null) Problems.Add(name + ": no licence text in its download. " + licence + " asks for it");
                 else if (id != "hustlecity") Add("extra", "licenses/" + id + "/" + Path.GetFileName(text), Path.Combine(home, text.Replace('/', '\\')), name);
 

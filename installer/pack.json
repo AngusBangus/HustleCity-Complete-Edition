@@ -1,5 +1,5 @@
 {
-  "about": "What may be in the pack: only mods whose licence clearly allows passing them on (docs/MODS.md). Everything else is in links.json. 'files' go in only when they are byte for byte in the author's own download, 'ifTheirs' the same but silently skipped when not, 'changed' are files we changed, 'notices' are texts that have to go along, 'source' is the zip in originals\\source with the files 'sourceHas' in it, 'settings' are the author's defaults with our values. * stays inside a folder, ** goes through folders, a leading / means the top.",
+  "about": "What may be in the pack: only mods whose licence clearly allows passing them on (docs/MODS.md). Everything else is in links.json. 'files' go in only when they are byte for byte in the author's own download, 'ifTheirs' the same but silently skipped when not, 'changed' are files we changed, 'notices' are texts that have to go along, 'source' is the zip in originals\\source with the files 'sourceHas' in it, 'settings' are the author's defaults with our values, 'licenceFile' names the licence text when it is not called LICENSE, 'keep' names what the game's own file is renamed to when ours takes its place. * stays inside a folder, ** goes through folders, a leading / means the top.",
   "edition": "HustleCity Complete Edition",
   "gameBuild": "1.0.2.1",
   "gameExe": "game_scarlett_master.exe",
@@ -65,9 +65,10 @@
       "name": "VISE",
       "author": "letilav0",
       "url": "https://github.com/letilav0/VISE",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "licence": "MIT",
-      "proof": "its LICENSE",
+      "proof": "licenses/VISE.txt in its bundle",
+      "licenceFile": "VISE-Runner-Bundle-1.2.0-windows-x64/licenses/VISE.txt",
       "what": "Loads scripts and half of the mods",
       "look": [
         "vodka/vise_core.dll"
@@ -106,17 +107,16 @@
       "name": "ViceHook",
       "author": "Ethan Aldrich (0x000NULL)",
       "url": "https://github.com/0x000NULL/vicehook",
-      "version": "0.31.0",
+      "version": "0.37.0",
       "licence": "MIT",
       "proof": "its LICENSE",
       "what": "Loads the other half of the mods",
       "look": [
         "vodka/mods/ViceHook.dll"
       ],
-      "changed": [
+      "files": [
         "mods/ViceHook.dll"
       ],
-      "changes": "Our own build of 0.31.0",
       "ours": [
         {
           "path": "mods/ViceHook.ini",
@@ -129,7 +129,7 @@
       "name": "Truekeys",
       "author": "FiveNine",
       "url": "https://github.com/FiveNine/truekeys",
-      "version": "0.5.2",
+      "version": "0.6.3+hc1",
       "licence": "GPL-3.0",
       "proof": "its LICENSE",
       "what": "Keyboard and mouse, with the key setup of this edition",
@@ -137,9 +137,17 @@
         "game/truekeys.ini"
       ],
       "gameFiles": [
-        "/truekeys*"
+        "/amd_fidelityfx_loader_xbox.dll",
+        "/input_icons_truekeys.gfx"
       ],
-      "changes": "truekeys.ini: our key setup, each change named in installer/ours/truekeys-changes.json",
+      "changed": [
+        "/amd_fidelityfx_loader_xbox.dll",
+        "/input_icons_truekeys.gfx"
+      ],
+      "keep": {
+        "/amd_fidelityfx_loader_xbox.dll": "amd_fidelityfx_loader_xbox_original.dll"
+      },
+      "changes": "amd_fidelityfx_loader_xbox.dll: Truekeys 0.6.3 built by us with our patches (the grab key held is a toggle, the stand-in build), from the source beside the parts; the game's own file of that name is kept as amd_fidelityfx_loader_xbox_original.dll, as the author's app does. input_icons_truekeys.gfx: the button pictures the author's app writes at install (its own CC0 pictures, nothing of the game), carried along so the app is not needed. truekeys.ini: our key setup, each change named in installer/ours/truekeys-changes.json",
       "settings": [
         {
           "root": "game",
@@ -147,9 +155,11 @@
           "lines": "truekeys-changes.json"
         }
       ],
-      "source": "truekeys-0.5.2.zip",
+      "source": "truekeys-0.6.3+hc1.zip",
       "sourceHas": [
-        "LICENSE"
+        "LICENSE",
+        "crates/runtime/Cargo.toml",
+        "config/truekeys.ini"
       ]
     },
     {
@@ -177,7 +187,7 @@
       "name": "HustleCity",
       "author": "built on VICEHUSTLING by sylvester; CREDITS.txt names everybody",
       "url": "",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "licence": "CC-BY-NC-4.0; the traffic stops in it GPL-3.0",
       "proof": "LICENSE.txt and licenses in its own release",
       "what": "The drug empire. The speedometer is part of it",
@@ -406,6 +416,7 @@
       "licence": "MIT",
       "proof": "its project page",
       "what": "Turn signals by themselves",
+      "note": "If you already have it: your own copy may be an older build than the author's current release; both work.",
       "look": [
         "vodka/plugins/AutoIndicators.asi"
       ],
@@ -425,7 +436,7 @@
       "url": "https://github.com/Tokochev23/realistic-trunks",
       "version": "1.0.0",
       "licence": "MIT",
-      "proof": "LICENSE in its repository; MinHook in it is BSD-2-Clause",
+      "proof": "LICENSE in its repository (1.0.0 has no MinHook in it; later versions do, BSD-2-Clause)",
       "what": "More stash bags in big trunks",
       "look": [
         "vodka/mods/RealisticTrunks.asi"
@@ -438,31 +449,33 @@
           "path": "mods/RealisticTrunks.ini"
         }
       ],
-      "note": "Take the extra bags out before you remove it.",
-      "notices": [
-        "src/minhook/LICENSE.txt"
-      ]
+      "note": "Take the extra bags out before you remove it."
     },
     {
       "id": "bankheist",
       "name": "Bank Heist Mod",
       "author": "SIEMIPIER",
       "url": "https://github.com/SIEMIPIER/Bank-Heist-Mod",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "licence": "MIT",
-      "proof": "the header of bhm.luau 1.0.1 and LICENSE.txt in its repository",
+      "proof": "LICENSE.txt in its download",
       "what": "Rob the bank vaults",
       "look": [
         "vodka/scripts/bhm.luau"
       ],
       "files": [
-        "scripts/bhm.luau",
         "scripts/bhm_images/*",
         "scripts/bhm_sounds/*"
       ],
+      "changed": [
+        "scripts/bhm.luau",
+        "scripts/lib/bhm_heist.luau"
+      ],
+      "changes": "bhm.luau and lib/bhm_heist.luau: our changes for this edition (the closed bank reopens after three game days and with an older save; the alarm guard works with our traffic); the rest is the author's 1.1.0",
       "ifTheirs": [
         "plugins/bhm-alarm-guard.asi",
-        "scripts/lib/bhm*"
+        "plugins/bhm-heist.asi",
+        "scripts/lib/bhm_words.luau"
       ],
       "notices": [
         "THIRD-PARTY-NOTICES.md"
