@@ -1,0 +1,4 @@
+# The private patterns for tools/pii_check.py: names, e-mails, the PC's name. Never in the repo.
+# The master copy is kept outside the repo; see tools/pii_check.py --help.
+tools/pii_patterns.txt
+__pycache__/
