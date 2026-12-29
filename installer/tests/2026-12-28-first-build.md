@@ -15,7 +15,7 @@ Branch `cloud/installer-build` from `cloud/installer` 501cf9a. Windows 11, csc o
 - **Step 8 (in the game), 9 (linked mods), 11 (SETUP.md as a newcomer), 12 (release):** not done.
 
 ## What was seen that is not a fault, for the lead
-- All times are UTC: the backup folders are called `000001-20261229-041318` and the manifest says built `2026-12-29` while the PC clock stood at 8:13 PM, Dec 28. The saves comparison (`When()` in Core.cs) shows UTC too. Consistent, so the comparisons are right; a player reads tomorrow's date. Needs Marlowe: local time in what a player sees, or leave it.
+- All times were UTC: the backup folders were called `000001-20261229-041318` and the manifest said built `2026-12-29` while the PC clock stood at 8:13 PM PST, Dec 28. Settled by Angus's rule of 8:18 PM PST (one clock): what a person reads (backup folder names, the built date, the dates of newer saves) is now the clock of the PC; inside, the manifest's times and the comparisons stay UTC. Self test green after it.
 - `pack.json` names the versions of before Dec 28 (VISE 1.1.0, ViceHook 0.31.0, Truekeys 0.5.2, HustleCity 0.2.0, Valoria 0.4.4, Kerosene 0.15.0-alpha). Not changed here.
 - The build needs `installer\names.local.txt` with at least two real lines (names, user names, e-mails) besides USERNAME and COMPUTERNAME. Only Angus can write that list.
 

@@ -536,7 +536,15 @@ namespace CompleteEdition
             return lines.Length > 0 && lines[lines.Length - 1].StartsWith("DONE\t");
         }
 
+        // Inside, every time is UTC (the manifest, the comparisons). What a person reads is the clock of this PC (Angus, Dec 28, 2026: one clock for all).
         static string When(string file) { return File.GetLastWriteTimeUtc(file).ToString("yyyy-MM-dd HH:mm:ss"); }
+        static string Shown(string file) { return File.GetLastWriteTime(file).ToString("yyyy-MM-dd HH:mm"); }
+        static string Shown(string utc, string none)
+        {
+            DateTime time;
+            if (!DateTime.TryParseExact(utc, "yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out time)) return none;
+            return time.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
+        }
 
         // Saves and progress that would go although they are newer than what comes: name, date now, date of the backup.
         public List<string> NewerProgress()
@@ -546,7 +554,7 @@ namespace CompleteEdition
             {
                 if (!f.Progress) continue;
                 string t = Target(f.Root, f.Path);
-                if (File.Exists(t) && IsNewer(f, t)) l.Add(f.Entry + "   now: " + When(t) + "   backup: " + f.Time + " (UTC)");
+                if (File.Exists(t) && IsNewer(f, t)) l.Add(f.Entry + "   now: " + Shown(t) + "   backup: " + Shown(f.Time, "unknown"));
             }
             return l;
         }
@@ -569,7 +577,7 @@ namespace CompleteEdition
                     string t = Target(c[1], c[2]);
                     if (!File.Exists(t) || Files.Sha(t) == c[3]) continue;
                     string b = BackupOf(run, c[1], c[2]);
-                    l.Add(c[1] + "/" + c[2] + "   now: " + When(t) + "   before: " + (File.Exists(b) ? When(b) + " (UTC)" : "none"));
+                    l.Add(c[1] + "/" + c[2] + "   now: " + Shown(t) + "   before: " + (File.Exists(b) ? Shown(b) : "none"));
                 }
             return l;
         }
@@ -738,7 +746,7 @@ namespace CompleteEdition
             foreach (string folder in new string[] { OwnFolder, OtherFolder })
                 if (Directory.Exists(folder))
                     foreach (string d in Directory.GetDirectories(folder)) last = Math.Max(last, Number(d));
-            string run = Path.Combine(OwnFolder, (last + 1).ToString("D6") + "-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss"));
+            string run = Path.Combine(OwnFolder, (last + 1).ToString("D6") + "-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
             Target("vodka", Own);
             Directory.CreateDirectory(Path.Combine(run, "new"));
             return run;

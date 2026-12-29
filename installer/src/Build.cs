@@ -451,7 +451,7 @@ namespace CompleteEdition
         public void Pack(string outFolder, string name, string version, Action<int> progress)
         {
             M.Version = version;
-            M.Built = DateTime.UtcNow.ToString("yyyy-MM-dd");
+            M.Built = DateTime.Now.ToString("yyyy-MM-dd");      // the day on the clock of the PC that built it
             long all = 1, done = 0;
             foreach (FileItem f in M.Files) all += f.Size;
             int at = 0;
