@@ -279,13 +279,14 @@ namespace CompleteEdition
         }
 
         // The author's own settings file with our few values in it. Never the one from the game folder.
+        // True = the author's file is there (a fault in our changes is a Problem of its own, not "none of its files found").
         bool Settings(Dictionary<string, object> d, string name, string home, List<string> theirs, string temp, string ours)
         {
             string path = Manifest.Str(d, "path"), found = null;
             foreach (string p in theirs)
                 if (string.Equals(Path.GetFileName(p), Path.GetFileName(path), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (found != null && Files.Sha(Path.Combine(home, p.Replace('/', '\\'))) != Files.Sha(Path.Combine(home, found.Replace('/', '\\')))) { Problems.Add(name + ": two different " + path + " in its download"); return false; }
+                    if (found != null && Files.Sha(Path.Combine(home, p.Replace('/', '\\'))) != Files.Sha(Path.Combine(home, found.Replace('/', '\\')))) { Problems.Add(name + ": two different " + path + " in its download"); return true; }
                     found = p;
                 }
             object v;
@@ -303,16 +304,16 @@ namespace CompleteEdition
             }
             List<string> missing = new List<string>();
             string text = Change.Set(File.ReadAllText(Path.Combine(home, found.Replace('/', '\\'))), set, missing);
-            if (missing.Count > 0) { Problems.Add(name + ": " + path + " does not know " + string.Join(", ", missing.ToArray())); return false; }
+            if (missing.Count > 0) { Problems.Add(name + ": " + path + " does not know " + string.Join(", ", missing.ToArray())); return true; }
             string named = Manifest.Str(d, "lines");
             if (named.Length > 0)
             {
                 string file = Path.Combine(ours, named);
-                if (!File.Exists(file)) { Problems.Add(name + ": our changes to " + path + " are not written down yet: " + file + " (name_changes.py makes a draft)"); return false; }
+                if (!File.Exists(file)) { Problems.Add(name + ": our changes to " + path + " are not written down yet: " + file + " (name_changes.py makes a draft)"); return true; }
                 List<string> wrong = new List<string>();
                 text = Lines.Change(text, Manifest.Many(Manifest.Json(File.ReadAllText(file)), "changes"), wrong);
                 foreach (string w in wrong) Problems.Add(name + ": " + named + ": " + w);
-                if (wrong.Count > 0) return false;
+                if (wrong.Count > 0) return true;
             }
             string add = Manifest.Str(d, "add");
             if (add.Length > 0) text = text.TrimEnd() + "\r\n" + add.Replace("\n", "\r\n") + "\r\n";
