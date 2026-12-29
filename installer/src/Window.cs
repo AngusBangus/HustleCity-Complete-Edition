@@ -570,6 +570,13 @@ namespace CompleteEdition
                 foreach (Control c in g) c.Visible = g == shown;
         }
 
+        // The buttons of a group that are shown, one beside the other: no hole where a hidden one would be.
+        static void Line(List<Control> group)
+        {
+            int x = group[0].Left;
+            foreach (Control c in group) if (c.Visible) { c.Left = x; x = c.Right + Theme.Gap; }
+        }
+
         static string Guess(string[] folders, string file)
         {
             foreach (DriveInfo d in DriveInfo.GetDrives())
@@ -712,6 +719,7 @@ namespace CompleteEdition
             no.Text = noText ?? "";
             Mode(asking);
             no.Visible = noText != null;
+            Line(asking);
             vodka.Enabled = game.Enabled = false;
             yes.Focus();
         }
@@ -839,7 +847,7 @@ namespace CompleteEdition
                 int put = s.Install();
                 List<string> needs = s.Needs();
                 bool ready = s.Playable();
-                e.Result = new object[] { put + " files put in.\r\n\r\n" + (needs.Count > 0 ? string.Join("\r\n\r\n", needs.ToArray()) + "\r\n\r\n" : "") + byHand,
+                e.Result = new object[] { (needs.Count > 0 ? "\r\n" + string.Join("\r\n\r\n", needs.ToArray()) + "\r\n" : "") + (m.Local ? "\r\n" + put + " files put in.\r\n\r\n" + byHand : "\r\nMore options brings the other buttons back. The setup guide says how it goes on, with the mods from their authors."),
                     m.Local ? "Done. Your backup is back in place." : ready ? "Installed. Click More options, then Add our small changes. After that you can play." : "Installed, but something is missing before you can play. It is named in the box below.", ready };
             }
             else if (what == "changes") { int n = s.AddChanges(); e.Result = new object[] { n + " files changed.", n == 0 ? "Nothing to change: our changes are in already, or the mods they belong to are not there yet." : "Done. Our small changes are in.", true }; }
@@ -875,6 +883,7 @@ namespace CompleteEdition
             if (running == "check") return;      // a look at the files: the actions stay
             Mode(done);
             play.Visible = (bool)r[2];
+            Line(done);
             finish.Focus();
         }
 
@@ -950,7 +959,8 @@ namespace CompleteEdition
             list.Columns.Add("Author", 200);
             list.Columns.Add("Version we use", 110);
             list.Columns.Add("Needed", 80);
-            list.Columns.Add("Installed", 100);     // together under the width of the list, so that no scroll bar runs sideways
+            list.Columns.Add("Installed", 100);
+            list.Resize += delegate { Fit(); };
 
             Panel frame = Theme.Frame(about);
             frame.SetBounds(x, 372, w, 112);
@@ -982,6 +992,14 @@ namespace CompleteEdition
             open.Click += delegate { OpenPage(); };
             again.Click += delegate { Fill(); };
             Fill();
+        }
+
+        // The last column takes the rest of the width: no bare end in the header, no scroll bar sideways.
+        void Fit()
+        {
+            int rest = list.ClientSize.Width;
+            for (int i = 0; i < 4; i++) rest -= list.Columns[i].Width;
+            if (rest >= 60 && list.Columns[4].Width != rest) list.Columns[4].Width = rest;
         }
 
         void DrawHeader(object sender, DrawListViewColumnHeaderEventArgs e)
@@ -1019,6 +1037,7 @@ namespace CompleteEdition
                 i.Tag = l;
                 list.Items.Add(i);
             }
+            Fit();
             about.Text = setup == null ? "Pick both folders in the main window first, and the Installed column says which ones are there already." : "Pick a mod to read about it.";
             open.Enabled = false;
         }
