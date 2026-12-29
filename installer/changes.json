@@ -1,6 +1,23 @@
 {
-  "about": "What we change in mods that are only linked: values in their settings files, or patches made by make_patch.py, which hold only our own text and places in the original. A patch that has not been made is left out and the build says so.",
+  "about": "What we change in mods that are only linked: values in their settings files, or patches made by make_patch.py, which hold only our own text and places in the original. A patch that has not been made is left out and the build says so. 'add' writes a value that the file does not have yet into its section. In a .json file a value is changed where it stands.",
   "changes": [
+    {
+      "mod": "VISE 1.2.0",
+      "path": "vise.ini",
+      "what": "no script data inside the story save",
+      "add": true,
+      "set": {
+        "[vise] enable_save_blob": "false"
+      }
+    },
+    {
+      "mod": "VISE 1.2.0 menu",
+      "path": "plugins/vise-menu-settings.json",
+      "what": "its menu on Home, because Insert belongs to Valoria Weather",
+      "set": {
+        "toggle_vk": "36"
+      }
+    },
     {
       "mod": "Subwoofer++ (MTX) 1.5.1",
       "path": "scripts/mtx_caisson_30.luau",

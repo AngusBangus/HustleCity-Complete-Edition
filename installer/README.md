@@ -1,6 +1,6 @@
 # The installer
 
-Players: read [SETUP](../docs/SETUP.md). This page is for whoever builds it. **Nothing here has been built or released yet.**
+Players: read [SETUP](../docs/SETUP.md). This page is for whoever builds it. **Nothing here has been released yet.**
 
 ## How it decides
 
@@ -11,6 +11,8 @@ Players: read [SETUP](../docs/SETUP.md). This page is for whoever builds it. **N
 | [changes.json](changes.json) | Our small changes to linked mods: settings, or patches without a word of the original |
 
 - An unchanged file is packed only if it is **byte for byte in the author's own download**. A file we changed has to be named as such.
+- `notOurs` in `pack.json` names what never goes out, wherever it comes from. The build stops at it, also inside a source zip. VISE is there since Windows Defender called one of its files a trojan (December 29, 2026) and nobody has shown that to be a false alarm.
+- What the pack cannot do without (VODKA, VISE) is `needed` in `links.json`. The installer looks whether it is there, whole, and the version named, and says what is missing. It never opens or downloads it.
 - Settings are the author's defaults with our few values in them, never a copy of somebody's own.
 - Our key setup is the author's `truekeys.ini` with the lines named in `ours/truekeys-changes.json`, each with its reason. `name_changes.py` makes a draft.
 - The build stops at a missing licence text, a missing source for a GPL mod, a name, an e-mail, or a login.
@@ -18,7 +20,7 @@ Players: read [SETUP](../docs/SETUP.md). This page is for whoever builds it. **N
 
 ## Building
 
-1. Unpack each author's download into `originals\<id>` (the ids are in `pack.json`), and put the source of every GPL and AGPL mod into `originals\source`, by the exact name in `pack.json`. For Spotify that is our own changed source.
+1. Unpack each author's download into `originals\<id>` (the ids are in `pack.json`), and put the source of every GPL mod into `originals\source`, by the exact name in `pack.json`.
 2. For patches: the originals of `eatme`, `tuned-exhaust`, `realistic-guns`, `vi-emotes` and `subwoofer` into folders of those names. What is not there is left out, and the build says so. This step needs Python.
 3. Write `installer\names.local.txt`: names, user names and e-mails that must not be in anything, one a line. Git ignores it.
 4. Look, then build:
@@ -36,7 +38,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File installer\build.ps1 -Vodka <
 | `src/Build.cs` | Picks, searches for personal things, packs |
 | `src/Window.cs` | The window |
 | `src/SelfTest.cs` | Runs before every build |
-| `make_setup.py` | Writes `docs/SETUP.md` from the lists |
+| `make_setup.py` | Writes `docs/SETUP.md` and `RELEASE-NOTES.md`, the text of the release page, from the lists |
+| `make_files_zip.py` | The same files as one plain zip, for people who do not want an .exe |
 | `make_patch.py` | Makes a patch that holds only our text |
 | `local-backup/` | [A full backup of your own setup](local-backup/README.md), for your own PC |
 | `tests/` | `python3 tests/test_lists.py` and `test_journal.py`, on any system |

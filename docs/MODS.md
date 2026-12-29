@@ -19,16 +19,16 @@ Other words:
 | Mod | Version | Made by | What it does | Good to know | Source of this | May it be shared |
 |---|---|---|---|---|---|---|
 | **VODKA** | 0.9.2 | [skuza](https://github.com/skuza-oss/vodka), on top of larp and many others | Runs the game on the PC | The NVIDIA, AMD and Microsoft files beside it have their own terms | Sure: its own README and LICENSE | Yes, GPL-3.0, with its source. Not the NVIDIA files |
-| **VISE** | 1.1.0 | [letilav0](https://github.com/letilav0/VISE) | Loads our scripts and half of the mods | Menu on Home | Sure: vise.log, its LICENSE | Yes, MIT, keep the licence text |
-| **ViceHook** | 0.31.0, our build | [Ethan Aldrich (0x000NULL)](https://github.com/0x000NULL/vicehook) | Loads the other half of the mods |  | Sure: written in ViceHook.dll | Yes, MIT, keep the licence text. Say that it is changed |
-| **Truekeys** | 0.5.2 | [FiveNine](https://github.com/FiveNine/truekeys) | Keyboard and mouse | The key setup is in truekeys.ini | Sure: its project page and its LICENSE | Yes, GPL-3.0, with its source |
+| **VISE** | 1.2.0 | [letilav0](https://github.com/letilav0/VISE) | Loads our scripts and half of the mods | Menu on Home. **Not in the pack:** Windows Defender called its `plugins\vise-vfs.asi` a trojan on Dec 29, 2026. Whether that is a false alarm is not known | Sure: vise.log, its LICENSE | Its licence says yes (MIT). We link it until that alarm is cleared up |
+| **ViceHook** | 0.37.0 | [Ethan Aldrich (0x000NULL)](https://github.com/0x000NULL/vicehook) | Loads the other half of the mods |  | Sure: written in ViceHook.dll | Yes, MIT, keep the licence text |
+| **Truekeys** | 0.6.3, our build (hc1) | [FiveNine](https://github.com/FiveNine/truekeys) | Keyboard and mouse | The key setup is in truekeys.ini. Four small patches by us | Sure: its project page and its LICENSE | Yes, GPL-3.0, with its source |
 | **Kerosene** | 0.15.0-alpha | [ACDevkit and contributors](https://github.com/ACDevkit/Kerosene) | Mod menu, cars, dances, themes | Menu on F4 | Sure: its own licence file, ViceHook.log | Yes, MIT, keep the licence text |
 
 ## Our own, and what is built into it
 
 | Mod | Version | Made by | What it does | Good to know | Source of this | May it be shared |
 |---|---|---|---|---|---|---|
-| **HustleCity** | between 0.1.2 and 0.2.0 | Built on VICEHUSTLING by **sylvester** | The drug empire. See [HUSTLECITY.md](HUSTLECITY.md) |  | Sure: the VICEHUSTLING licence | Yes, CC BY-NC 4.0: name sylvester, say it is changed, never for money |
+| **HustleCity** | 0.2.1 | Built on VICEHUSTLING by **sylvester** | The drug empire. See [HUSTLECITY.md](HUSTLECITY.md) |  | Sure: the VICEHUSTLING licence | Yes, CC BY-NC 4.0: name sylvester, say it is changed, never for money |
 | **- the rivals who remember you** |  | [wShimp](https://github.com/wShimp/Perpetuity) and contributors (Perpetuity) | Adapted into HustleCity |  | Sure: its LICENSE | Yes, MIT |
 | **- the police stops** |  | [Keiran Ross](https://github.com/keiranross/SorryOfficer) (Sorry Officer!) | Changed a lot by us | Two files: the stops and their looks | Sure: its LICENSE | Yes, GPL-3.0, stays GPL-3.0 |
 | **- the outfit bag** | 2.0.0 | [1FalseMemory](https://github.com/1FalseMemory/Outfit-Bag) | Carry and change outfits, F2. The bags and the bag charms (pins) are part of it | Changed by us | Sure: the owner, Dec 28, 12:12, and its LICENSE, also [LibertyCity](https://libertycity.net/files/gta-6/250923-outfit-bag-carry-three-complete-outfits.html) | Yes, MIT |
@@ -41,7 +41,7 @@ Other words:
 | Mod | Version | Made by | What it does | Good to know | Source of this | May it be shared |
 |---|---|---|---|---|---|---|
 | **They Started It** | 1.0.0 in the file (the old list said 1.0.1) | tomtom123 | Hitting back is no crime when they started it |  | Sure: the owner, Dec 28, 12:12, and [its page](https://gta6-mods.fr/en/they-started-it-police-arrest-whoever-attacks-you/) | Ask first. The page is closed to machines, so its terms are not read |
-| **VIbrant** | 0.15.7 | [Proper](https://github.com/properrrr/VIbrant) | Brighter police lights and sirens | On the wheel in a police car | Sure: written in VIbrant.asi, its project page | Yes, GPL-3.0, with its source |
+| **VIbrant** | 0.15.7 | [Proper](https://github.com/properrrr/VIbrant) | Brighter police lights and sirens | On the wheel in a police car | Sure: written in VIbrant.asi, its project page | The code yes, GPL-3.0. Its siren recordings not: its page says their makers are not known and they are not under that licence. So we link it |
 | **Quit Freaking Out (Calmer NPC Vehicle Reactions)** | no version in the file | Cjsociwll | People stop diving away from passing cars |  | Sure: the owner, Dec 28, 12:12, and [its page](https://gta6-mods.fr/en/quit-freaking-out/) | Ask first. The page is closed to machines, so its terms are not read |
 | **Realistic Traffic and Pedestrian Density** | 0.9.0 | 204lama | Rush hours, quiet nights | Map data: Open GTA 6 Map (fbritoferreira) and GTADB.ORG, CC BY 4.0 | Sure: the owner, Dec 28, 12:12, and [LibertyCity](https://libertycity.net/files/gta-6/251481-realistic-traffic-pedestrian-density.html) | Yes, MIT, by the LICENSE.txt in the download. The page itself names no licence, so we link it |
 
@@ -102,11 +102,11 @@ Other words:
 
 | Mod | Version | Made by | What it does | Good to know | Source of this | May it be shared |
 |---|---|---|---|---|---|---|
-| **Homestead** | 0.4.0 | [seven](https://git.gtahub.st/seven/homestead) | Buy homes, furniture, pets, garages. T on foot |  | Sure: its own README and MANIFEST | Ask first, no licence for the mod itself in its files |
+| **Homestead** | 0.4.0 | [seven](https://git.gtahub.st/seven/homestead) | Buy homes, furniture, pets, garages. T on foot | Windows Defender called its app, `Homestead.exe`, a trojan on Dec 29, 2026. Whether that is a false alarm is not known | Sure: its own README and MANIFEST | Ask first, no licence for the mod itself in its files |
 | **Sleeping Around, RV Camper** | 0.9.0 | [sjackp](https://github.com/sjackp/sleeping-around-rv-camper) | A camper you can live in |  | Sure: its own LICENSE | **No**, all rights reserved |
 | **Bayside Safehouse** | 0.1.0 | [sjackp](https://github.com/sjackp/bayside-safehouse) | The Bayside flat back after chapter 3 | New since the last list | Sure: its own LICENSE | **No**, all rights reserved |
 | **Y Hotel Safehouse** | 0.1.0 | [sjackp](https://github.com/sjackp/y-hotel-safehouse) | The Y Hotel suite back after chapter 4 | New since the last list | Sure: its own LICENSE | **No**, all rights reserved |
-| **Bank Heist Mod** | 1.0.1 | [SIEMIPIER](https://github.com/SIEMIPIER/Bank-Heist-Mod) | Rob the bank vaults |  | Likely: its file says "the Bank Heist Mod authors", the name is from its project page | Yes, MIT up to 1.0.6. From 1.1.0 on: with a public credit |
+| **Bank Heist Mod** | 1.1.0 | [SIEMIPIER](https://github.com/SIEMIPIER/Bank-Heist-Mod) | Rob the bank vaults | Changed by us | Likely: its file says "the Bank Heist Mod authors", the name is from its project page | Yes, with a public credit: the Bank Heist Mod License from 1.1.0 on. Before that, MIT |
 | **EatMe** | 1.0.0 | [Vausito](https://github.com/Vausito/eatme) | Order food on the phone | Changed by us: it eats from the wheel | Sure: its own LICENSE | **No.** Its licence forbids mod packs |
 | **Valoria Weather, Noel** | 0.4.4 | [BSC (Valoria)](https://github.com/Biscuitfr/Valoria-Weather), from Dynamic Weather and Seasons by [lagman (kGierek)](https://github.com/kGierek/dynamic-weather-seasons) | Snow and seasons | New since the last list. Snow set to 25 % by us | Sure: its own README | Yes, GPL-3.0, with its source |
 
@@ -114,7 +114,7 @@ Other words:
 
 | Mod | Version | Made by | What it does | Good to know | Source of this | May it be shared |
 |---|---|---|---|---|---|---|
-| **Spotify for GTA VI** | 0.2.0, our build | [MenfaMAN](https://github.com/MenfaMAN/gta-vi-spotify-radio) | Spotify as a radio station | Changed by us | Sure: written in its plugin, its LICENSE | Yes, AGPL-3.0, with our changed source. Never with a login in it |
+| **Spotify for GTA VI** | 0.2.0, our build | [MenfaMAN](https://github.com/MenfaMAN/gta-vi-spotify-radio) | Spotify as a radio station | Changed by us, and our build is not handed out yet: linked | Sure: written in its plugin, its LICENSE | Yes, AGPL-3.0, with our changed source. Never with a login in it |
 | **Street Names** | 0.7.3 | [DarthPotato](https://github.com/DarthPotato/street-names) | Street names on screen |  | Sure: written in its plugin, its project page | Yes, MIT, keep the licence text |
 | **District Logos** | 1.0.0 | [clemtho (clemthohere)](https://github.com/clemthohere/district-logos-always) | A logo when you enter a district |  | Likely: its project page, the same file name and log line | Yes, GPL-3.0, with its source |
 | **Sharper Far Textures (vodka_texture_distance)** | 2.0.0 | YourDevil54 | Textures stay sharp further away | Two visitors of its page say their scanner flagged it; the page itself says it is clean | Likely: [LibertyCity](https://libertycity.net/files/gta-6/251166-texture-quality-at-close-range-mod-vodka.html) | Ask first, no licence given |
@@ -127,13 +127,11 @@ Other words:
 
 ## Newer versions out there
 
-Seen on Dec 28. Nothing was updated: our changes and settings fit the versions in the lists above.
+Seen on Dec 28, VISE on Dec 29. Nothing of these was updated: our changes and settings fit the versions in the lists above.
 
 | Mod | Ours | Newest seen |
 |---|---|---|
-| VISE | 1.1.0 | 1.2.0 |
-| ViceHook | 0.31.0 | 0.37.0 |
-| Truekeys | 0.5.2 | 0.6.3 |
+| VISE | 1.2.0 | 1.2.1 |
 | No Honor | 1.1.0 | 1.1.1 |
 | VIbrant | 0.15.7 | 0.15.9 |
 | Fight Club VI | 0.3.2 beta | 0.3.13 beta |
@@ -152,7 +150,6 @@ Seen on Dec 28. Nothing was updated: our changes and settings fit the versions i
 | Realistic Trunks | 1.0.0 | 1.0.2 |
 | RV Camper | 0.9.0 | 0.9.3 |
 | Bayside and Y Hotel Safehouse | 0.1.0 | 0.1.1 |
-| Bank Heist Mod | 1.0.1 | 1.1.0, with a new licence |
 | EatMe | 1.0.0 | 1.0.1 |
 | Spotify for GTA VI | 0.2.0 | 0.10.1 |
 | Street Names | 0.7.3 | 0.8.2 |

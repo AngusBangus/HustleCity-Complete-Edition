@@ -1,0 +1,58 @@
+# HustleCity Complete Edition 0.2.1
+
+For GTA VI on PC, build 1.0.2.1, with your own copy of the game. Single player only, free. Nothing of the game is in here, and nobody's saves.
+
+A fresh start in one go: HustleCity and the mods whose authors allow passing them on, with keys and settings that fit together.
+
+## Get these first
+
+1. **Back up your saves:** `%LOCALAPPDATA%\larp\data`.
+2. **VODKA 0.9.2** by skuza and contributors: https://github.com/skuza-oss/vodka/releases. Start the game with it once.
+3. **VISE 1.2.0** by letilav0: https://github.com/letilav0/VISE/releases/tag/v1.2.0. Unpack VISE-Runner-Bundle-1.2.0-windows-x64.zip from that page into a folder of its own and start its Install-VISE.cmd for the VODKA folder. Do this before the pack goes in.
+   When it asks which menu you want, take 1, VISE Menu: Kerosene is in our pack. Our two settings for it, the menu on Home and no script data inside the story save, come with "Add our small changes".
+   Not in the pack: on December 29, 2026 Windows Defender called one of its files, plugins\vise-vfs.asi, a trojan (Win32/Cloxer). We do not know whether that is a false alarm. Read what its author says on that page and decide for yourself. Leave your protection on; if it takes the file away, VISE does not work, and its author is the one to ask.
+4. Close the game and the launcher.
+
+## Two ways to put it in
+
+- **With the installer:** `HustleCity-Complete-Edition.exe`, `manifest.json` and every `.partN.zip` into one folder, then start the exe.
+- **Without an exe:** the `-files.zip` holds the same files, sorted by the folder they go into. Its README says where to copy them.
+
+`SETUP.txt` goes through the rest step by step.
+
+## What it changes, and how to go back
+
+- It puts files into your VODKA folder and into the game folder. It changes nothing else in Windows, downloads nothing and sends nothing.
+- It keeps every file it replaces. One file of the game itself is swapped, the one Truekeys needs; the game's own stays beside it under another name.
+- **Uninstall** in the same window puts everything back.
+- The exe is not signed, so Windows may warn about it. Compare your download with `SHA256SUMS.txt`. Leave your protection on; if it names a file, stop and tell us.
+
+## What is in it, and who made it
+
+| Mod | Version | Author | Licence |
+|---|---|---|---|
+| [ViceHook](https://github.com/0x000NULL/vicehook) | 0.37.0 | Ethan Aldrich (0x000NULL) | MIT |
+| [Truekeys](https://github.com/FiveNine/truekeys) | 0.6.3+hc1 | FiveNine | GPL-3.0 |
+| [Kerosene](https://github.com/ACDevkit/Kerosene) | 0.15.0-alpha | ACDevkit and contributors | MIT |
+| HustleCity | 0.2.1 | built on VICEHUSTLING by sylvester; CREDITS.txt names everybody | CC-BY-NC-4.0; the traffic stops in it GPL-3.0 |
+| [Outfit-Bag, the bags and charms](https://github.com/1FalseMemory/Outfit-Bag) | 2.0.0 | 1FalseMemory | MIT |
+| [Fire Rate Fix](https://github.com/kGierek/fire-rate-fix) | 1.0.0 | kGierek (lagman) | GPL-3.0 |
+| [Slide](https://github.com/undefined20m/slide-mod-vi) | 0.36.0 | undefined20m | MIT |
+| [Sprint Indoors and Hotel Fast Travel](https://gitlab.com/Derksniff/gta6-sprint-indoors-hotel-fast-travel) | 1.0.0 | Derksniff and contributors | MIT |
+| [Extended Trunk Outfits](https://github.com/Vausito/extended-trunk-outfits) | 1.0.1 | Vausito | MIT |
+| [Back Seat Bags](https://github.com/ZBGC/Back-Seat-Bags) | 1.0.0 | ZBGC | MIT |
+| [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) | 0.42.4 | Modmee contributors | GPL-3.0 |
+| [Wear Hat, Mask and Glasses Together](https://github.com/Yuskay0/Wear-Hat-Mask-Glasses-Together-GTA-VI) | 1.0.0 | Yuskay0 | MIT |
+| [Realistic Trunks](https://github.com/Tokochev23/realistic-trunks) | 1.0.0 | Tokochev23 | MIT |
+| [Bank Heist Mod](https://github.com/SIEMIPIER/Bank-Heist-Mod) | 1.1.0 | SIEMIPIER | Bank Heist Mod License: free to share, with a public credit |
+| [Valoria Weather, Noel](https://github.com/Biscuitfr/Valoria-Weather) | 0.4.4 | BSC (Valoria), from Dynamic Weather and Seasons by lagman (kGierek) | GPL-3.0 |
+| [Street Names](https://github.com/DarthPotato/street-names) | 0.7.3 | DarthPotato | MIT |
+| [District Logos](https://github.com/clemthohere/district-logos-always) | 1.0.0 | clemtho (clemthohere) | GPL-3.0 |
+
+**Bank Heist Mod by SIEMIPIER, https://github.com/SIEMIPIER/Bank-Heist-Mod, changed by us.**
+
+HustleCity is built on **VICEHUSTLING by sylvester** (CC BY-NC 4.0) and has been changed a great deal: never sell it. Everybody else whose work is in it: `licenses\HustleCity\CREDITS.txt`. Each mod's licence is in the folder `licenses`, the source of the GPL mods in the sources zip, and the files we changed are named in `SETUP.txt`.
+
+About 36 more mods come from their authors' own pages, because they may not be passed on or we could not find out. The installer lists them under **Get the other mods**. All of those are optional.
+
+Fan-made. Not made or endorsed by Rockstar Games or Take-Two Interactive.

@@ -27,10 +27,25 @@ Runs the game on the PC. Everything else needs it.
 
 Start the game once with VODKA alone. If that does not work, mods will not mend it.
 
-## 3. The pack
+## 3. VISE
+
+### VISE
+
+Loads HustleCity and half of the other mods. Without it nothing of this works.
+
+- Author: letilav0
+- Page: https://github.com/letilav0/VISE/releases/tag/v1.2.0
+- Version we use: 1.2.0
+- Where it goes: Unpack VISE-Runner-Bundle-1.2.0-windows-x64.zip from that page into a folder of its own and start its Install-VISE.cmd for the VODKA folder. Do this before the pack goes in.
+- Settings: When it asks which menu you want, take 1, VISE Menu: Kerosene is in our pack. Our two settings for it, the menu on Home and no script data inside the story save, come with "Add our small changes".
+- Not in the pack: on December 29, 2026 Windows Defender called one of its files, plugins\vise-vfs.asi, a trojan (Win32/Cloxer). We do not know whether that is a false alarm. Read what its author says on that page and decide for yourself. Leave your protection on; if it takes the file away, VISE does not work, and its author is the one to ask.
+
+If VISE asks later, at an update, whether it should move the `.asi` files out of `mods`, say **No**: they belong there.
+
+## 4. The pack
 
 1. Put `HustleCity-Complete-Edition.exe` and all `.partN.zip` files from the release into one folder.
-2. Close the game and the launcher. Start the `.exe`, check the two folders, **Install**.
+2. Close the game and the launcher. Start the `.exe`, check the two folders, **Install**. If VODKA or VISE is missing or not whole, it says so.
 3. Start the game. `Home` opens VISE, `F4` Kerosene, `Mouse 5` HustleCity's wheel. All keys: [KEYS](KEYS.md).
 
 If VICEHUSTLING is installed, uninstall it first: HustleCity is built on it, and the two cannot run together.
@@ -39,19 +54,19 @@ Settings files you already have stay yours. That goes for `truekeys.ini` in the 
 
 **Windows will warn you**: the program is not signed. Compare it with `SHA256SUMS.txt` from the release (`Get-FileHash` in PowerShell) and decide for yourself. Leave your protection on. If your antivirus names a file, stop and tell us.
 
-**Uninstall** in the same window puts everything back. In the game, take the extra bags out of your trunks first (Realistic Trunks). If the power goes out in the middle, the next Install or Uninstall repairs it.
+**What it changes:** files in your VODKA folder and in the game folder, nothing else in Windows. Whatever it replaces, it keeps first, in `_backups\Complete-Edition` in the VODKA folder. One file of the game itself is swapped, the one Truekeys needs: the game's own is kept beside it as `amd_fidelityfx_loader_xbox_original.dll`. It downloads nothing and sends nothing.
+
+**How to go back:** **Uninstall** in the same window takes our files out and puts everything back that was there before. VODKA, VISE and the mods you got from their authors stay: those have their own way out. In the game, take the extra bags out of your trunks first (Realistic Trunks). If the power goes out in the middle, the next Install or Uninstall repairs it.
 
 ### What is in the pack
 
 | Mod | Version | Author | Licence | Changed by us |
 |---|---|---|---|---|
-| [VISE](https://github.com/letilav0/VISE) | 1.2.0 | letilav0 | MIT | Settings only |
-| [ViceHook](https://github.com/0x000NULL/vicehook) | 0.37.0 | Ethan Aldrich (0x000NULL) | MIT | Settings only |
+| [ViceHook](https://github.com/0x000NULL/vicehook) | 0.37.0 | Ethan Aldrich (0x000NULL) | MIT |  |
 | [Truekeys](https://github.com/FiveNine/truekeys) | 0.6.3+hc1 | FiveNine | GPL-3.0 | amd_fidelityfx_loader_xbox.dll: Truekeys 0.6.3 built by us with four patches, marked 0.6.3+hc1 (fast clicks of the attack button all count; our build's mark and the meter; a key that grabs and lets go on its next press, off until it is set in truekeys.ini; a safer look at a prompt's text). The source is beside the parts. The game's own file of that name is kept as amd_fidelityfx_loader_xbox_original.dll, as the author's app does. truekeys.ini: our key setup, each change named in installer/ours/truekeys-changes.json. input_icons_truekeys.gfx is the author's own, out of his 0.6.3 app |
 | [Kerosene](https://github.com/ACDevkit/Kerosene) | 0.15.0-alpha | ACDevkit and contributors | MIT |  |
 | HustleCity | 0.2.1 | built on VICEHUSTLING by sylvester; CREDITS.txt names everybody | CC-BY-NC-4.0; the traffic stops in it GPL-3.0 |  |
 | [Outfit-Bag, the bags and charms](https://github.com/1FalseMemory/Outfit-Bag) | 2.0.0 | 1FalseMemory | MIT |  |
-| [VIbrant](https://github.com/properrrr/VIbrant) | 0.15.7 | Proper | GPL-3.0 |  |
 | [Fire Rate Fix](https://github.com/kGierek/fire-rate-fix) | 1.0.0 | kGierek (lagman) | GPL-3.0 | Settings only |
 | [Slide](https://github.com/undefined20m/slide-mod-vi) | 0.36.0 | undefined20m | MIT | No slide while the phone is out; it tells our roll when a slide begins |
 | [Sprint Indoors and Hotel Fast Travel](https://gitlab.com/Derksniff/gta6-sprint-indoors-hotel-fast-travel) | 1.0.0 | Derksniff and contributors | MIT |  |
@@ -59,26 +74,28 @@ Settings files you already have stay yours. That goes for `truekeys.ini` in the 
 | [Back Seat Bags](https://github.com/ZBGC/Back-Seat-Bags) | 1.0.0 | ZBGC | MIT |  |
 | [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) | 0.42.4 | Modmee contributors | GPL-3.0 |  |
 | [Wear Hat, Mask and Glasses Together](https://github.com/Yuskay0/Wear-Hat-Mask-Glasses-Together-GTA-VI) | 1.0.0 | Yuskay0 | MIT |  |
-| [Auto Indicators](https://github.com/LoronsoDev/gta6-vise-mods) | 1.0.2 | LoronsoDev | MIT |  |
 | [Realistic Trunks](https://github.com/Tokochev23/realistic-trunks) | 1.0.0 | Tokochev23 | MIT |  |
-| [Bank Heist Mod](https://github.com/SIEMIPIER/Bank-Heist-Mod) | 1.1.0 | SIEMIPIER | MIT | scripts/bhm.luau and scripts/lib/bhm_heist.luau: nothing is asked for while the screen is dark (one open request at Load Game closed the game); the buttons shown are those of what was used last, not of what is connected; the marker no longer names another bank's place; somebody the player holds neither calls for help nor gets orders; something thrown is not a shot; the alarm is one person on the phone, whom you can see and stop, not a hidden clock; a Load Game puts cards, a cut alarm and a robbery not yet finished back. Switched on in the settings at the top: minigame_alarm, minigame_cctv and jason_can_drill (its author calls the last one untested) |
+| [Bank Heist Mod](https://github.com/SIEMIPIER/Bank-Heist-Mod) | 1.1.0 | SIEMIPIER | Bank Heist Mod License: free to share, with a public credit | scripts/bhm.luau and scripts/lib/bhm_heist.luau: nothing is asked for while the screen is dark (one open request at Load Game closed the game); the buttons shown are those of what was used last, not of what is connected; the marker no longer names another bank's place; somebody the player holds neither calls for help nor gets orders; something thrown is not a shot; the alarm is one person on the phone, whom you can see and stop, not a hidden clock; a Load Game puts cards, a cut alarm and a robbery not yet finished back. Switched on in the settings at the top: minigame_alarm, minigame_cctv and jason_can_drill (its author calls the last one untested) |
 | [Valoria Weather, Noel](https://github.com/Biscuitfr/Valoria-Weather) | 0.4.4 | BSC (Valoria), from Dynamic Weather and Seasons by lagman (kGierek) | GPL-3.0 | Settings only |
-| [Spotify for GTA VI](https://github.com/MenfaMAN/gta-vi-spotify-radio) | 0.2.0 | MenfaMAN | AGPL-3.0 | Number pad keys in the radio menu, only your own playlists, bass and rattle for the subwoofer. Our source is beside the parts |
 | [Street Names](https://github.com/DarthPotato/street-names) | 0.7.3 | DarthPotato | MIT | Settings only |
 | [District Logos](https://github.com/clemthohere/district-logos-always) | 1.0.0 | clemtho (clemthohere) | GPL-3.0 |  |
 
 The licence texts are in `Complete Edition\licenses` in your VODKA folder. The source code that the GPL and AGPL ask for is in `HustleCity-Complete-Edition.sources.zip` beside the parts.
 
+With thanks, as their authors ask:
+
+- Modmee Character Editor, built on the research and data of KLVS and Z-ROX and on worldsmith by worldsmithh
+- Bank Heist Mod by SIEMIPIER, https://github.com/SIEMIPIER/Bank-Heist-Mod, changed by us
+
 Good to know:
 
-- **VISE:** VISE brings its own keyboard plugin, vise-mnk. It is left out, because Truekeys does the keys.
 - **Outfit-Bag, the bags and charms:** The script itself comes changed with HustleCity.
-- **Auto Indicators:** If you already have it, your copy may be an older build than the author's current release.
 - **Realistic Trunks:** Take the extra bags out before you remove it.
 - **Valoria Weather, Noel:** VODKA has a weather fix of its own. With this mod: launcher, Settings, Game, Fixes, Rain fix off.
-- **Spotify for GTA VI:** Spotify's own player is not in the pack. The mod's Settings page in the game and its author's readme say how to add it. Sign in yourself.
 
-## 4. .NET 10
+## 5. .NET 10
+
+Only for the subwoofer mod. Without that mod, skip this.
 
 ### .NET 10 Desktop Runtime, x64
 
@@ -89,11 +106,11 @@ The subwoofer needs it.
 - Version we use: 10
 - Where it goes: Its own installer.
 
-## 5. The mods from their authors
+## 6. The mods from their authors
 
 These may not be passed on, or we could not find out. Please get them from the pages below, the way each page wants it: that way their authors see that you use them. All of them are optional. One at a time, and a look into the game after each.
 
-In the installer, **From their authors...** shows this list, opens the page and looks whether the mod is there. It downloads nothing.
+In the installer, **Get the other mods** shows this list, opens the page and looks whether the mod is there. It downloads nothing.
 
 We use the version named here. A newer one may be better or may not fit; our changes only go onto the version named.
 
@@ -115,6 +132,7 @@ Buy homes, furniture, pets, garages. T on foot.
 - Page: https://git.gtahub.st/seven/homestead
 - Version we use: 0.4.0
 - Where it goes: The mod's own readme says so.
+- On December 29, 2026 Windows Defender called its app, Homestead.exe, a trojan (Win32/Malgent). We do not know whether that is a false alarm. Read its page and decide for yourself.
 
 ### VI Emotes
 
@@ -402,10 +420,42 @@ Sit down, F6.
 - Where it goes: The VODKA folder: mods.
 - Settings: SitKey F6, UseController 0, ShowNativePrompt 0.
 
-## 6. Our small changes
+### VIbrant
+
+Brighter police lights and sirens.
+
+- Author: Proper
+- Page: https://github.com/properrrr/VIbrant
+- Version we use: 0.15.7
+- Where it goes: The mod's own readme says so.
+- Its code is GPL-3.0, but its page says that the makers of its siren recordings are not known and that they are not under that licence. So it comes from its page.
+
+### Auto Indicators
+
+Turn signals by themselves.
+
+- Author: LoronsoDev
+- Page: https://github.com/LoronsoDev/gta6-vise-mods
+- Version we use: 1.0.2
+- Where it goes: The mod's own readme says so.
+- It may be shared, but it is not in the setup we play right now, so it was not tried with this pack.
+
+### Spotify for GTA VI
+
+Spotify as a radio station.
+
+- Author: MenfaMAN
+- Page: https://github.com/MenfaMAN/gta-vi-spotify-radio
+- Version we use: 0.2.0
+- Where it goes: The mod's own readme says so.
+- We play with a build of it that we changed (number pad keys, bass for the subwoofer). That one is not handed out yet, so this is its author's own. Spotify's player and your login are yours to add: sign in yourself.
+
+## 7. Our small changes
 
 Press **Add our small changes** once the mods are in. It changes only the files of a version it knows, and **Uninstall** takes the changes out again.
 
+- **VISE 1.2.0:** no script data inside the story save (settings)
+- **VISE 1.2.0 menu:** its menu on Home, because Insert belongs to Valoria Weather (settings)
 - **Subwoofer++ (MTX) 1.5.1:** Spotify plays through the box, muffled sound from outside, a trunk lid that rattles, a new menu (only if the installer you have carries it)
 - **EatMe 1.0.0:** eating from the wheel (only if the installer you have carries it)
 - **Tuned Exhaust 2.1.1:** our changes (only if the installer you have carries it)
@@ -416,7 +466,7 @@ Press **Add our small changes** once the mods are in. It changes only the files 
 - **Muzzle Blast 1.2:** less smoke in front of the sight (settings)
 - **Sit Anywhere 5.3-ground:** keyboard only (settings)
 
-## 7. Leonida Outfitters, last
+## 8. Leonida Outfitters, last
 
 ### Leonida Outfitters (Wardrobe Studio)
 
@@ -431,7 +481,7 @@ Press **Add our small changes** once the mods are in. It changes only the files 
 
 ## If something is wrong
 
-1. Installer, **Check my files**.
+1. Installer, **Verify**.
 2. Take the last mod out that you put in.
 3. `vise.log` in the VODKA folder and `mods\ViceHook.log` say what failed.
 

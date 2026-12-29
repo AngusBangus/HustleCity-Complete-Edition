@@ -1,6 +1,6 @@
 # Test plan
 
-The C# and the PowerShell were written on a machine without Windows and have **never been compiled or run**. Expect small build errors first. Game and launcher closed. Stop at the first surprise.
+Game and launcher closed. Stop at the first surprise.
 
 ## The backup first
 
@@ -18,13 +18,13 @@ The C# and the PowerShell were written on a machine without Windows and have **n
    - Truekeys: are all its files in the game folder called `truekeys*`? If not, name them in `gameFiles`.
    - HustleCity's wheel opens VISE on Home and Kerosene on F4 in this edition (`edit` in `pack.json`).
 5. Build. Read `manifest.json`. Unpack a part and search it for names yourself, too.
-6. **A clean setup:** a new folder with VODKA from its own page and nothing else, and an empty folder as the game folder.
+6. **A clean setup:** a new folder with VODKA and VISE from their own pages and nothing else, and an empty folder as the game folder.
    ```
    $p = Start-Process .\HustleCity-Complete-Edition.exe "/install /vodka C:\t\VODKA /game C:\t\game /log C:\t\1.txt" -Wait -PassThru; $p.ExitCode
    $p = Start-Process .\HustleCity-Complete-Edition.exe "/check /vodka C:\t\VODKA /game C:\t\game /log C:\t\2.txt" -Wait -PassThru; $p.ExitCode
    ```
-   Both 0.
-7. **The window:** From their authors (every page opens, "There?" is right), Check, change an `.ini` and delete a `.dll`, Install again: the `.dll` comes back, the `.ini` stays.
+   Both 0. Once more without VISE: the second one is 1 and names VISE.
+7. **The window:** Get the other mods (every page opens, "There?" is right), Verify, change an `.ini` and delete a `.dll`, Install again: the `.dll` comes back, the `.ini` stays.
 8. **In the game,** with a spare save: VISE on Home, Kerosene on F4, wheel, phone, slide, sit, sirens, street names, snow, and every key in docs/KEYS.md that belongs to a packed mod. No `[ERROR]` in `vise.log`.
 9. **Linked mods:** put in two from their pages, then Add our small changes: only the known version is changed.
 10. **Uninstall** while one file is held open: it is named, the rest goes. Close it, once more: only `_backups` and files the game wrote are left.

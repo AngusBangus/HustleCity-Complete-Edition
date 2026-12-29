@@ -1,5 +1,5 @@
 {
-  "about": "What may be in the pack: only mods whose licence clearly allows passing them on (docs/MODS.md). Everything else is in links.json. 'files' go in only when they are byte for byte in the author's own download, 'ifTheirs' the same but silently skipped when not, 'changed' are files we changed, 'edit' is a text in one of those or in our own files that is different in this edition, 'notices' are texts that have to go along, 'source' is the zip in originals\\source with the files 'sourceHas' in it, 'settings' are the author's defaults with our values, 'licenceFile' names the licence text when it is not called LICENSE, 'keep' names what the game's own file is renamed to when ours takes its place. * stays inside a folder, ** goes through folders, a leading / means the top.",
+  "about": "What may be in the pack: only mods whose licence clearly allows passing them on (docs/MODS.md). Everything else is in links.json. 'files' go in only when they are byte for byte in the author's own download, 'ifTheirs' the same but silently skipped when not, 'changed' are files we changed, 'edit' is a text in one of those or in our own files that is different in this edition ('is' word for word, or 'like' as a pattern that has to fit 'times' times), 'licenceSays' is how that text has to begin when the licence is not plain MIT or GPL, 'credit' is a credit its author wants where people can see it before they download, 'without' are files of our own release that stay out of this edition, 'notOurs' is what must never be in here, wherever it comes from, 'notices' are texts that have to go along, 'source' is the zip in originals\\source with the files 'sourceHas' in it, 'settings' are the author's defaults with our values, 'licenceFile' names the licence text when it is not called LICENSE, 'keep' names what the game's own file is renamed to when ours takes its place. * stays inside a folder, ** goes through folders, a leading / means the top.",
   "edition": "HustleCity Complete Edition",
   "gameBuild": "1.0.2.1",
   "gameExe": "game_scarlett_master.exe",
@@ -59,49 +59,35 @@
     "plugins/spotify_radio/soloist/",
     "scripts/.data/"
   ],
-  "mods": [
+  "notOurs": [
     {
-      "id": "vise",
-      "name": "VISE",
-      "author": "letilav0",
-      "url": "https://github.com/letilav0/VISE",
-      "version": "1.2.0",
-      "licence": "MIT",
-      "proof": "licenses/VISE.txt in its bundle",
-      "licenceFile": "VISE-Runner-Bundle-1.2.0-windows-x64/licenses/VISE.txt",
-      "what": "Loads scripts and half of the mods",
-      "look": [
-        "vodka/vise_core.dll"
-      ],
+      "what": "VISE",
+      "why": "Windows Defender calls plugins/vise-vfs.asi of VISE 1.2.0 Trojan:Win32/Cloxer (seen on December 29, 2026). Whether that is a false alarm is not known. Until it is cleared, no file of VISE goes into anything we hand out, not in a source zip either.",
       "files": [
-        "/vise_core.dll",
-        "/xinput1_4.dll",
-        "/vise-bundle.json",
-        "plugins/vise-luau.asi",
-        "plugins/vise-menu.asi",
-        "plugins/vise-textures.asi",
-        "plugins/vise-vfs.asi",
-        "plugins/locales/*",
-        "profiles/*.json",
-        "tools/*"
-      ],
-      "ifTheirs": [
-        "scripts/lib/*",
-        "mods/README.txt",
-        "mods/stream/README.txt"
-      ],
-      "ours": [
-        {
-          "path": "vise.ini",
-          "file": "vise.ini"
-        },
-        {
-          "path": "plugins/vise-menu-settings.json",
-          "file": "vise-menu-settings.json"
-        }
-      ],
-      "note": "VISE brings its own keyboard plugin, vise-mnk. It is left out, because Truekeys does the keys."
+        "vise_core.dll",
+        "vise-*.asi",
+        "xinput1_4.dll",
+        "vise-bundle.json",
+        "vise-manage.*",
+        "VISE-*.zip",
+        "Install-VISE.*",
+        "Vise-Manager*",
+        "profiles/1.0.2.1.json",
+        "profiles/natives*.json",
+        "ui_kit*.luau",
+        "game_ui*.luau",
+        "vise_helpers.luau"
+      ]
     },
+    {
+      "what": "The Homestead app",
+      "why": "Windows Defender calls Homestead.exe Trojan:Win32/Malgent (seen on December 29, 2026). Whether that is a false alarm is not known. Homestead is only linked anyway.",
+      "files": [
+        "Homestead.exe"
+      ]
+    }
+  ],
+  "mods": [
     {
       "id": "vicehook",
       "name": "ViceHook",
@@ -122,6 +108,9 @@
           "path": "mods/ViceHook.ini",
           "file": "ViceHook.ini"
         }
+      ],
+      "notices": [
+        "NOTICE.md"
       ]
     },
     {
@@ -159,6 +148,9 @@
         "LICENSE",
         "crates/runtime/Cargo.toml",
         "config/truekeys.ini"
+      ],
+      "notices": [
+        "THIRD-PARTY.md"
       ]
     },
     {
@@ -178,6 +170,10 @@
       ],
       "ifTheirs": [
         "plugins/Kerosene/**"
+      ],
+      "notices": [
+        "licenses/THIRD-PARTY.txt",
+        "licenses/ViceHook-NOTICE.md"
       ]
     },
     {
@@ -204,6 +200,21 @@
           "is": "kerosene_key = 0,",
           "becomes": "kerosene_key = 0x73,"
         }
+      ],
+      "ours": [
+        {
+          "path": "plugins/vise-menu-settings.json",
+          "file": "vise-menu-settings.json"
+        }
+      ],
+      "without": [
+        {
+          "files": [
+            "scripts/drug_ring.wav",
+            "scripts/drug_sounds/*"
+          ],
+          "why": "Three phone sounds that came with VICEHUSTLING. They are switched off, and who recorded them is not known."
+        }
       ]
     },
     {
@@ -223,32 +234,6 @@
         "mods/textures/outfit_bag/*"
       ],
       "note": "The script itself comes changed with HustleCity."
-    },
-    {
-      "id": "vibrant",
-      "name": "VIbrant",
-      "author": "Proper",
-      "url": "https://github.com/properrrr/VIbrant",
-      "version": "0.15.7",
-      "licence": "GPL-3.0",
-      "proof": "its project page",
-      "what": "Brighter police lights and sirens",
-      "look": [
-        "vodka/plugins/VIbrant.asi"
-      ],
-      "files": [
-        "plugins/VIbrant.asi"
-      ],
-      "ifTheirs": [
-        "plugins/VIbrant-Sirens/**"
-      ],
-      "settings": [
-        {
-          "path": "plugins/VIbrant.ini"
-        }
-      ],
-      "source": "vibrant-0.15.7.zip",
-      "sourceHas": []
     },
     {
       "id": "fireratefix",
@@ -383,7 +368,18 @@
         }
       ],
       "source": "modmee-0.42.4.zip",
-      "sourceHas": []
+      "sourceHas": [],
+      "notices": [
+        "Licenses/NOTICE.md",
+        "Licenses/NOTICE-Z-ROX.md",
+        "Licenses/NOTICE-worldsmith.md",
+        "Licenses/NOTICE-vicecitystudio.md",
+        "Licenses/NOTICE-vicepeds.md",
+        "Licenses/NOTICE-furrvi-viceped.md",
+        "Licenses/NOTICE-villain-wear.md",
+        "Licenses/NOTICE-wardrobe.md"
+      ],
+      "credit": "Modmee Character Editor, built on the research and data of KLVS and Z-ROX and on worldsmith by worldsmithh"
     },
     {
       "id": "hatmask",
@@ -403,28 +399,6 @@
       "settings": [
         {
           "path": "mods/hat_mask_combo.toml"
-        }
-      ]
-    },
-    {
-      "id": "autoindicators",
-      "name": "Auto Indicators",
-      "author": "LoronsoDev",
-      "url": "https://github.com/LoronsoDev/gta6-vise-mods",
-      "version": "1.0.2",
-      "licence": "MIT",
-      "proof": "its project page",
-      "what": "Turn signals by themselves",
-      "note": "If you already have it, your copy may be an older build than the author's current release.",
-      "look": [
-        "vodka/plugins/AutoIndicators.asi"
-      ],
-      "files": [
-        "plugins/AutoIndicators.asi"
-      ],
-      "settings": [
-        {
-          "path": "plugins/AutoIndicators/AutoIndicators.ini"
         }
       ]
     },
@@ -456,8 +430,8 @@
       "author": "SIEMIPIER",
       "url": "https://github.com/SIEMIPIER/Bank-Heist-Mod",
       "version": "1.1.0",
-      "licence": "MIT",
-      "proof": "LICENSE.txt in its download",
+      "licence": "Bank Heist Mod License: free to share, with a public credit",
+      "proof": "LICENSE.txt in its download, read on December 29, 2026. Up to 1.0.6 it was MIT",
       "what": "Rob the bank vaults",
       "look": [
         "vodka/scripts/bhm.luau"
@@ -482,35 +456,19 @@
       "edit": [
         {
           "path": "scripts/bhm.luau",
-          "is": "Changed for Angus's own game (2026-12-28): no object is asked for",
-          "becomes": "Changed in the HustleCity edition (2026-12-28): no object is asked for"
-        },
-        {
-          "path": "scripts/bhm.luau",
-          "is": "Changed for Angus's own game (2026-12-28): the buttons shown",
-          "becomes": "Changed in the HustleCity edition (2026-12-28): the buttons shown"
-        },
-        {
-          "path": "scripts/bhm.luau",
-          "is": "Changed for Angus's own game (2026-12-28): no `place` of another bank",
-          "becomes": "Changed in the HustleCity edition (2026-12-28): no `place` of another bank"
+          "like": "Changed for \\w+'s own game (?=\\()",
+          "times": "3",
+          "becomes": "Changed in the HustleCity edition "
         },
         {
           "path": "scripts/lib/bhm_heist.luau",
-          "is": "Changed for Angus's own game (2026-12-28): connected is not used",
-          "becomes": "Changed in the HustleCity edition (2026-12-28): connected is not used"
-        },
-        {
-          "path": "scripts/lib/bhm_heist.luau",
-          "is": "Changed for Angus's own game (2026-12-28, Bank Heist Mod by SIEMIPIER)",
-          "becomes": "Changed in the HustleCity edition (2026-12-28, Bank Heist Mod by SIEMIPIER)"
-        },
-        {
-          "path": "scripts/lib/bhm_heist.luau",
-          "is": "Changed for Angus's own game (2026-12-28): somebody the player holds",
-          "becomes": "Changed in the HustleCity edition (2026-12-28): somebody the player holds"
+          "like": "Changed for \\w+'s own game (?=\\()",
+          "times": "3",
+          "becomes": "Changed in the HustleCity edition "
         }
-      ]
+      ],
+      "licenceSays": "Bank Heist Mod License",
+      "credit": "Bank Heist Mod by SIEMIPIER, https://github.com/SIEMIPIER/Bank-Heist-Mod, changed by us"
     },
     {
       "id": "valoriaweather",
@@ -540,50 +498,9 @@
       ],
       "note": "VODKA has a weather fix of its own. With this mod: launcher, Settings, Game, Fixes, Rain fix off.",
       "source": "valoriaweather-0.4.4.zip",
-      "sourceHas": []
-    },
-    {
-      "id": "spotify",
-      "name": "Spotify for GTA VI",
-      "author": "MenfaMAN",
-      "url": "https://github.com/MenfaMAN/gta-vi-spotify-radio",
-      "version": "0.2.0",
-      "licence": "AGPL-3.0",
-      "proof": "its LICENSE",
-      "what": "Spotify as a radio station",
-      "look": [
-        "vodka/plugins/spotify_radio.asi"
-      ],
-      "changed": [
-        "plugins/spotify_radio.asi"
-      ],
-      "changes": "Number pad keys in the radio menu, only your own playlists, bass and rattle for the subwoofer. Our source is beside the parts",
-      "settings": [
-        {
-          "path": "plugins/spotify_radio.ini",
-          "set": {
-            "play_pause": "P",
-            "back": "Comma",
-            "forward": "Period",
-            "previous": "PageUp",
-            "next": "PageDown",
-            "volume_down": "LeftBracket",
-            "volume_up": "RightBracket",
-            "panel": "Home",
-            "tune_in": "F12",
-            "debug": "no"
-          },
-          "add": "# HustleCity edition: these work only while the radio menu is held open on the station (Num Lock on).\nmenu_up = Num8\nmenu_down = Num2\nmenu_take = Num6\nmenu_back = Num4\nmenu_pause = Num5\nmenu_previous = Num7\nmenu_next = Num9\nmenu_volume_down = NumMinus\nmenu_volume_up = NumPlus"
-        }
-      ],
-      "note": "Spotify's own player is not in the pack. The mod's Settings page in the game and its author's readme say how to add it. Sign in yourself.",
-      "source": "spotify-0.2.0-hustlecity-hc13.zip",
-      "sourceHas": [
-        "HUSTLECITY-CHANGES.md",
-        "plugin/Cargo.lock",
-        "plugin/src/trunk.rs",
-        "plugin/src/boombox.rs",
-        "LICENSE"
+      "sourceHas": [],
+      "notices": [
+        "THIRD-PARTY.txt"
       ]
     },
     {
@@ -608,6 +525,11 @@
             "map_dots": "0"
           }
         }
+      ],
+      "notices": [
+        "sdk/NOTICE-ViceHook.md",
+        "sdk/LICENSE-ViceHook",
+        "sdk/kerosene/LICENSE"
       ]
     },
     {

@@ -45,6 +45,33 @@ seen = names | {l['name'] for l in links['links']}
 lost = [k for k in rows if not any(k in s.lower() or s.lower().split(' (')[0] in k for s in seen) and k not in ('- the rivals who remember you', 'the rivals who remember you', 'the police stops', 'the police dog', 'the outfit bag', 'hustlecity speedo', 'vodka-carpacks')]
 check(not lost, 'every mod of MODS.md is packed or linked %s' % lost)
 
+# 1b. what must not be handed out by us, and what is missing without it
+link = {l['name']: l for l in links['links']}
+stay = [p for n in pack['notOurs'] for p in n['files']]
+for p in ['vise_core.dll', 'plugins/vise-vfs.asi', 'plugins/vise-luau.asi', 'plugins/vise-mnk.asi', 'xinput1_4.dll', 'vise-bundle.json', 'VISE-Runner-Bundle-1.2.0-windows-x64.zip', 'x/bin/vise-vfs.asi', 'app/Homestead.exe']:
+    check(fits(stay, p), 'never handed out: ' + p)
+    can = [m['id'] for m in pack['mods'] if fits(m.get('files', []) + m.get('changed', []) + m.get('ifTheirs', []) + m.get('gameFiles', []), p)]
+    check(not can, 'no mod in the pack asks for it: %s %s' % (p, can))
+check(not any('vise' in m['id'] or m['name'] == 'VISE' for m in pack['mods']), 'VISE is not in the pack')
+check([l['name'] for l in links['links'] if l['needed']] == ['VODKA', 'VISE'], 'VODKA and VISE are needed, in that order')
+v = link['VISE']
+check(v['version'] in v['url'] and v['url'].startswith('https://github.com/letilav0/VISE/') and v['versionIn'] and 'vodka/plugins/vise-vfs.asi' in v['parts'], "VISE: its author's page, the version, and whether it is whole")
+for l in links['links']: check(all(p.startswith(('vodka/', 'game/')) for p in l['look'] + l.get('parts', []) + [c['file'] for c in l.get('clash', [])]), 'looks only into the two folders: ' + l['name'])
+out = {n: rd(n) for n in ('../README.md', '../docs/SETUP.md', '../docs/MODS.md', '../docs/START-HERE.md', '../docs/CREDITS.md', 'RELEASE-NOTES.md', 'pack.json', 'links.json', 'changes.json', 'make_files_zip.py', 'src/Window.cs', 'src/Core.cs')}
+off = re.compile(r'(turn|switch|shut|disable|deactivate|pause)\w*\b[^.\n]{0,40}\b(defender|antivirus|anti-virus|protection|smartscreen|scanner)|(defender|antivirus|protection|smartscreen)\b[^.\n]{0,20}\b(off|disabled)\b|\bexclu(sion|de)|\bwhitelist|allow on device', re.I)
+for n, t in out.items(): check(not off.search(t), 'nobody is told to switch protection off or to make an exception: %s %s' % (n, off.search(t)))
+for t in ('Turn Windows Defender off', 'add an exclusion', 'switch your antivirus off first'): check(bool(off.search(t)), 'that test would see: ' + t)
+
+# 1c. everybody in the pack is named where people see it before they download
+notes = rd('RELEASE-NOTES.md')
+for m in pack['mods']:
+    check(m['name'] in notes and m['author'] in notes and m['version'] in notes and m['url'] in notes, 'on the release page with author and link: ' + m['name'])
+    if m['id'] != 'hustlecity': check(row({'outfit-bag': 'the outfit bag'}.get(m['id'], m['name'])) is not None, 'in MODS.md: ' + m['name'])
+heist = 'Bank Heist Mod by SIEMIPIER'
+for n in ('../README.md', '../docs/SETUP.md', '../docs/CREDITS.md', 'RELEASE-NOTES.md', 'make_files_zip.py'):
+    check(heist in out[n] and 'https://github.com/SIEMIPIER/Bank-Heist-Mod' in out[n], 'the public credit its licence asks for: ' + n)
+check('sylvester' in notes and 'CC BY-NC 4.0' in notes, 'VICEHUSTLING is named on the release page')
+
 # 2. nothing personal can be named
 private = ['scripts/.data/drug_empire.json', 'scripts/lib/.data/x.json', 'vise.storage.json', 'plugins/spotify_radio/auth.json', 'plugins/spotify_radio/session.json',
     'plugins/spotify_radio/credentials/blob', 'plugins/spotify_radio/dump1.bin', 'plugins/spotify_radio/soloist/data/credentials/api_key', 'plugins/spotify_radio/soloist/client_id.txt',
@@ -89,7 +116,7 @@ check(sorted((c['section'], c['was'], c['becomes']) for c in name_changes.draft(
 check(all(c['why'] == '' for c in name_changes.draft(theirs, mine)), 'keys: every reason still has to be written')
 
 # 5. guide, and code nobody can compile here
-check(subprocess.run([sys.executable, '-I', os.path.join(up, 'make_setup.py'), '--check']).returncode == 0, 'docs/SETUP.md fits the lists')
+check(subprocess.run([sys.executable, '-I', os.path.join(up, 'make_setup.py'), '--check']).returncode == 0, 'docs/SETUP.md and RELEASE-NOTES.md fit the lists')
 for name in sorted(os.listdir(os.path.join(up, 'src'))):
     raw = open(os.path.join(up, 'src', name), 'rb').read()
     check(all(c < 128 for c in raw), name + ': plain ASCII')

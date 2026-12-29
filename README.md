@@ -10,6 +10,8 @@
 
 This edition is only possible because other people made their mods and share them. HustleCity is built on **VICEHUSTLING by sylvester**. VODKA by **skuza** and many others runs the game, **letilav0**'s VISE and **Ethan Aldrich**'s ViceHook load the mods, **FiveNine**'s Truekeys does the keys, and Kerosene is by **ACDevkit**. Everybody else is in the [credits](docs/CREDITS.md). If you like a mod, visit its page and tell its author.
 
+**Bank Heist Mod by SIEMIPIER**, https://github.com/SIEMIPIER/Bank-Heist-Mod, is in the pack, changed by us.
+
 **Your mod is here and you want it out, or your name is wrong?** Open an issue and we put it right.
 
 ## What you get
@@ -21,7 +23,7 @@ This edition is only possible because other people made their mods and share the
 | **[A guide](docs/SETUP.md)** | From an empty folder to the whole edition, step by step |
 | **[The keys](docs/KEYS.md)** | Every key, so that no two mods fight over one |
 
-Not in it: the game, VODKA, anybody's saves.
+Not in it: the game, VODKA, VISE, anybody's saves. VODKA and VISE come from their authors, [first of all](docs/SETUP.md).
 
 ## What to expect
 
@@ -29,7 +31,7 @@ It is a beta, put together by players. It is made for game build 1.0.2.1, keyboa
 
 The installer is not signed, so Windows warns about it. [SETUP](docs/SETUP.md) says how to check what you downloaded.
 
-**There is no release yet.** The installer is [ready to be built](installer/README.md) and comes once the build is stable.
+**There is no release yet.** The [installer](installer/README.md) is built and tried on empty folders. It comes once the build is stable.
 
 ## HustleCity
 

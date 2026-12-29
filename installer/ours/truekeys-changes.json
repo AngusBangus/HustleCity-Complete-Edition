@@ -107,7 +107,7 @@
       "section": "vehicle",
       "was": "",
       "becomes": "Backslash = hold:key:L tap(950-1200):CINEMATIC_CAM short:CINEMATIC_CAM_EXIT short:key:Down",
-      "why": "Cinematic view in a car: hold the backslash key 1.5 s to go in, tap it to come out again (Angus asked for a hold in and a way out)."
+      "why": "Cinematic view in a car: hold the backslash key 1.5 s to go in, tap it to come out again (a hold to go in and a way out)."
     },
     {
       "section": "vehicle",
@@ -131,7 +131,7 @@
       "section": "radio : -",
       "was": "",
       "becomes": "Space = tap:HUD_QUICK_SELECT_QUICK_USE_RDOWN",
-      "why": "While the radio menu is held, Space switches the station on and off, like the left mouse button (Angus, 2026-12-26). Once the menu is closed Space is the handbrake again."
+      "why": "While the radio menu is held, Space switches the station on and off, like the left mouse button. Once the menu is closed Space is the handbrake again."
     },
     {
       "section": "radio : -",

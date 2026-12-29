@@ -16,6 +16,38 @@
       ]
     },
     {
+      "name": "VISE",
+      "author": "letilav0",
+      "what": "Loads HustleCity and half of the other mods. Without it nothing of this works",
+      "url": "https://github.com/letilav0/VISE/releases/tag/v1.2.0",
+      "version": "1.2.0",
+      "where": "Unpack VISE-Runner-Bundle-1.2.0-windows-x64.zip from that page into a folder of its own and start its Install-VISE.cmd for the VODKA folder. Do this before the pack goes in.",
+      "settings": "When it asks which menu you want, take 1, VISE Menu: Kerosene is in our pack. Our two settings for it, the menu on Home and no script data inside the story save, come with \"Add our small changes\".",
+      "note": "Not in the pack: on December 29, 2026 Windows Defender called one of its files, plugins\\vise-vfs.asi, a trojan (Win32/Cloxer). We do not know whether that is a false alarm. Read what its author says on that page and decide for yourself. Leave your protection on; if it takes the file away, VISE does not work, and its author is the one to ask.",
+      "needed": true,
+      "look": [
+        "vodka/vise_core.dll"
+      ],
+      "parts": [
+        "vodka/xinput1_4.dll",
+        "vodka/plugins/vise-luau.asi",
+        "vodka/plugins/vise-menu.asi",
+        "vodka/plugins/vise-textures.asi",
+        "vodka/plugins/vise-vfs.asi"
+      ],
+      "versionIn": "vodka/vise-bundle.json",
+      "clash": [
+        {
+          "file": "vodka/plugins/vise-mnk.asi",
+          "what": "VISE's own keyboard plugin is in: plugins\\vise-mnk.asi. Truekeys does the keys here, and both at once fight over F2, I, J, K and L. Move that file into the folder plugins\\.disabled."
+        },
+        {
+          "file": "vodka/ViceHook.dll",
+          "what": "VISE put a ViceHook.dll of its own beside vodka.exe. The pack brings ViceHook in the folder mods, and we play without the second one. Move it into a folder of your own."
+        }
+      ]
+    },
+    {
       "name": ".NET 10 Desktop Runtime, x64",
       "author": "Microsoft",
       "what": "The subwoofer needs it",
@@ -63,7 +95,7 @@
       "version": "0.4.0",
       "where": "The mod's own readme says so.",
       "settings": "",
-      "note": "",
+      "note": "On December 29, 2026 Windows Defender called its app, Homestead.exe, a trojan (Win32/Malgent). We do not know whether that is a false alarm. Read its page and decide for yourself.",
       "needed": false,
       "look": [
         "vodka/mods/homestead.dll"
@@ -483,6 +515,48 @@
       "needed": false,
       "look": [
         "vodka/mods/SitAnywhere.asi"
+      ]
+    },
+    {
+      "name": "VIbrant",
+      "author": "Proper",
+      "what": "Brighter police lights and sirens",
+      "url": "https://github.com/properrrr/VIbrant",
+      "version": "0.15.7",
+      "where": "The mod's own readme says so.",
+      "settings": "",
+      "note": "Its code is GPL-3.0, but its page says that the makers of its siren recordings are not known and that they are not under that licence. So it comes from its page.",
+      "needed": false,
+      "look": [
+        "vodka/plugins/VIbrant.asi"
+      ]
+    },
+    {
+      "name": "Auto Indicators",
+      "author": "LoronsoDev",
+      "what": "Turn signals by themselves",
+      "url": "https://github.com/LoronsoDev/gta6-vise-mods",
+      "version": "1.0.2",
+      "where": "The mod's own readme says so.",
+      "settings": "",
+      "note": "It may be shared, but it is not in the setup we play right now, so it was not tried with this pack.",
+      "needed": false,
+      "look": [
+        "vodka/plugins/AutoIndicators.asi"
+      ]
+    },
+    {
+      "name": "Spotify for GTA VI",
+      "author": "MenfaMAN",
+      "what": "Spotify as a radio station",
+      "url": "https://github.com/MenfaMAN/gta-vi-spotify-radio",
+      "version": "0.2.0",
+      "where": "The mod's own readme says so.",
+      "settings": "",
+      "note": "We play with a build of it that we changed (number pad keys, bass for the subwoofer). That one is not handed out yet, so this is its author's own. Spotify's player and your login are yours to add: sign in yourself.",
+      "needed": false,
+      "look": [
+        "vodka/plugins/spotify_radio.asi"
       ]
     }
   ]
