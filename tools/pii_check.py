@@ -97,20 +97,21 @@ PRIVATE_LINKS = re.compile(
     r"(?i)\b(docs\.google\.com/(spreadsheets|document|presentation|forms)/[^\s\"'<>)]+"
     r"|drive\.google\.com/[^\s\"'<>)]+|dropbox\.com/(s|sh|scl)/[^\s\"'<>)]+|1drv\.ms/[^\s\"'<>)]+|onedrive\.live\.com/[^\s\"'<>)]+"
     r"|we\.tl/[^\s\"'<>)]+|wetransfer\.com/downloads/[^\s\"'<>)]+|discord\.gg/[^\s\"'<>)]+|discord\.com/invite/[^\s\"'<>)]+"
-    r"|pastebin\.com/[^\s\"'<>)]+|localhost(:\d+)?/[^\s\"'<>)]*|127\.0\.0\.1(:\d+)?"
-    r"|mailto:[^\s\"'<>)]+)")
+    r"|pastebin\.com/[^\s\"'<>)]+|mailto:[^\s\"'<>)]+)")
 UNC_PATH = re.compile(r"(?<![\\\w])\\\\[A-Za-z0-9_.\-]{2,}\\[A-Za-z0-9_.$\-]+")
-USER_PATH = re.compile(r"(?i)(?:[a-z]:[\\/]+|[\\/])users[\\/]+([^\\/\s\"'<>|:*?]+)|/home/([a-z0-9_][a-z0-9_\-]{1,30})(?![a-z0-9_\-])|%USERPROFILE%|%LOCALAPPDATA%\\(?!larp\\data)|/c/Users/([^/\s\"']+)")
-USER_PATH_BYTES = re.compile(rb"(?i)users[\\/]+([^\\/\x00-\x20\"'<>|:*?]{1,64})")
-USER_PATH_WIDE = re.compile(rb"(?i)u\x00s\x00e\x00r\x00s\x00[\\/]\x00((?:[^\\/\x00\"'<>|:*?]\x00){1,64})")
-ABS_PATH = re.compile(r"(?<![A-Za-z0-9])([A-Za-z]:\\(?!Windows\\|Program Files)[^\s\"'<>|*?;,)]{1,80})")
+# a user folder: C:\Users\x, \Users\x, /c/Users/x, /Users/x (macOS), /home/x. Not "/users/me" in a web address.
+USER_PATH = re.compile(r"(?i)(?:[a-z]:[\\/]+|(?<![a-z0-9/:.])[\\/])users[\\/]+([^\\/\s\"'<>|:*?]+)|/home/([a-z0-9_][a-z0-9_\-]{1,30})(?![a-z0-9_\-])|/c/Users/([^/\s\"']+)")
+USER_PATH_BYTES = re.compile(rb"(?i)(?:[a-z]:[\\/]+|(?<![a-z0-9/:.])\\)users[\\/]+([^\\/\x00-\x20\"'<>|:*?]{1,64})")
+USER_PATH_WIDE = re.compile(rb"(?i)(?:[a-z]\x00:\x00[\\/]\x00|\\\x00)u\x00s\x00e\x00r\x00s\x00[\\/]\x00((?:[^\\/\x00\"'<>|:*?]\x00){1,64})")
+ABS_PATH = re.compile(r"(?<![A-Za-z0-9])([A-Za-z]:\\+(?!Windows\\|Program Files)[^\s\"'<>|*?;,)]{1,80})")
 IPV4 = re.compile(r"(?<![\w.\-])((?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})(?![\w.\-])")
 VERSION_WORDS = re.compile(r"(?i)(version|build|v\.?\s*$|release|vodka|vise|game|\.0\.|[0-9]\.[0-9]\.[0-9]\.[0-9])")
 MAC = re.compile(r"(?<![0-9A-Fa-f:\-])([0-9A-Fa-f]{2}(?:[:-])[0-9A-Fa-f]{2}(?:(?:[:-])[0-9A-Fa-f]{2}){4})(?![0-9A-Fa-f:\-])")
 LAN_HOST = re.compile(r"\b((?:DESKTOP|LAPTOP|WIN|PC|MSEDGEWIN10|DESKTOP)-[A-Z0-9]{5,10})\b")
 PDB_PATH = re.compile(rb"[A-Za-z]:\\[\x20-\x7e]{3,250}?\.pdb")
 EMAIL = re.compile(r"(?i)\b([a-z0-9._%+\-]+)@([a-z0-9.\-]+\.[a-z]{2,})\b")
-EMAIL_BYTES = re.compile(rb"(?i)\b([a-z0-9._%+\-]{1,64})@([a-z0-9.\-]{1,120}\.[a-z]{2,})\b")
+# in a program: two letters at least on each side, a lower-case ending: random bytes make `j@N.jB`, nobody's address
+EMAIL_BYTES = re.compile(rb"\b([a-zA-Z0-9._%+\-]{2,64})@([a-zA-Z0-9\-]{2,63}(?:\.[a-zA-Z0-9\-]{1,63})*\.[a-z]{2,10})\b")
 WORD_PARTS = re.compile(r"[a-z0-9]+")
 
 
@@ -161,17 +162,37 @@ class Patterns:
         if not self.items:
             raise SystemExit("the patterns file holds no pattern")
         # whole words: not glued to a letter or digit on either side (a car named "...name..." is not a hit)
-        alts = "|".join(re.escape(w) for _, w in sorted(self.items, key=lambda i: -len(i[1])))
-        self.text_re = re.compile(r"(?<![a-z0-9])(" + alts + r")(?![a-z0-9])", re.I)
-        self.bytes_re = re.compile(rb"(?<![a-z0-9])(" + alts.encode("latin-1", "replace") + rb")(?![a-z0-9])", re.I)
-        wide = "|".join(re.escape(w.encode("utf-16-le").decode("latin-1")) for _, w in sorted(self.items, key=lambda i: -len(i[1])))
-        self.wide_re = re.compile(rb"(?<![a-z0-9]\x00)(" + wide.encode("latin-1") + rb")(?![a-z0-9]\x00)", re.I)
+        self.words = [w for _, w in sorted(self.items, key=lambda i: -len(i[1]))]
+        self.text_re = re.compile(r"(?<![a-z0-9])(" + "|".join(re.escape(w) for w in self.words) + r")(?![a-z0-9])", re.I)
+        self.word_bytes = [(w, w.encode("latin-1", "replace"), w.encode("utf-16-le")) for w in self.words]
+        self.cache = {}
         # a word listed twice (a user name that is also in the names list) keeps its more telling kind
         self.kind_of = {w: k for k, w in sorted(self.items, key=lambda i: i[0] == "name", reverse=True)}
         self.user_folders = {w for k, w in self.items if k == "user"}
 
     def kind(self, word):
         return self.kind_of.get(word.lower(), "name")
+
+    def bytes_re_of(self, low):
+        """A whole-word regex over the words that are in these (lower-cased) bytes at all, or None."""
+        present = tuple(w for w, plain, _ in self.word_bytes if plain in low)
+        if not present:
+            return None
+        key = ("plain", present)
+        if key not in self.cache:
+            alts = b"|".join(re.escape(w.encode("latin-1", "replace")) for w in present)
+            self.cache[key] = re.compile(rb"(?<![a-z0-9])(" + alts + rb")(?![a-z0-9])", re.I)
+        return self.cache[key]
+
+    def wide_re_of(self, low):
+        present = tuple(w for w, _, wide in self.word_bytes if wide in low)
+        if not present:
+            return None
+        key = ("wide", present)
+        if key not in self.cache:
+            alts = b"|".join(re.escape(w.encode("utf-16-le")) for w in present)
+            self.cache[key] = re.compile(rb"(?<![a-z0-9]\x00)(" + alts + rb")(?![a-z0-9]\x00)", re.I)
+        return self.cache[key]
 
     def allowed(self, line):
         return any(a.search(line) for a in self.allow)
@@ -207,78 +228,93 @@ class Report:
 # ---- text ----
 
 def scan_text(rep, where, text, ext):
-    low_all = text.lower()
-    lines = text.split("\n")
-    for i, line in enumerate(lines, 1):
-        low = line.lower()
-        for m in rep.p.text_re.finditer(line):
-            w = m.group(1)
-            k = rep.p.kind(w)
-            rep.hit(where, i, k, ("<user>" if k == "user" else masked_word(w)) + " (%d chars)" % len(w))
-        for m in EMAIL.finditer(line):
+    # Every pattern runs once over the whole text (a loop over the lines is twenty times slower on big files);
+    # the line of a hit comes from the position of the line breaks.
+    import bisect
+    low = text.lower()
+    breaks = [m.start() for m in re.finditer("\n", text)]
+
+    def line_of(pos):
+        return bisect.bisect_right(breaks, pos - 1) + 1 if pos else 1
+
+    for m in rep.p.text_re.finditer(text):
+        w = m.group(1)
+        k = rep.p.kind(w)
+        rep.hit(where, line_of(m.start()), k, ("<user>" if k == "user" else masked_word(w)) + " (%d chars)" % len(w))
+    if "@" in text:
+        for m in EMAIL.finditer(text):
             if m.group(2).lower().endswith((".example", "example.com", "example.org")) or m.group(0).lower() in rep.p.kind_of:
                 continue                # listed e-mails are reported above, by their kind
-            rep.hit(where, i, "email", masked_email(m.group(1), m.group(2)))
-        for m in USER_PATH.finditer(line):
-            rep.hit(where, i, "user path", mask_user_paths(m.group(0)))
-        for m in PRIVATE_LINKS.finditer(line):
-            rep.hit(where, i, "private link", rep.mask_path(m.group(0).split("/")[0]) + "/...")
-        for m in UNC_PATH.finditer(line):
-            rep.hit(where, i, "network path", masked_word(m.group(0)[2:].split("\\")[0]))
-        for m in IPV4.finditer(line):
-            ip = m.group(1)
-            parts = [int(x) for x in ip.split(".")]
-            if max(parts) < 10 or ip in ("0.0.0.0", "255.255.255.255", "255.255.255.0"):
-                continue             # 1.0.2.1 is a version, 8.8.8.8 is nobody's
-            if VERSION_WORDS.search(line[max(0, m.start() - 16): m.start()]):
-                continue
-            rep.hit(where, i, "ip address", ip.split(".")[0] + ".*.*.*")
-        for m in MAC.finditer(line):
-            rep.hit(where, i, "mac address", m.group(1)[:5] + ":**:**:**:**")
-        for m in LAN_HOST.finditer(line):
-            rep.hit(where, i, "pc name", masked_word(m.group(1)))
-        for kind, rx, words in SECRETS:
-            if not any(w in low for w in words):
-                continue
-            for m in rx.finditer(line):
-                rep.hit(where, i, "login: " + kind, masked_word(m.group(0).strip()[:12]))
-        if ext in SETTINGS_EXT:
-            for m in ABS_PATH.finditer(line):
-                rep.hit(where, i, "absolute path", rep.mask_path(m.group(1)))
-    if "private key" in low_all:
-        for m in SECRETS[3][1].finditer(text):
-            rep.hit(where, text.count("\n", 0, m.start()) + 1, "login: private key", "-----BEGIN ... PRIVATE KEY-----")
+            rep.hit(where, line_of(m.start()), "email", masked_email(m.group(1), m.group(2)))
+    if "users" in low or "/home/" in low:
+        for m in USER_PATH.finditer(text):
+            rep.hit(where, line_of(m.start()), "user path", mask_user_paths(m.group(0)))
+    if any(w in low for w in ("google.com", "dropbox", "1drv", "onedrive", "we.tl", "wetransfer", "discord", "pastebin", "mailto:")):
+        for m in PRIVATE_LINKS.finditer(text):
+            rep.hit(where, line_of(m.start()), "private link", rep.mask_path(m.group(0).split("/")[0]) + "/...")
+    if "\\\\" in text:
+        for m in UNC_PATH.finditer(text):
+            rep.hit(where, line_of(m.start()), "network path", masked_word(m.group(0)[2:].split("\\")[0]))
+    for m in IPV4.finditer(text):
+        ip = m.group(1)
+        parts = [int(x) for x in ip.split(".")]
+        if max(parts) < 10 or parts[0] == 127 or ip in ("0.0.0.0", "255.255.255.255", "255.255.255.0"):
+            continue             # 1.0.2.1 is a version, 8.8.8.8 is nobody's, 127.x is this PC talking to itself
+        before = text[max(0, m.start() - 16): m.start()].rsplit("\n", 1)[-1]
+        if VERSION_WORDS.search(before):
+            continue
+        rep.hit(where, line_of(m.start()), "ip address", ip.split(".")[0] + ".*.*.*")
+    for m in MAC.finditer(text):
+        rep.hit(where, line_of(m.start()), "mac address", m.group(1)[:5] + ":**:**:**:**")
+    for m in LAN_HOST.finditer(text):
+        rep.hit(where, line_of(m.start()), "pc name", masked_word(m.group(1)))
+    for kind, rx, words in SECRETS:
+        if not any(w in low for w in words):
+            continue
+        for m in rx.finditer(text):
+            what = "-----BEGIN ... PRIVATE KEY-----" if kind == "private key" else masked_word(m.group(0).strip()[:12])
+            rep.hit(where, line_of(m.start()), "login: " + kind, what)
+    if ext in SETTINGS_EXT and ":\\" in text:
+        for m in ABS_PATH.finditer(text):
+            rep.hit(where, line_of(m.start()), "absolute path", rep.mask_path(m.group(1)))
 
 
 # ---- programs and other binary files ----
 
 def scan_bytes(rep, where, data, offset=0):
+    # A regex over many megabytes of a program is slow; a plain `in` is fast. So every pattern is only run when its
+    # letters are in the file at all.
     low = data.lower()
-    for m in rep.p.bytes_re.finditer(data):
-        w = m.group(1).decode("latin-1")
-        k = rep.p.kind(w)
-        rep.hit(where, "@0x%x" % (offset + m.start()), k + " in a program", ("<user>" if k == "user" else masked_word(w)))
-    for m in rep.p.wide_re.finditer(data):
-        w = m.group(1).decode("utf-16-le", "replace")
-        k = rep.p.kind(w)
-        rep.hit(where, "@0x%x" % (offset + m.start()), k + " in a program (UTF-16)", ("<user>" if k == "user" else masked_word(w)))
-    for m in USER_PATH_BYTES.finditer(data):
-        rep.hit(where, "@0x%x" % (offset + m.start()), "user path in a program", "Users\\<user>")
-    for m in USER_PATH_WIDE.finditer(data):
-        rep.hit(where, "@0x%x" % (offset + m.start()), "user path in a program (UTF-16)", "Users\\<user>")
-    for m in PDB_PATH.finditer(data):
-        rep.hit(where, "@0x%x" % (offset + m.start()), "pdb path", rep.mask_path(m.group(0).decode("latin-1")))
-    for m in EMAIL_BYTES.finditer(data):
-        dom = m.group(2).decode("latin-1")
-        if dom.lower().endswith((".example", "example.com", "example.org")) or dom.lower() in ("w3.org", "openxmlformats.org", "schemas.microsoft.com"):
+    for word_re, wide in ((rep.p.bytes_re_of(low), False), (rep.p.wide_re_of(low), True)):
+        if word_re is None:
             continue
-        if m.group(0).decode("latin-1").lower() in rep.p.kind_of:
-            continue
-        rep.hit(where, "@0x%x" % (offset + m.start()), "email in a program", masked_email(m.group(1).decode("latin-1"), dom))
-    text = data.decode("latin-1")
+        for m in word_re.finditer(data):
+            w = m.group(1).decode("utf-16-le" if wide else "latin-1", "replace")
+            k = rep.p.kind(w)
+            rep.hit(where, "@0x%x" % (offset + m.start()), k + (" in a program (UTF-16)" if wide else " in a program"), ("<user>" if k == "user" else masked_word(w)))
+    if b"users" in low:
+        for m in USER_PATH_BYTES.finditer(data):
+            rep.hit(where, "@0x%x" % (offset + m.start()), "user path in a program", "Users\\<user>")
+    if b"u\x00s\x00e\x00r\x00s\x00" in low:
+        for m in USER_PATH_WIDE.finditer(data):
+            rep.hit(where, "@0x%x" % (offset + m.start()), "user path in a program (UTF-16)", "Users\\<user>")
+    if b".pdb" in low:
+        for m in PDB_PATH.finditer(data):
+            rep.hit(where, "@0x%x" % (offset + m.start()), "pdb path", rep.mask_path(m.group(0).decode("latin-1")))
+    if b"@" in data:
+        for m in EMAIL_BYTES.finditer(data):
+            dom = m.group(2).decode("latin-1")
+            if dom.lower().endswith((".example", "example.com", "example.org")) or dom.lower() in ("w3.org", "openxmlformats.org", "schemas.microsoft.com"):
+                continue
+            if m.group(0).decode("latin-1").lower() in rep.p.kind_of:
+                continue
+            rep.hit(where, "@0x%x" % (offset + m.start()), "email in a program", masked_email(m.group(1).decode("latin-1"), dom))
+    text = None
     for kind, rx, words in SECRETS[:8]:
         if not any(w.encode() in low for w in words):
             continue
+        if text is None:
+            text = data.decode("latin-1")
         for m in rx.finditer(text):
             rep.hit(where, "@0x%x" % (offset + m.start()), "login: " + kind, masked_word(m.group(0).strip()[:12]))
 
