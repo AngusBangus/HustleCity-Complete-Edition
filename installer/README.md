@@ -48,4 +48,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File installer\build.ps1 -Vodka <
 | `patches/` | The patches as `make_patch.py` made them, for a build without the originals. Make them again when our version changes |
 | `local-backup/` | [A full backup of your own setup](local-backup/README.md), for your own PC |
 | `tests/` | `python3 tests/test_lists.py` and `test_journal.py`, on any system. `selftest.ps1`: the engine, no window. `trial.py <exe> <new folder>`: the built exe in made-up folders, no window |
-| `../.github/workflows/windows.yml` | All of it on a Windows machine of GitHub's at every push, with the window clicked through and pictures of it. A tag `try/<release>` runs the real download of that release there, with a virus scan |
+| `../.github/workflows/windows.yml` | All of it on a Windows machine of GitHub's at every push, with the window clicked through and pictures of it. A tag `try/<release>` runs the real download of that release there, with a virus scan; `gh workflow run windows.yml -f release=<release>` does it again without a new tag |

@@ -2,12 +2,20 @@
 # code: at every push. pack: the real download of a release (a draft too), put in, checked and taken out. Start it with a tag:
 #   git tag try/v0.2.1.1-no-snow && git push origin try/v0.2.1.1-no-snow      (the name after try/ is the release's)
 # There are two versions, no-snow and snow, each a release of its own with the version in its file names: one tag for each.
+# Once more for the same release, after its files were replaced, without a new tag:
+#   gh workflow run windows.yml --ref main -f release=v0.2.1.1-no-snow
 name: windows
 on:
   push:
     branches: ["**"]
     tags: ["try/**"]
     paths: ["installer/**", "tools/**", "docs/**", "art/**", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "The release to try, by its tag, as in v0.2.1.1-no-snow"
+        required: true
+        type: string
 permissions:
   contents: read
 jobs:
@@ -30,20 +38,21 @@ jobs:
         if: always()
         with: { name: window-pictures, path: pictures, retention-days: 14 }
   pack:
-    if: startsWith(github.ref, 'refs/tags/try/')
+    if: startsWith(github.ref, 'refs/tags/try/') || github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     timeout-minutes: 30
     permissions:
       contents: write       # a draft can only be read with this
     env:
       GH_TOKEN: ${{ github.token }}
+      RELEASE: ${{ inputs.release }}
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
       - name: Download it and compare the sums
         shell: bash
         run: |
-          TAG="${GITHUB_REF_NAME#try/}"; mkdir pack && gh release download "$TAG" --dir pack && cd pack && ls -l && sha256sum -c SHA256SUMS.txt
+          TAG="${RELEASE:-${GITHUB_REF_NAME#try/}}"; echo "Release: $TAG"; mkdir pack && gh release download "$TAG" --dir pack && cd pack && ls -l && sha256sum -c SHA256SUMS.txt
           test "$(ls HustleCity-Complete-Edition-*.exe | wc -l)" = 1 && test "$(ls HustleCity-Complete-Edition-*-files.zip | wc -l)" = 1
       - name: Windows Defender looks at every file
         run: |
