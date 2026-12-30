@@ -65,6 +65,7 @@ namespace CompleteEdition
                 Changing();
                 Needing();
                 Launching();
+                Counting();
                 Local();
             }
             catch (Exception e) { Console.WriteLine("FAIL  " + e); failed++; }
@@ -370,6 +371,44 @@ namespace CompleteEdition
             Is(Vodka.Start(now) == now + "\\vodka-continued-launcher.exe" && Vodka.Start(old) == old + "\\vodka-launcher.exe", "the game is started through the launcher, which has the player's settings");
             Is(Vodka.Start(both) == both + "\\vodka-continued.exe" && Vodka.Start(none) == null, "without a launcher the program itself, Continued first; nothing there: nothing");
             Is(Vodka.Find(new string[] { none, old, now }) == now && Vodka.Find(new string[] { none, old }) == old && Vodka.Find(new string[] { none }) == "", "of two folders it offers Continued");
+        }
+
+        // More scripts than vise.ini allows and VISE loads none: said before anything goes in. The numbers are those of VISE's own source.
+        static void Counting()
+        {
+            Is(Vise.MaxScripts("") == 64 && Vise.MaxScripts("[vise]\nx = 1") == 64, "no max_scripts in vise.ini: VISE's own 64");
+            Is(Vise.MaxScripts("[ LUAU ]\r\nMax_Scripts = 32 ; note\r\n") == 32 && Vise.MaxScripts("max_scripts=5") == 5 && Vise.MaxScripts("[vise]\nmax_scripts=6") == 6, "read as VISE reads it: no matter the case, with a note, above all sections, under [vise]");
+            Is(Vise.MaxScripts("[scripts]\nmax_scripts = 9") == 64 && Vise.MaxScripts("[luau]\n; max_scripts = 9\nmax_scripts = many") == 64, "another section, a note or a word instead of a number does not count");
+            Is(Vise.MaxScripts("[luau]\nmax_scripts = 0") == 1 && Vise.MaxScripts("[luau]\nmax_scripts = 999") == 256 && Vise.MaxScripts("[luau]\nmax_scripts = 99999999999999999999999") == 256, "never below 1, never above 256");
+
+            string v = top + "\\count\\vodka", g = top + "\\count\\game", ini = v + "\\vise.ini";
+            Put(v + "\\vodka.exe", "x");
+            Directory.CreateDirectory(g);
+            Put(v + "\\scripts\\one.luau", "x"); Put(v + "\\scripts\\Two.luau", "x");
+            Put(v + "\\scripts\\lib\\part.luau", "x"); Put(v + "\\scripts\\off.luau.disabled", "x"); Put(v + "\\scripts\\sound.wav", "x");
+            Put(v + "\\scripts\\huge.luau", new string('x', 256 * 1024 + 1));
+            Put(ini, "[luau]\r\nmax_scripts = 3\r\n");
+            Manifest m = Manifest.Read("{" + Head + ",\"files\":[],\"parts\":[],\"links\":[],\"changes\":[]}");
+            foreach (string p in new string[] { "scripts/two.luau", "scripts/three.luau", "scripts/four.luau", "scripts/lib/more.luau", "mods/no.luau" })
+                m.Files.Add(new FileItem { Root = "vodka", Path = p, Mod = "P", Sha = "", Size = 1, Part = "" });
+            Setup s = new Setup(m, top, v, g);
+            string before = Picture(v), said = string.Join("\n", s.InstallProblems().ToArray());
+            Is(s.InstallProblems().Count == 1 && said.IndexOf(" 4 ") >= 0 && said.IndexOf(" 3") >= 0 && said.IndexOf(ini) >= 0 && said.IndexOf("max_scripts") >= 0, "too many scripts: both numbers and the file to change are named; one there already counts once, parts, disabled and too large ones do not");
+            Is(Throws(delegate { s.Install(); }) == said && Picture(v) == before, "and nothing goes in, vise.ini stays as it is");
+            Is(s.Problems().Count == 0, "our small changes add no script, so they are not held up");
+            Put(ini, "[luau]\r\nmax_scripts = 4\r\n");
+            Is(s.InstallProblems().Count == 0, "exactly as many as allowed: go");
+            Put(ini, "[luau]\r\nmax_scripts = 3\r\nmax_source_bytes = 1048576\r\n");
+            Is(string.Join("\n", s.InstallProblems().ToArray()).IndexOf(" 5 ") >= 0, "a larger size allowed in vise.ini: the large one counts too");
+            File.Delete(ini);
+            Is(s.InstallProblems().Count == 0, "without a vise.ini VISE takes 64");
+            Put(v + "\\scripts\\vise.ini", "[luau]\r\nmax_scripts = 3\r\n");
+            Is(s.InstallProblems().Count == 1, "a vise.ini in the scripts folder counts when there is none above it");
+            for (int i = 0; i < 260; i++) Put(v + "\\scripts\\n" + i + ".luau", "x");
+            said = string.Join("\n", s.InstallProblems().ToArray());
+            Is(said.IndexOf(" 264 ") >= 0 && said.IndexOf("at least 8") >= 0, "more than VISE can ever load: says how many have to go");
+            m.Local = true;
+            Is(new Setup(m, top, v, g).InstallProblems().Count == 0, "a backup is put back whole, with its own vise.ini");
         }
 
         // A mod everything needs, from its author: missing, not whole, another version, something in the way.

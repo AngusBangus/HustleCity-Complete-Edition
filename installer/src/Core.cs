@@ -388,6 +388,40 @@ namespace CompleteEdition
         }
     }
 
+    // How many scripts VISE takes. Read from vise.ini the way VISE 1.2.0's own source does it (plugins/luau: luau_config.cpp, directory_watch.cpp).
+    public static class Vise
+    {
+        public const int MostScripts = 256;
+
+        public static int MaxScripts(string ini) { return Number(ini, "max_scripts", 64, 1, MostScripts); }
+        public static int MaxSource(string ini) { return Number(ini, "max_source_bytes", 256 << 10, 4 << 10, 1024 << 10); }
+
+        // Keys count above all sections and under [vise] and [luau]; the last one wins; a value that is no number is passed over.
+        static int Number(string ini, string key, int usual, int least, int most)
+        {
+            int n = usual;
+            bool ours = true;
+            foreach (string raw in ini.Split('\n'))
+            {
+                int note = raw.IndexOfAny(new char[] { '#', ';' });
+                string line = (note < 0 ? raw : raw.Substring(0, note)).Trim();
+                if (line.StartsWith("["))
+                {
+                    string section = line.EndsWith("]") ? line.Substring(1, line.Length - 2).Trim().ToLowerInvariant() : "";
+                    ours = section == "vise" || section == "luau";
+                    continue;
+                }
+                int eq = line.IndexOf('=');
+                if (!ours || eq < 0 || line.Substring(0, eq).Trim().ToLowerInvariant() != key) continue;
+                string value = line.Substring(eq + 1).Trim();
+                if (!Regex.IsMatch(value, "^[0-9]+$")) continue;
+                long big;
+                n = !long.TryParse(value, out big) || big > most ? most : big < least ? least : (int)big;
+            }
+            return n;
+        }
+    }
+
     // Our changes to a text file somebody else wrote.
     public static class Change
     {
@@ -596,6 +630,39 @@ namespace CompleteEdition
             }
             if (l.Count == 0) { l.AddRange(OtherFolders()); l.AddRange(OtherTool(false)); }
             if (l.Count == 0) l.AddRange(MissingOriginals());
+            return l;
+        }
+
+        // Before files go in, also: would VISE still load the scripts? Our small changes add none, so they are not held up by this.
+        public List<string> InstallProblems()
+        {
+            List<string> l = Problems();
+            if (l.Count == 0 && !m.Local) l.AddRange(TooManyScripts());      // a backup is put back whole, with its own vise.ini
+            return l;
+        }
+
+        // Above max_scripts VISE loads none of the scripts at its start, the player's own included.
+        // It counts the .luau files right in the scripts folder, without links and without files over its size limit.
+        List<string> TooManyScripts()
+        {
+            List<string> l = new List<string>();
+            string folder = Path.Combine(roots["vodka"], "scripts"), ini = Path.Combine(roots["vodka"], "vise.ini");
+            if (!File.Exists(ini) && File.Exists(Path.Combine(folder, "vise.ini"))) ini = Path.Combine(folder, "vise.ini");
+            string settings = File.Exists(ini) ? File.ReadAllText(ini) : "";
+            int most = Vise.MaxScripts(settings), size = Vise.MaxSource(settings);
+
+            HashSet<string> names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (Directory.Exists(folder))
+                foreach (FileInfo f in new DirectoryInfo(folder).GetFiles())
+                    if (f.Extension == ".luau" && f.Length <= size && (f.Attributes & FileAttributes.ReparsePoint) == 0) names.Add(f.Name);
+            foreach (FileItem f in m.Files)
+                if (f.Root == "vodka" && Same(Path.GetDirectoryName(f.Path), "scripts") && Path.GetExtension(f.Path) == ".luau" && f.Size <= size) names.Add(Path.GetFileName(f.Path));
+            if (names.Count <= most) return l;
+
+            string todo = names.Count > Vise.MostScripts
+                ? "VISE never takes more than " + Vise.MostScripts + ": move at least " + (names.Count - Vise.MostScripts) + " scripts you do not need out of " + folder + "."
+                : "In " + ini + ", under [luau], set max_scripts to " + names.Count + " or more (" + Vise.MostScripts + " at most).";
+            l.Add("Nothing was put in: with this pack there would be " + names.Count + " scripts, and VISE is set to take " + most + ". Above that it loads none of them at the start, yours included. " + todo + " Then click Install again.");
             return l;
         }
 
@@ -811,7 +878,7 @@ namespace CompleteEdition
         // Returns how many files went in. Everything is unpacked and checked before the first file in the folders moves.
         public int Install()
         {
-            Stop(Problems());
+            Stop(InstallProblems());
             FinishBroken();
             for (int i = 0; i < m.Parts.Count; i++)
             {

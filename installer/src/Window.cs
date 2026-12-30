@@ -742,7 +742,7 @@ namespace CompleteEdition
             try
             {
                 Setup s = Make();
-                List<string> bad = s.Problems();
+                List<string> bad = s.InstallProblems();
                 if (bad.Count > 0) { InTheWay(bad); return; }
                 overNewer = false;
                 List<string> notes = s.Notes();
