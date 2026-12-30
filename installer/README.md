@@ -43,4 +43,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -File installer\build.ps1 -Vodka <
 | `make_files_zip.py` | The same files as one plain zip, for people who do not want an .exe |
 | `make_patch.py` | Makes a patch that holds only our text |
 | `local-backup/` | [A full backup of your own setup](local-backup/README.md), for your own PC |
-| `tests/` | `python3 tests/test_lists.py` and `test_journal.py`, on any system |
+| `tests/` | `python3 tests/test_lists.py` and `test_journal.py`, on any system. `selftest.ps1`: the engine, no window. `trial.py <exe> <new folder>`: the built exe in made-up folders, no window |
+| `../.github/workflows/windows.yml` | All of it on a Windows machine of GitHub's at every push, with the window clicked through and pictures of it. A tag `try/<release>` runs the real download of that release there, with a virus scan |

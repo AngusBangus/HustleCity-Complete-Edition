@@ -44,6 +44,14 @@ namespace CompleteEdition
 
         static void Nothing(int p) { }
 
+        // The small made-up pack by itself, for the test of the window (tests/WindowTest.cs): the parts are in <folder>\out.
+        public static Manifest Pack(string folder)
+        {
+            top = folder;
+            Directory.CreateDirectory(top + "\\out");
+            return Building();
+        }
+
         public static int Main()
         {
             top = Path.Combine(Path.GetTempPath(), "hc-selftest-" + Guid.NewGuid().ToString("N"));

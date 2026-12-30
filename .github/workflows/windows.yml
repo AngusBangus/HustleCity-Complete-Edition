@@ -1,0 +1,74 @@
+# Everything about the installer that needs Windows, on a machine of GitHub's: nothing opens on anybody's own PC.
+# code: at every push. pack: the real download of a release (a draft too), put in, checked and taken out. Start it with a tag:
+#   git tag try/v0.2.1-2 && git push origin try/v0.2.1-2      (the name after try/ is the release's)
+name: windows
+on:
+  push:
+    branches: ["**"]
+    tags: ["try/**"]
+    paths: ["installer/**", "tools/**", "docs/**", "art/**", ".github/workflows/windows.yml"]
+permissions:
+  contents: read
+jobs:
+  code:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lists, journal and the search for personal things
+        shell: bash
+        run: |
+          python -I installer/tests/test_lists.py | grep -v '^ok' ; test ${PIPESTATUS[0]} = 0
+          python -I installer/tests/test_journal.py
+          python -I tools/tests/test_pii_check.py
+      - name: The engine, in made-up folders
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File installer\tests\selftest.ps1; exit $LASTEXITCODE
+      - name: The window, clicked through
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File installer\tests\window.ps1 -Pictures pictures; exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: window-pictures, path: pictures, retention-days: 14 }
+  pack:
+    if: startsWith(github.ref, 'refs/tags/try/')
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write       # a draft can only be read with this
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Download it and compare the sums
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME#try/}"; mkdir pack && gh release download "$TAG" --dir pack && cd pack && ls -l && sha256sum -c SHA256SUMS.txt
+      - name: Windows Defender looks at every file
+        run: |
+          $mp = (Get-ChildItem "$env:ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe" -ErrorAction SilentlyContinue | Sort-Object FullName | Select-Object -Last 1).FullName
+          if (-not $mp) { $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" }
+          & $mp -SignatureUpdate | Select-Object -Last 2
+          Expand-Archive pack\HustleCity-Complete-Edition-*-files.zip seen
+          foreach ($f in 'pack', 'seen') {
+            & $mp -Scan -ScanType 3 -File (Resolve-Path $f).Path -DisableRemediation | Tee-Object -Variable said
+            if ($LASTEXITCODE -ne 0) { Write-Host "::error::Defender on ${f}: exit $LASTEXITCODE"; exit 1 }
+          }
+      - name: In, checked, broken, mended, out (VODKA Continued)
+        run: python installer\tests\trial.py pack\HustleCity-Complete-Edition.exe trial-continued
+      - name: The same with the original VODKA
+        run: python installer\tests\trial.py pack\HustleCity-Complete-Edition.exe trial-original vodka.exe
+      - name: The program opens its window
+        run: |
+          $p = Start-Process pack\HustleCity-Complete-Edition.exe -PassThru
+          for ($i = 0; $i -lt 40 -and -not $p.MainWindowTitle; $i++) { Start-Sleep -Milliseconds 500; $p.Refresh(); if ($p.HasExited) { throw "It ended by itself: $($p.ExitCode)" } }
+          "Window: '$($p.MainWindowTitle)'"
+          if ($p.MainWindowTitle -notlike 'HustleCity Complete Edition*') { throw 'no window of ours' }
+          Start-Sleep 2
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $s = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object Drawing.Bitmap $s.Width, $s.Height
+          [Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $b.Size); $b.Save("$pwd\screen.png")
+          if (-not $p.CloseMainWindow() -or -not $p.WaitForExit(10000)) { throw 'it does not close' }
+          "Closed, exit $($p.ExitCode)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pack-screen, path: screen.png, retention-days: 14 }
