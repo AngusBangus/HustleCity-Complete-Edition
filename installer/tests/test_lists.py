@@ -76,6 +76,15 @@ check(all(w in s['note'] for w in ('20 of 52', 'VirusTotal', 'December 30, 2026'
 check(not off.search(s['note']) and not off.search(s.get('where', '') + s.get('settings', '')), 'Sprint Indoors: the link tells nobody to switch protection off')
 for n in ('../README.md', 'RELEASE-NOTES.md', 'RELEASE-NOTES-SNOW.md'): check('Sprint Indoors and Hotel Fast Travel is no longer in the download:** 20 of 52 virus scanners flag its file. It is linked instead.' in out[n], 'said where people read it before they download: ' + n)
 
+# 1b3. A controller: said before the download, with the way to play without Truekeys, the file the installer kept, and what is lost. Only what is proven about the scanners.
+keep = next(m for m in pack['mods'] if m['id'] == 'truekeys')['keep']
+check(keep == {'/amd_fidelityfx_loader_xbox.dll': 'amd_fidelityfx_loader_xbox_original.dll'}, "the game's own loader is kept under the name the controller text gives")
+for n in ('../README.md', 'RELEASE-NOTES.md', 'RELEASE-NOTES-SNOW.md'):
+    t = out[n]
+    check('# Playing with a controller\n' in t and all(w in t for w in ('2. Delete `amd_fidelityfx_loader_xbox.dll`', '3. Rename `amd_fidelityfx_loader_xbox_original.dll` to `amd_fidelityfx_loader_xbox.dll`', 'Never delete it', '**What you lose:**', 'Enabled = 0  # truekeys; before:', '**Verify** names that one file as changed', '**Install** puts Truekeys back', 'only in part', 'with the game and the launcher closed')), 'a controller: how to play without Truekeys, and what is lost: ' + n)
+    check('Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false.' in t and 'Leave your protection on' in t and 'false positive' not in t.lower() and 'safe' not in t.split('**What virus scanners say.**')[1].split('\n')[0].lower(), 'the scanners: what was seen, and nothing called safe: ' + n)
+for n in ('../docs/SETUP.md', '../docs/SETUP-SNOW.md'): check('Playing with a controller' not in out[n], 'the guide is the one inside the built installer until the next build: ' + n)
+
 # 1c. everybody in the pack is named where people see it before they download
 # Two versions from one list: the mods of snowOnly are packed in the snow version only, so they are named as packed in its texts only.
 snow_only = pack.get('snowOnly', [])

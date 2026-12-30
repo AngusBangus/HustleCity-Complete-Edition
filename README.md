@@ -10,6 +10,12 @@
 
 HustleCity turns GTA VI into a drug empire you build from a phone and a few grams. This collection puts it together with 14 other mods (15 in the snow version), with keys and settings that fit together. It goes in with one installer, and comes out again the same way.
 
+<!-- scanners: made by installer/make_setup.py -->
+**Sprint Indoors and Hotel Fast Travel is no longer in the download:** 20 of 52 virus scanners flag its file. It is linked instead.
+
+**What virus scanners say.** On December 30, 2026 we looked up every program file of the mods in the download on VirusTotal. Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false. The installer's own `.exe` is new with every build and was not looked up. Leave your protection on; if it names a file, stop and tell us.
+<!-- /scanners -->
+
 ## Two versions
 
 - **No snow**: the normal one. Its files have `no-snow` in their names.
@@ -67,8 +73,6 @@ This collection is only possible because other people made their mods and share 
 
 **35 more mods are only linked,** because they may not be passed on or we could not find out. You get them from their authors' own pages, and all of them are optional. [SETUP](docs/SETUP.md) has the list, and the installer opens the pages for you.
 
-**Sprint Indoors and Hotel Fast Travel is no longer in the download:** 20 of 52 virus scanners flag its file. It is linked instead. Its author says that antivirus programs flag it, and publishes the source; we do not know whether the alarm is false.
-
 Everybody else whose work is in here: [credits](docs/CREDITS.md). If you like a mod, visit its page and tell its author.
 
 **Your mod is here and you want it out, or your name is wrong?** Open an issue and we put it right.
@@ -88,5 +92,30 @@ Every key, with those of the other mods: [KEYS](docs/KEYS.md).
 **With a controller** HustleCity works only in part, and nobody has tried 0.2.1.1 with one yet. The map shows what its files say.
 
 <p align="center"><a href="docs/KEYS.md#controller"><img src="art/controller.png" alt="Controller map: what works in 0.2.1.1" width="100%"></a></p>
+
+<!-- controller: made by installer/make_setup.py -->
+### Playing with a controller
+
+Truekeys sets the keys of this edition. It lets a controller through only while keyboard and mouse are left alone and the game is the window in front. Any key, mouse button or move of the mouse gives the game back to the keyboard, and the controller does nothing until you take it up again. That is how Truekeys 0.6.3 works, not a fault of your controller.
+
+**To keep Truekeys and use the controller:** keep the game in front, take your hands off keyboard and mouse, press a button or push a stick all the way, and wait half a second.
+
+**To play without Truekeys,** with the game and the launcher closed:
+
+1. Open the game folder, the one with `game_scarlett_master.exe`.
+2. Delete `amd_fidelityfx_loader_xbox.dll`. That file is Truekeys.
+3. Rename `amd_fidelityfx_loader_xbox_original.dll` to `amd_fidelityfx_loader_xbox.dll`. That is the game's own file, which the installer kept. Never delete it.
+4. Start the game. Truekeys no longer starts with it.
+
+`truekeys.ini` has no line that does the same. `host_pad = keep` is no way round: its author says that the buttons then lose actions.
+
+**What you lose:** the keyboard keys of this edition are set through Truekeys. Without it the game's own controls apply, and keys in [KEYS](https://github.com/AngusBangus/HustleCity-Complete-Edition/blob/main/docs/KEYS.md) that come from `truekeys.ini` no longer fit.
+
+**Keyboard and mouse without Truekeys:** our guide had you turn VODKA's own keyboard bindings off, and Truekeys does the same by itself: it writes `Enabled = 0  # truekeys; before: ...` into VODKA's `bindings.ini`. Taken out this way, it does not put that back. With a controller alone you do not need it. For keyboard and mouse, turn VODKA's own keyboard bindings on again in the launcher's settings, or set that line back to what stands after `before:`.
+
+**The installer afterwards:** **Verify** names that one file as changed. **Install** puts Truekeys back. **Uninstall** works as before.
+
+HustleCity itself works with a controller only in part: [the controller map](https://github.com/AngusBangus/HustleCity-Complete-Edition/blob/main/docs/KEYS.md#controller) shows what. We are working on it. Nobody here has tried this with a controller in the game yet: it is read from Truekeys' source and its README.
+<!-- /controller -->
 
 <sub>Fan-made. Not made or endorsed by Rockstar Games or Take-Two Interactive. Each mod keeps its own licence; HustleCity is CC BY-NC 4.0, so never sell any of this.</sub>

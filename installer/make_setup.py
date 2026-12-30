@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes the guide and the release page from pack.json, links.json and changes.json, so that they and the installer say the same: docs/SETUP.md and
 installer/RELEASE-NOTES.md for the version without snow, docs/SETUP-SNOW.md and installer/RELEASE-NOTES-SNOW.md for the one with it. The mods of
-'snowOnly' in pack.json are the only difference, as in build.ps1. --check only compares."""
+'snowOnly' in pack.json are the only difference, as in build.ps1. Two blocks of README.md, between their marks, are made here too. --check only compares."""
 import json, os, sys
 here = os.path.dirname(os.path.abspath(__file__))
 rd = lambda n: json.load(open(os.path.join(here, n), encoding='utf-8'))
@@ -19,6 +19,26 @@ last = by.pop('Leonida Outfitters (Wardrobe Studio)')
 shaders = '**Keep your foreign shaders.** The launcher has a button **Remove foreign shaders** in **PC Setup**. It also takes out shader files that a mod put into `shader-replace`: that is how we lost Realistic Rain on Glass. If you use such a mod, do not press it. A whole shader pack from another VODKA fork is different: the launcher warns that it can turn the world black, and then the button is right.'
 scripts = '**Many scripts?** VISE only takes as many `.luau` scripts as `max_scripts` under `[luau]` in `vise.ini` allows. With more than that in the folder `scripts` it loads no new ones, and `vise.log` says so. In the source of VISE 1.2.0 the limit is 64 when the file names none, and it can go up to 256; we have not read that of 1.2.1. A `vise.ini` from an older version may still say 32. Close the game before you change it.'
 
+# Said on the front page and on both release pages, in the same words. Not in the guide yet: the guide is also SETUP.txt inside the built installer, and it goes in with the next build.
+# The scanners: the owner read VirusTotal for every program file of the mods on December 30, 2026.
+gone = '**Sprint Indoors and Hotel Fast Travel is no longer in the download:** 20 of 52 virus scanners flag its file. It is linked instead.'
+scan = '**What virus scanners say.** On December 30, 2026 we looked up every program file of the mods in the download on VirusTotal. Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false. The installer\'s own `.exe` is new with every build and was not looked up. Leave your protection on; if it names a file, stop and tell us.'
+# The controller: Truekeys 0.6.3, crates/controls/src/device.rs and hooks.rs (QUIET_MS 400, HOST_PAD_FAR 0.5), vodka.rs, and its README ("Controller", "VODKA").
+# Verify, Install and Uninstall after the file swap: tried with the built installer in made-up folders, Dec 30, 2026.
+pad = ['## Playing with a controller', '',
+    'Truekeys sets the keys of this edition. It lets a controller through only while keyboard and mouse are left alone and the game is the window in front. Any key, mouse button or move of the mouse gives the game back to the keyboard, and the controller does nothing until you take it up again. That is how Truekeys 0.6.3 works, not a fault of your controller.', '',
+    '**To keep Truekeys and use the controller:** keep the game in front, take your hands off keyboard and mouse, press a button or push a stick all the way, and wait half a second.', '',
+    '**To play without Truekeys,** with the game and the launcher closed:', '',
+    '1. Open the game folder, the one with `%s`.' % pack['gameExe'],
+    '2. Delete `amd_fidelityfx_loader_xbox.dll`. That file is Truekeys.',
+    '3. Rename `amd_fidelityfx_loader_xbox_original.dll` to `amd_fidelityfx_loader_xbox.dll`. That is the game\'s own file, which the installer kept. Never delete it.',
+    '4. Start the game. Truekeys no longer starts with it.', '',
+    '`truekeys.ini` has no line that does the same. `host_pad = keep` is no way round: its author says that the buttons then lose actions.', '',
+    '**What you lose:** the keyboard keys of this edition are set through Truekeys. Without it the game\'s own controls apply, and keys in [KEYS](https://github.com/AngusBangus/HustleCity-Complete-Edition/blob/main/docs/KEYS.md) that come from `truekeys.ini` no longer fit.', '',
+    '**Keyboard and mouse without Truekeys:** our guide had you turn VODKA\'s own keyboard bindings off, and Truekeys does the same by itself: it writes `Enabled = 0  # truekeys; before: ...` into VODKA\'s `bindings.ini`. Taken out this way, it does not put that back. With a controller alone you do not need it. For keyboard and mouse, turn VODKA\'s own keyboard bindings on again in the launcher\'s settings, or set that line back to what stands after `before:`.', '',
+    '**The installer afterwards:** **Verify** names that one file as changed. **Install** puts Truekeys back. **Uninstall** works as before.', '',
+    'HustleCity itself works with a controller only in part: [the controller map](https://github.com/AngusBangus/HustleCity-Complete-Edition/blob/main/docs/KEYS.md#controller) shows what. We are working on it. Nobody here has tried this with a controller in the game yet: it is read from Truekeys\' source and its README.', '']
+
 def texts(snow):
     """The guide and the release page of one version."""
     name = 'HustleCity-Complete-Edition-' + ('snow' if snow else 'no-snow')
@@ -30,7 +50,6 @@ def texts(snow):
     change = 'To change from one version to the other, press **Uninstall** with the one you have, then install the other.'
     if snow: which = '**This is the version WITH snow.** It has one mod more than the version without: %s (snow and seasons). `Insert` opens its menu, where the amount of snow is set. The same edition without snow has `no-snow` in its file names. Everything else is the same. %s' % (only, change)
     else: which = '**This is the version WITHOUT snow.** The same edition with snow has `snow` in its file names instead of `no-snow`. The snow is one mod, %s. If you want it later, get it from its author\'s page, or take the snow version. Everything else is the same. %s' % (only, change)
-    gone = '**Sprint Indoors and Hotel Fast Travel is no longer in the download:** 20 of 52 virus scanners flag its file. It is linked instead.'
     o = []
     def p(*l): o.extend(l)
     p('# Setting it up', '', 'From nothing to the whole edition. Take your time: the first four steps are enough to play.', '', which, '',
@@ -86,7 +105,7 @@ def texts(snow):
     mine = next(m for m in mods if m['id'] == 'hustlecity')
     o = []
     def p(*l): o.extend(l)
-    p('# %s %s: %s' % (pack['edition'], mine['version'], 'SNOW' if snow else 'NO SNOW'), '', which, '', gone, '',
+    p('# %s %s: %s' % (pack['edition'], mine['version'], 'SNOW' if snow else 'NO SNOW'), '', which, '', gone, '', scan, '',
       'For GTA VI on PC, build %s, with your own copy of the game. Single player only, free. Nothing of the game is in here, and nobody\'s saves.' % pack['gameBuild'], '',
       'A fresh start in one go: HustleCity and the mods whose authors allow passing them on, with keys and settings that fit together.', '',
       '## Get these first', '',
@@ -104,13 +123,24 @@ def texts(snow):
       '- It keeps every file it replaces. One file of the game itself is swapped, the one Truekeys needs; the game\'s own stays beside it under another name.',
       '- **Uninstall** in the same window puts everything back.',
       '- The exe is not signed, so Windows may warn about it. Compare your download with `SHA256SUMS.txt`. Leave your protection on; if it names a file, stop and tell us.', '',
-      '## What is in it, and who made it', '', '| Mod | Version | Author | Licence |', '|---|---|---|---|')
+      *pad, '## What is in it, and who made it', '', '| Mod | Version | Author | Licence |', '|---|---|---|---|')
     for m in mods: p('| %s | %s | %s | %s |' % ('[%s](%s)' % (m['name'], m['url']) if m['url'] else m['name'], m['version'], m['author'], m['licence']))
     p('', *['**%s.**' % m['credit'] for m in thanks if m['id'] == 'bankheist'])
     p('', 'HustleCity is built on **VICEHUSTLING by sylvester** (CC BY-NC 4.0) and has been changed a great deal: never sell it. Everybody else whose work is in it: `licenses\\HustleCity\\CREDITS.txt`. Each mod\'s licence is in the folder `licenses`, the source of the GPL mods in the sources zip, and the files we changed are named in `SETUP.txt`.', '',
       'About %d more mods come from their authors\' own pages, because they may not be passed on or we could not find out. The installer lists them under **Get the other mods**. All of those are optional.' % (len(others) + 1), '',
       'Fan-made. Not made or endorsed by Rockstar Games or Take-Two Interactive.', '')
     return setup, '\n'.join(o)
+
+# The front page: only the two blocks between their marks are made here; the rest of it is written by hand.
+def front(old):
+    for mark, lines in (('scanners', [gone, '', scan]), ('controller', pad[:-1])):
+        a, b = '<!-- %s: made by installer/make_setup.py -->\n' % mark, '\n<!-- /%s -->' % mark
+        if old.count(a) != 1 or old.count(b) != 1: sys.exit('README.md has lost the marks of: ' + mark)
+        old = old[:old.index(a) + len(a)] + '\n'.join(lines).replace('## Playing', '### Playing') + old[old.index(b):]
+    return old
+path = os.path.join(here, '..', 'README.md'); old = open(path, encoding='utf-8').read()
+if '--check' not in sys.argv: open(path, 'w', encoding='utf-8', newline='\n').write(front(old))
+elif front(old) != old: sys.exit('README.md is old: python3 installer/make_setup.py')
 
 for snow in (False, True):
     for name, text in zip(('../docs/SETUP-SNOW.md', 'RELEASE-NOTES-SNOW.md') if snow else ('../docs/SETUP.md', 'RELEASE-NOTES.md'), texts(snow)):
