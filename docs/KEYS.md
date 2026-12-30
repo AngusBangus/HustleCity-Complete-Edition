@@ -117,7 +117,9 @@ Police sirens with VIbrant have no key here: hold `Mouse 5` in a police car and 
 
 <p align="center"><img src="../art/controller.png" alt="Controller map" width="100%"></p>
 
-**HustleCity works with a controller only in part. Read from the files of 0.2.1.1, not tried in the game.** Keyboard or mouse only, in 0.2.1.1: the wheel, moving around in the pack and your files, bandage, fire mode, dealing on and off, questioning a gang man, loading an import.
+The picture is still that of 0.2.1.1. New in 0.2.2 and not in it: the wheel on RB and D-pad down, and the D-pad, A and B in the pack and your files. The tables below are right.
+
+**HustleCity works with a controller only in part. Read from the files of 0.2.2, not tried in the game.** Keyboard or mouse only, in 0.2.2: bandage, fire mode, questioning a gang man, loading an import. Dealing on and off is in the wheel.
 
 The names are those of an Xbox controller. On PlayStation: A is Cross, B Circle, X Square, Y Triangle, LB and RB are L1 and R1, LT and RT are L2 and R2, Menu is Options. HustleCity itself reads Xbox controllers and the DualSense.
 
@@ -125,7 +127,8 @@ The names are those of an Xbox controller. On PlayStation: A is Cross, B Circle,
 
 | Button | What |
 |---|---|
-| `D-pad` | Move, in TRAP and lists |
+| `RB` + `Down` | The wheel: hold RB, press D-pad down, point with the right stick, let go of RB |
+| `D-pad` | Move, in TRAP, the pack, your files and lists |
 | `A` | Pick |
 | `B` | Back |
 | `A` | Placing a table or pot: put it down |

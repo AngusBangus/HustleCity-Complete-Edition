@@ -4,7 +4,7 @@
 
 <p align="center"><b>A mod collection for GTA VI on PC: HustleCity and the mods we play it with</b><br>Single player only. Free.</p>
 
-<p align="center"><b>Download 0.2.1.1: <a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases/tag/v0.2.1.1-no-snow">NO SNOW</a> (the usual one) &nbsp;·&nbsp; <a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases/tag/v0.2.1.1-snow">SNOW</a> (the same, with the winter weather mod)</b></p>
+<p align="center"><b>Download 0.2.2: <a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases/tag/v0.2.2-no-snow">NO SNOW</a> (the usual one) &nbsp;·&nbsp; <a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases/tag/v0.2.2-snow">SNOW</a> (the same, with the winter weather mod)</b></p>
 
 <p align="center"><a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases"><b>Releases</b></a> &nbsp;·&nbsp; <a href="docs/SETUP.md">Set it up</a> &nbsp;·&nbsp; <a href="docs/KEYS.md">Keys</a> &nbsp;·&nbsp; <a href="docs/CREDITS.md">Credits</a> &nbsp;·&nbsp; <a href="docs/MODS.md">All mods</a> &nbsp;·&nbsp; <a href="docs/WHATS-NEXT.md">What comes next</a></p>
 
@@ -13,7 +13,7 @@ HustleCity turns GTA VI into a drug empire you build from a phone and a few gram
 <!-- scanners: made by installer/make_setup.py -->
 **Sprint Indoors and Hotel Fast Travel is no longer in the download:** 20 of 52 virus scanners flag version 1.0.0 and 21 of 63 flag 1.1.0, Microsoft among them. We do not know whether they are right. It is linked instead.
 
-**What virus scanners say.** On December 30, 2026 we looked up every program file of the mods in the download on VirusTotal. Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false. The installer's own `.exe` is new with every build and was not looked up. Leave your protection on; if it names a file, stop and tell us.
+**What virus scanners say.** On December 30, 2026 we looked up every program file of the mods in the download of 0.2.1.1 on VirusTotal. Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false. In 0.2.2 one of those files is new, HustleCity's own `drug-inv.asi`, and has not been looked up; the others are the same files, byte for byte. The installer's own `.exe` is new with every build and was not looked up. Leave your protection on; if it names a file, stop and tell us.
 <!-- /scanners -->
 
 ## Two versions
@@ -53,7 +53,7 @@ This collection is only possible because other people made their mods and share 
 | [ViceHook](https://github.com/0x000NULL/vicehook) | 0.37.0 | Ethan Aldrich (0x000NULL) | MIT |
 | [Truekeys](https://github.com/FiveNine/truekeys) | 0.6.3+hc1 | FiveNine | GPL-3.0 |
 | [Kerosene](https://github.com/ACDevkit/Kerosene) | 0.15.0-alpha | ACDevkit and contributors | MIT |
-| **HustleCity** | 0.2.1.1 | built on VICEHUSTLING by sylvester; CREDITS.txt names everybody | CC-BY-NC-4.0; the traffic stops in it GPL-3.0 |
+| **HustleCity** | 0.2.2 | built on VICEHUSTLING by sylvester; CREDITS.txt names everybody | CC-BY-NC-4.0; the traffic stops in it GPL-3.0 |
 | [Outfit-Bag, the bags and charms](https://github.com/1FalseMemory/Outfit-Bag) | 2.0.0 | 1FalseMemory | MIT |
 | [Fire Rate Fix](https://github.com/kGierek/fire-rate-fix) | 1.0.0 | kGierek (lagman) | GPL-3.0 |
 | [Slide](https://github.com/undefined20m/slide-mod-vi) | 0.36.0 | undefined20m | MIT |
@@ -89,7 +89,7 @@ Start with a phone and a few grams, end up running the city. Customers text you,
 
 Every key, with those of the other mods: [KEYS](docs/KEYS.md).
 
-**With a controller** HustleCity works only in part, and nobody has tried 0.2.1.1 with one yet. The map shows what its files say.
+**With a controller** HustleCity works only in part. New in 0.2.2: the wheel opens with RB held and D-pad down, and the D-pad, A and B work in the pack and your files. Nobody has tried 0.2.2 with a controller in the game yet. The picture is still that of 0.2.1.1; [the tables](docs/KEYS.md#controller) are right.
 
 <p align="center"><a href="docs/KEYS.md#controller"><img src="art/controller.png" alt="Controller map: what works in 0.2.1.1" width="100%"></a></p>
 
@@ -115,7 +115,7 @@ Truekeys sets the keys of this edition. It lets a controller through only while 
 
 **The installer afterwards:** **Verify** names that one file as changed. **Install** puts Truekeys back. **Uninstall** works as before.
 
-HustleCity itself works with a controller only in part: [the controller map](docs/KEYS.md#controller) shows what. We are working on it. Nobody here has tried this with a controller in the game yet: it is read from Truekeys' source and its README.
+HustleCity itself works with a controller only in part: [the controller map](docs/KEYS.md#controller) shows what. New in 0.2.2: the wheel opens with RB held and D-pad down, and the D-pad, A and B work in the pack and your files. We are working on the rest. Nobody here has tried this with a controller in the game yet: it is read from our own code, and from Truekeys' source and its README.
 
 ## Changing keys
 

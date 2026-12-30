@@ -85,7 +85,10 @@ for n in ('../README.md', 'RELEASE-NOTES.md', 'RELEASE-NOTES-SNOW.md'):
     check('Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false.' in t and 'Leave your protection on' in t and 'false positive' not in t.lower() and 'safe' not in t.split('**What virus scanners say.**')[1].split('\n')[0].lower(), 'the scanners: what was seen, and nothing called safe: ' + n)
 for n in ('RELEASE-NOTES.md', 'RELEASE-NOTES-SNOW.md'): check('/HustleCity-Complete-Edition' not in out[n], 'the release page gives no address of the repo, which the build would stop at: ' + n)
 for n in ('../README.md', 'RELEASE-NOTES.md', 'RELEASE-NOTES-SNOW.md'): check(all(w in out[n] for w in ('# Changing keys\n', '`truekeys.ini` in the game folder', 'hc_config.luau', '`key_yes = 0x59` is Y')), 'how to change keys is said: ' + n)
-for n in ('../docs/SETUP.md', '../docs/SETUP-SNOW.md'): check('Playing with a controller' not in out[n], 'the guide is the one inside the built installer until the next build: ' + n)
+for n in ('../docs/SETUP.md', '../docs/SETUP-SNOW.md'): check(all(w in out[n] for w in ('## Playing with a controller\n', '## Changing keys\n', 'Sprint Indoors and Hotel Fast Travel is no longer in the download', 'What virus scanners say')), 'the guide, which is SETUP.txt inside the installer, says it too: ' + n)
+mine_v = next(m for m in pack['mods'] if m['id'] == 'hustlecity')['version']
+for n in ('RELEASE-NOTES.md', 'RELEASE-NOTES-SNOW.md'): check('## New in %s\n' % mine_v in out[n] and 'Nobody has tried it with a controller in the game yet' in out[n], 'the release page says what is new in this version, and what nobody tried: ' + n)
+check('Download %s:' % mine_v in out['../README.md'] and out['../README.md'].count('releases/tag/v%s-' % mine_v) == 2, 'the front page links the two downloads of the version in the list')
 
 # 1c. everybody in the pack is named where people see it before they download
 # Two versions from one list: the mods of snowOnly are packed in the snow version only, so they are named as packed in its texts only.
@@ -167,13 +170,13 @@ check('sam' not in make_patch.without_names(a, a + 'x = 1 -- Sam: "no"\n', ['Sam
 # 4b. the patches kept in the repo: named in the list, whole, and only of mods whose authors do not forbid it
 kept = sorted(os.listdir(os.path.join(up, 'patches')))
 named = {c['patchFile']: c for c in changes['changes'] if 'patchFile' in c}
-check(kept == ['subwoofer.json', 'vi-emotes.json'], 'the patches that are kept: %s' % kept)
+check(kept == ['subwoofer.json', 'vi-emotes.json', 'vise-list.json'], 'the patches that are kept: %s' % kept)
 check('tuned-exhaust.json' not in kept and row('Tuned Exhaust').startswith('No'), 'Tuned Exhaust: its author allows no changes, so no patch')
 for n in kept:
     q = json.loads(rd('patches/' + n))
     check(n in named and sorted(q) == ['from', 'put', 'to'] and all(re.match('^[0-9a-f]{64}$', q[k]) for k in ('from', 'to')) and q['from'] != q['to'], 'patch: in the list, with both hashes: ' + n)
     check(all((isinstance(x, str) and x) or (isinstance(x, list) and len(x) == 2 and x[0] >= 0 and x[1] >= make_patch.K) for x in q['put']), 'patch: only our text and places: ' + n)
-    link_ = [l for l in links['links'] if named[n]['path'] in [s.split('/', 1)[1] for s in l['look']]]
+    link_ = [l for l in links['links'] if named[n]['path'] in [s.split('/', 1)[1] for s in l['look']] or named[n]['mod'].startswith(l['name'] + ' ' + l['version'] + ' ')]      # by the file that shows the mod, or by its name and version (VISE: its list file is not what shows it)
     check(len(link_) == 1 and link_[0]['version'] in named[n]['mod'], 'patch: for the version that is linked: ' + n)
 check('"$PSScriptRoot\\patches"' in rd('build.ps1'), 'the build takes the kept patches')
 

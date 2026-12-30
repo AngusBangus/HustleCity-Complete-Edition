@@ -45,14 +45,15 @@ HC = [
 
 PAD_COL = {'list': (GOLD, 'HustleCity menus'), 'deal': (RED, 'HustleCity in the street'), 'menu': (BLUE, 'Other mods'), 'game': (GREY, 'The game')}
 PAD = [
- ('list', 'D-pad', 'Move, in TRAP and lists', 'UP|DOWN|LEFT|RIGHT', 0), ('list', 'A', 'Pick', 'A', 0), ('list', 'B', 'Back', 'B', 0), ('list', 'A', 'Placing a table or pot: put it down', 'A', 0), ('list', 'B', 'Placing: take it back', 'B', 0), ('list', 'LT|RT', 'Placing: turn it', 'LT|RT', 0),
+ ('list', 'RB|Down', 'The wheel: hold RB, press D-pad down, point with the right stick, let go of RB', 'RB|DOWN', 1), ('list', 'D-pad', 'Move, in TRAP, the pack, your files and lists', 'UP|DOWN|LEFT|RIGHT', 0), ('list', 'A', 'Pick', 'A', 0), ('list', 'B', 'Back', 'B', 0), ('list', 'A', 'Placing a table or pot: put it down', 'A', 0), ('list', 'B', 'Placing: take it back', 'B', 0), ('list', 'LT|RT', 'Placing: turn it', 'LT|RT', 0),
  ('deal', 'LT|Y', 'Hand over in your car, samples, the Plug', 'LT|Y', 1), ('deal', 'Y', 'Hold: door of your trap house', 'Y', 0), ('deal', 'LB|A', 'Yes to a text', 'LB|A', 1), ('deal', 'LB|B', 'Ignore a text, cancel a hand-over', 'LB|B', 1), ('deal', 'LB|X', 'Book a text for later', 'LB|X', 1),
  ('menu', 'RB|Left', 'Kerosene', 'RB|LEFT', 1), ('menu', 'Down', 'Hotel fast travel, at a hotel', 'DOWN', 0), ('menu', 'Up', 'The upper of two places', 'UP', 0), ('menu', 'RB|R3', 'Hotel mod settings', 'RB|RS', 1), ('menu', 'B', 'While running: slide', 'B', 0),
  ('game', 'L|L3', 'Move, run', 'LS', 0), ('game', 'R|R3', 'Look, look behind', 'RS', 0), ('game', 'L3|R3', 'Focus', 'LS|RS', 1), ('game', 'A|B', 'Jump and climb, crouch', 'A|B', 0), ('game', 'X', 'Hit. With a gun: reload', 'X', 0), ('game', 'Y', 'Use, get in and out', 'Y', 0),
  ('game', 'LT|RT', 'Aim, shoot. In a car: brake, gas', 'LT|RT', 0), ('game', 'LB', 'Gun away. Hold: weapon wheel', 'LB', 0), ('game', 'RB', 'Cover', 'RB', 0), ('game', 'Up|Down', 'Phone, radar', 'UP|DOWN', 0), ('game', 'Left', 'Radio', 'LEFT', 0), ('game', 'Right', 'Set off explosives', 'RIGHT', 0),
  ('game', 'View', 'Map', 'VIEW', 0), ('game', 'Menu', 'Pause menu', 'MENU', 0)]
-PAD_NOTE = 'HustleCity works with a controller only in part. Read from the files of 0.2.1.1, not tried in the game.'
-PAD_KB = 'Keyboard or mouse only, in 0.2.1.1: the wheel, moving around in the pack and your files, bandage, fire mode, dealing on and off, questioning a gang man, loading an import.'
+PAD_NOTE = 'HustleCity works with a controller only in part. Read from the files of 0.2.2, not tried in the game.'
+PAD_KB = 'Keyboard or mouse only, in 0.2.2: bandage, fire mode, questioning a gang man, loading an import. Dealing on and off is in the wheel.'
+PAD_OLD = 'The picture is still that of 0.2.1.1. New in 0.2.2 and not in it: the wheel on RB and D-pad down, and the D-pad, A and B in the pack and your files. The tables below are right.'
 PAGES = {'all-keys': (2160, 1530), 'hustlecity-keys': (1800, 970), 'controller': (1800, 1390)}
 
 def table(rows, col, g):
@@ -76,7 +77,7 @@ The keys are those of the key setup in the pack (`truekeys.ini`). If you kept yo
     s += [table(ALL, ALL_COL, g) for g in ALL_COL]
     s.append('Police sirens with VIbrant have no key here: hold `Mouse 5` in a police car and pick Sirens. Without Total Pain, `C` looks behind you.\n')
     s.append('# Only HustleCity\n\n<p align="center"><img src="../art/hustlecity-keys.png" alt="The keys of HustleCity alone" width="100%"></p>\n')
-    s.append('# Controller\n\n<p align="center"><img src="../art/controller.png" alt="Controller map" width="100%"></p>\n\n**' + PAD_NOTE + '** ' + PAD_KB + '\n\nThe names are those of an Xbox controller. On PlayStation: A is Cross, B Circle, X Square, Y Triangle, LB and RB are L1 and R1, LT and RT are L2 and R2, Menu is Options. HustleCity itself reads Xbox controllers and the DualSense.\n')
+    s.append('# Controller\n\n<p align="center"><img src="../art/controller.png" alt="Controller map" width="100%"></p>\n\n' + PAD_OLD + '\n\n**' + PAD_NOTE + '** ' + PAD_KB + '\n\nThe names are those of an Xbox controller. On PlayStation: A is Cross, B Circle, X Square, Y Triangle, LB and RB are L1 and R1, LT and RT are L2 and R2, Menu is Options. HustleCity itself reads Xbox controllers and the DualSense.\n')
     s += [table(PAD, PAD_COL, g).replace('| Key |', '| Button |') for g in PAD_COL]
     return '\n'.join(s)
 

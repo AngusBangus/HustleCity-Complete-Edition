@@ -1,10 +1,21 @@
-# HustleCity Complete Edition 0.2.1.1: NO SNOW
+# HustleCity Complete Edition 0.2.2: NO SNOW
 
 **This is the version WITHOUT snow.** The same edition with snow has `snow` in its file names instead of `no-snow`. The snow is one mod, [Valoria Weather, Noel](https://github.com/Biscuitfr/Valoria-Weather) by BSC (Valoria), from Dynamic Weather and Seasons by lagman (kGierek). If you want it later, get it from its author's page, or take the snow version. Everything else is the same. To change from one version to the other, press **Uninstall** with the one you have, then install the other.
 
+## New in 0.2.2
+
+- A thrown cup or bottle no longer counts as a gun shot.
+- A rival who starts out of your sight keeps coming, and you do not lose him just by standing behind a wall.
+- Your files open in a car no longer stop you driving.
+- Selling to a customer who sits in your car leaves the car drivable while you hold the key.
+- BuckMe: the account takes up to 2 billion dollars.
+- The bank: no card can be taken through glass or a wall, and the first stack in a new loot bag is counted in that bag.
+- Shop lists, as in the bank mod's shop: the row that is lit is the one you buy, with W and S and with a stick too. This one comes with **Add our small changes**.
+- Controller: the wheel opens with RB held and D-pad down, and the D-pad, A and B work in the pack and your files. Nobody has tried it with a controller in the game yet.
+
 **Sprint Indoors and Hotel Fast Travel is no longer in the download:** 20 of 52 virus scanners flag version 1.0.0 and 21 of 63 flag 1.1.0, Microsoft among them. We do not know whether they are right. It is linked instead.
 
-**What virus scanners say.** On December 30, 2026 we looked up every program file of the mods in the download on VirusTotal. Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false. The installer's own `.exe` is new with every build and was not looked up. Leave your protection on; if it names a file, stop and tell us.
+**What virus scanners say.** On December 30, 2026 we looked up every program file of the mods in the download of 0.2.1.1 on VirusTotal. Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false. In 0.2.2 one of those files is new, HustleCity's own `drug-inv.asi`, and has not been looked up; the others are the same files, byte for byte. The installer's own `.exe` is new with every build and was not looked up. Leave your protection on; if it names a file, stop and tell us.
 
 For GTA VI on PC, build 1.0.2.1, with your own copy of the game. Single player only, free. Nothing of the game is in here, and nobody's saves.
 
@@ -58,7 +69,7 @@ Truekeys sets the keys of this edition. It lets a controller through only while 
 
 **The installer afterwards:** **Verify** names that one file as changed. **Install** puts Truekeys back. **Uninstall** works as before.
 
-HustleCity itself works with a controller only in part: the controller map in `docs/KEYS.md` shows what. We are working on it. Nobody here has tried this with a controller in the game yet: it is read from Truekeys' source and its README.
+HustleCity itself works with a controller only in part: the controller map in `docs/KEYS.md` shows what. New in 0.2.2: the wheel opens with RB held and D-pad down, and the D-pad, A and B work in the pack and your files. We are working on the rest. Nobody here has tried this with a controller in the game yet: it is read from our own code, and from Truekeys' source and its README.
 
 ## Changing keys
 
@@ -76,7 +87,7 @@ Every key is set in a text file that you can open with Notepad. Keep a copy of a
 | [ViceHook](https://github.com/0x000NULL/vicehook) | 0.37.0 | Ethan Aldrich (0x000NULL) | MIT |
 | [Truekeys](https://github.com/FiveNine/truekeys) | 0.6.3+hc1 | FiveNine | GPL-3.0 |
 | [Kerosene](https://github.com/ACDevkit/Kerosene) | 0.15.0-alpha | ACDevkit and contributors | MIT |
-| HustleCity | 0.2.1.1 | built on VICEHUSTLING by sylvester; CREDITS.txt names everybody | CC-BY-NC-4.0; the traffic stops in it GPL-3.0 |
+| HustleCity | 0.2.2 | built on VICEHUSTLING by sylvester; CREDITS.txt names everybody | CC-BY-NC-4.0; the traffic stops in it GPL-3.0 |
 | [Outfit-Bag, the bags and charms](https://github.com/1FalseMemory/Outfit-Bag) | 2.0.0 | 1FalseMemory | MIT |
 | [Fire Rate Fix](https://github.com/kGierek/fire-rate-fix) | 1.0.0 | kGierek (lagman) | GPL-3.0 |
 | [Slide](https://github.com/undefined20m/slide-mod-vi) | 0.36.0 | undefined20m | MIT |

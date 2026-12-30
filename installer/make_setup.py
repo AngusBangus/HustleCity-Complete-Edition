@@ -19,10 +19,20 @@ last = by.pop('Leonida Outfitters (Wardrobe Studio)')
 shaders = '**Keep your foreign shaders.** The launcher has a button **Remove foreign shaders** in **PC Setup**. It also takes out shader files that a mod put into `shader-replace`: that is how we lost Realistic Rain on Glass. If you use such a mod, do not press it. A whole shader pack from another VODKA fork is different: the launcher warns that it can turn the world black, and then the button is right.'
 scripts = '**Many scripts?** VISE only takes as many `.luau` scripts as `max_scripts` under `[luau]` in `vise.ini` allows. With more than that in the folder `scripts` it loads no new ones, and `vise.log` says so. In the source of VISE 1.2.0 the limit is 64 when the file names none, and it can go up to 256; we have not read that of 1.2.1. A `vise.ini` from an older version may still say 32. Close the game before you change it.'
 
-# Said on the front page and on both release pages, in the same words. Not in the guide yet: the guide is also SETUP.txt inside the built installer, and it goes in with the next build.
+# Said on the front page, on both release pages and in the guide, in the same words.
 # The scanners: the owner read VirusTotal for every program file of the mods on December 30, 2026.
+# What is new: the commits between HustleCity 0.2.1.1 and 0.2.2, and patches 15 and 16 of the bank mod. The owner played it with keyboard and mouse on December 30, 2026; nobody tried the controller.
+new = ['## New in 0.2.2', '',
+    '- A thrown cup or bottle no longer counts as a gun shot.',
+    '- A rival who starts out of your sight keeps coming, and you do not lose him just by standing behind a wall.',
+    '- Your files open in a car no longer stop you driving.',
+    '- Selling to a customer who sits in your car leaves the car drivable while you hold the key.',
+    '- BuckMe: the account takes up to 2 billion dollars.',
+    '- The bank: no card can be taken through glass or a wall, and the first stack in a new loot bag is counted in that bag.',
+    '- Shop lists, as in the bank mod\'s shop: the row that is lit is the one you buy, with W and S and with a stick too. This one comes with **Add our small changes**.',
+    '- Controller: the wheel opens with RB held and D-pad down, and the D-pad, A and B work in the pack and your files. Nobody has tried it with a controller in the game yet.', '']
 gone = '**Sprint Indoors and Hotel Fast Travel is no longer in the download:** 20 of 52 virus scanners flag version 1.0.0 and 21 of 63 flag 1.1.0, Microsoft among them. We do not know whether they are right. It is linked instead.'
-scan = '**What virus scanners say.** On December 30, 2026 we looked up every program file of the mods in the download on VirusTotal. Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false. The installer\'s own `.exe` is new with every build and was not looked up. Leave your protection on; if it names a file, stop and tell us.'
+scan = '**What virus scanners say.** On December 30, 2026 we looked up every program file of the mods in the download of 0.2.1.1 on VirusTotal. Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false. In 0.2.2 one of those files is new, HustleCity\'s own `drug-inv.asi`, and has not been looked up; the others are the same files, byte for byte. The installer\'s own `.exe` is new with every build and was not looked up. Leave your protection on; if it names a file, stop and tell us.'
 # The controller: Truekeys 0.6.3, crates/controls/src/device.rs and hooks.rs (QUIET_MS 400, HOST_PAD_FAR 0.5), vodka.rs, and its README ("Controller", "VODKA").
 # Verify, Install and Uninstall after the file swap: tried with the built installer in made-up folders, Dec 30, 2026.
 # The release page names the file, the front page links it: no address of the repo goes into a text that the build looks through.
@@ -38,7 +48,7 @@ pad = lambda keys, map: [l.replace('%(keys)s', keys).replace('%(map)s', map) for
     '**What you lose:** the keyboard keys of this edition are set through Truekeys. Without it the game\'s own controls apply, and keys in %(keys)s that come from `truekeys.ini` no longer fit.', '',
     '**Keyboard and mouse without Truekeys:** our guide had you turn VODKA\'s own keyboard bindings off, and Truekeys does the same by itself: it writes `Enabled = 0  # truekeys; before: ...` into VODKA\'s `bindings.ini`. Taken out this way, it does not put that back. With a controller alone you do not need it. For keyboard and mouse, turn VODKA\'s own keyboard bindings on again in the launcher\'s settings, or set that line back to what stands after `before:`.', '',
     '**The installer afterwards:** **Verify** names that one file as changed. **Install** puts Truekeys back. **Uninstall** works as before.', '',
-    'HustleCity itself works with a controller only in part: %(map)s shows what. We are working on it. Nobody here has tried this with a controller in the game yet: it is read from Truekeys\' source and its README.', '',
+    'HustleCity itself works with a controller only in part: %(map)s shows what. New in 0.2.2: the wheel opens with RB held and D-pad down, and the D-pad, A and B work in the pack and your files. We are working on the rest. Nobody here has tried this with a controller in the game yet: it is read from our own code, and from Truekeys\' source and its README.', '',
     # Changing keys: the head of the pack's truekeys.ini ("Saved changes apply in the running game within a second"), and the key_ lines of scripts/lib/hc_config.luau (Windows key codes).
     '## Changing keys', '',
     'Every key is set in a text file that you can open with Notepad. Keep a copy of a file before you change it.', '',
@@ -78,7 +88,7 @@ def texts(snow):
       '3. Start the game. `Home` opens VISE, `F4` Kerosene, `Mouse 5` HustleCity\'s wheel. All keys: [KEYS](KEYS.md).', '',
       'If VICEHUSTLING is installed, uninstall it first: HustleCity is built on it, and the two cannot run together.', '',
       'Settings files you already have stay yours. That goes for `truekeys.ini` in the game folder too: to get the keys of this edition, move your own away and press **Install** again.', '',
-      '**Windows will warn you**: the program is not signed. Compare it with `SHA256SUMS.txt` from the release (`Get-FileHash` in PowerShell) and decide for yourself. Leave your protection on. If your antivirus names a file, stop and tell us.', '',
+      '**Windows will warn you**: the program is not signed. Compare it with `SHA256SUMS.txt` from the release (`Get-FileHash` in PowerShell) and decide for yourself. Leave your protection on. If your antivirus names a file, stop and tell us.', '', gone, '', scan, '',
       '**What it changes:** files in your VODKA folder and in the game folder, nothing else in Windows. Whatever it replaces, it keeps first, in `_backups\\Complete-Edition` in the VODKA folder. One file of the game itself is swapped, the one Truekeys needs: the game\'s own is kept beside it as `amd_fidelityfx_loader_xbox_original.dll`. It downloads nothing and sends nothing.', '',
       '**How to go back:** **Uninstall** in the same window takes our files out and puts everything back that was there before. VODKA, VISE and the mods you got from their authors stay: those have their own way out. In the game, take the extra bags out of your trunks first (Realistic Trunks). If the power goes out in the middle, the next Install or Uninstall repairs it.', '',
       '### What is in the pack', '', '| Mod | Version | Author | Licence | Changed by us |', '|---|---|---|---|---|')
@@ -105,6 +115,7 @@ def texts(snow):
     for c in changes: p('- **%s:** %s%s' % (c['mod'], c['what'], ' (settings)' if 'set' in c else ' (only if the installer you have carries it)'))
     p('', '## 8. Leonida Outfitters, last', '')
     entry(p, last)
+    p(*pad('[KEYS](KEYS.md)', '[the controller map](KEYS.md#controller)'))
     p('## If something is wrong', '', '1. Installer, **Verify**.', '2. Take the last mod out that you put in.', '3. `vise.log` in the VODKA folder and `mods\\ViceHook.log` say what failed.', '',
       'Fan-made. Not made or endorsed by Rockstar Games or Take-Two Interactive.', '')
     setup = '\n'.join(o)
@@ -113,7 +124,7 @@ def texts(snow):
     mine = next(m for m in mods if m['id'] == 'hustlecity')
     o = []
     def p(*l): o.extend(l)
-    p('# %s %s: %s' % (pack['edition'], mine['version'], 'SNOW' if snow else 'NO SNOW'), '', which, '', gone, '', scan, '',
+    p('# %s %s: %s' % (pack['edition'], mine['version'], 'SNOW' if snow else 'NO SNOW'), '', which, '', *new, gone, '', scan, '',
       'For GTA VI on PC, build %s, with your own copy of the game. Single player only, free. Nothing of the game is in here, and nobody\'s saves.' % pack['gameBuild'], '',
       'A fresh start in one go: HustleCity and the mods whose authors allow passing them on, with keys and settings that fit together.', '',
       '## Get these first', '',

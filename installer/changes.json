@@ -19,6 +19,12 @@
       }
     },
     {
+      "mod": "VISE 1.2.1 lists",
+      "path": "scripts/lib/list_menu_helpers.luau",
+      "what": "a shop list follows W, S and a controller's left stick too, so the row that is lit is the one you buy (in the bank mod's shop the wrong thing was bought)",
+      "patchFile": "vise-list.json"
+    },
+    {
       "mod": "Subwoofer++ (MTX) 1.5.1",
       "path": "scripts/mtx_caisson_30.luau",
       "what": "Spotify plays through the box, muffled sound from outside, a trunk lid that rattles, a new menu",
