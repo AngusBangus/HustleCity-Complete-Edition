@@ -21,6 +21,7 @@ namespace CompleteEdition
         static void Is(bool good, string what)
         {
             Console.WriteLine((good ? "ok    " : "FAIL  ") + what);
+            if (!good && w != null && !w.IsDisposed) Console.WriteLine("      the window says: " + Sentence);
             if (!good) failed++;
         }
 
@@ -103,6 +104,9 @@ namespace CompleteEdition
             Directory.CreateDirectory(g);
             File.WriteAllText(g + "\\loader.dll", "the game's loader");
 
+            // Application.Run keeps this for a program; DoEvents alone drops it, and then the end of the work comes on another thread
+            WindowsFormsSynchronizationContext.AutoInstall = false;
+            SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
             Theme.SharpOnHighDpi();
             Application.EnableVisualStyles();
             w = new Window(m, "# Setting it up\nThe guide.\n");
