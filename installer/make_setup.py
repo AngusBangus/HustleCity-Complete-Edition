@@ -38,7 +38,14 @@ pad = lambda keys, map: [l.replace('%(keys)s', keys).replace('%(map)s', map) for
     '**What you lose:** the keyboard keys of this edition are set through Truekeys. Without it the game\'s own controls apply, and keys in %(keys)s that come from `truekeys.ini` no longer fit.', '',
     '**Keyboard and mouse without Truekeys:** our guide had you turn VODKA\'s own keyboard bindings off, and Truekeys does the same by itself: it writes `Enabled = 0  # truekeys; before: ...` into VODKA\'s `bindings.ini`. Taken out this way, it does not put that back. With a controller alone you do not need it. For keyboard and mouse, turn VODKA\'s own keyboard bindings on again in the launcher\'s settings, or set that line back to what stands after `before:`.', '',
     '**The installer afterwards:** **Verify** names that one file as changed. **Install** puts Truekeys back. **Uninstall** works as before.', '',
-    'HustleCity itself works with a controller only in part: %(map)s shows what. We are working on it. Nobody here has tried this with a controller in the game yet: it is read from Truekeys\' source and its README.', '']]
+    'HustleCity itself works with a controller only in part: %(map)s shows what. We are working on it. Nobody here has tried this with a controller in the game yet: it is read from Truekeys\' source and its README.', '',
+    # Changing keys: the head of the pack's truekeys.ini ("Saved changes apply in the running game within a second"), and the key_ lines of scripts/lib/hc_config.luau (Windows key codes).
+    '## Changing keys', '',
+    'Every key is set in a text file that you can open with Notepad. Keep a copy of a file before you change it.', '',
+    '- **The game\'s keys** (walk, shoot, drive, phone, weapons): `truekeys.ini` in the game folder. One line a key, for example `X = tap:key:Tab`. The top of the file explains the words. A saved change works in the running game within a second. It sets keyboard and mouse only, not a controller\'s buttons.',
+    '- **HustleCity\'s own keys:** `scripts\\lib\\hc_config.luau` in the VODKA folder, the lines that begin with `key_`. The number is the Windows code of the key: `key_yes = 0x59` is Y. Start the game again after a change. Installing the pack again may put its own file back, so keep yours.',
+    '- **Other mods** have their own settings files; the guide names them mod by mod.',
+    '- %(keys)s shows every key that is taken, so you can pick a free one.', '']]
 
 def texts(snow):
     """The guide and the release page of one version."""

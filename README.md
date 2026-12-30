@@ -116,6 +116,15 @@ Truekeys sets the keys of this edition. It lets a controller through only while 
 **The installer afterwards:** **Verify** names that one file as changed. **Install** puts Truekeys back. **Uninstall** works as before.
 
 HustleCity itself works with a controller only in part: [the controller map](docs/KEYS.md#controller) shows what. We are working on it. Nobody here has tried this with a controller in the game yet: it is read from Truekeys' source and its README.
+
+## Changing keys
+
+Every key is set in a text file that you can open with Notepad. Keep a copy of a file before you change it.
+
+- **The game's keys** (walk, shoot, drive, phone, weapons): `truekeys.ini` in the game folder. One line a key, for example `X = tap:key:Tab`. The top of the file explains the words. A saved change works in the running game within a second. It sets keyboard and mouse only, not a controller's buttons.
+- **HustleCity's own keys:** `scripts\lib\hc_config.luau` in the VODKA folder, the lines that begin with `key_`. The number is the Windows code of the key: `key_yes = 0x59` is Y. Start the game again after a change. Installing the pack again may put its own file back, so keep yours.
+- **Other mods** have their own settings files; the guide names them mod by mod.
+- [KEYS](docs/KEYS.md) shows every key that is taken, so you can pick a free one.
 <!-- /controller -->
 
 <sub>Fan-made. Not made or endorsed by Rockstar Games or Take-Two Interactive. Each mod keeps its own licence; HustleCity is CC BY-NC 4.0, so never sell any of this.</sub>
