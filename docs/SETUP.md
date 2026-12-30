@@ -34,11 +34,11 @@ Start the game once with VODKA alone. If that does not work, mods will not mend 
 Loads HustleCity and half of the other mods. Without it nothing of this works.
 
 - Author: letilav0
-- Page: https://github.com/letilav0/VISE/releases/tag/v1.2.0
-- Version we use: 1.2.0
-- Where it goes: Unpack VISE-Runner-Bundle-1.2.0-windows-x64.zip from that page into a folder of its own and start its Install-VISE.cmd for the VODKA folder. Do this before the pack goes in.
+- Page: https://github.com/letilav0/VISE/releases/tag/v1.2.1
+- Version we use: 1.2.1
+- Where it goes: Unpack VISE-Runner-Bundle-1.2.1-windows-x64.zip from that page into a folder of its own and start its Install-VISE.cmd for the VODKA folder. Do this before the pack goes in.
 - Settings: When it asks which menu you want, take 1, VISE Menu: Kerosene is in our pack. Our two settings for it, the menu on Home and no script data inside the story save, come with "Add our small changes".
-- Not in the pack: on December 29, 2026 Windows Defender called one of its files, plugins\vise-vfs.asi, a trojan (Win32/Cloxer). We do not know whether that is a false alarm. Read what its author says on that page and decide for yourself. Leave your protection on; if it takes the file away, VISE does not work, and its author is the one to ask.
+- Not in the pack: on December 29, 2026 Windows Defender took two files of VISE 1.2.0 away as trojans, plugins\vise-vfs.asi and vise_core.dll. Its author calls such alarms false and says that 1.2.1 was changed to cause fewer of them. We do not know whether they are false. Read that page and decide for yourself. If your protection takes a file away, VISE does not work, and its author is the one to ask.
 
 If VISE asks later, at an update, whether it should move the `.asi` files out of `mods`, say **No**: they belong there.
 
@@ -63,7 +63,7 @@ Settings files you already have stay yours. That goes for `truekeys.ini` in the 
 | Mod | Version | Author | Licence | Changed by us |
 |---|---|---|---|---|
 | [ViceHook](https://github.com/0x000NULL/vicehook) | 0.37.0 | Ethan Aldrich (0x000NULL) | MIT |  |
-| [Truekeys](https://github.com/FiveNine/truekeys) | 0.6.3+hc1 | FiveNine | GPL-3.0 | amd_fidelityfx_loader_xbox.dll: Truekeys 0.6.3 built by us with four patches, marked 0.6.3+hc1 (fast clicks of the attack button all count; our build's mark and the meter; a key that grabs and lets go on its next press, off until it is set in truekeys.ini; a safer look at a prompt's text). The source is beside the parts. The game's own file of that name is kept as amd_fidelityfx_loader_xbox_original.dll, as the author's app does. truekeys.ini: our key setup, each change named in installer/ours/truekeys-changes.json. input_icons_truekeys.gfx is the author's own, out of his 0.6.3 app |
+| [Truekeys](https://github.com/FiveNine/truekeys) | 0.6.3+hc1 | FiveNine | GPL-3.0 | amd_fidelityfx_loader_xbox.dll: Truekeys 0.6.3 built by us with five patches, marked 0.6.3+hc1 (fast clicks of the attack button all count; our build's mark and the meter; a key that grabs and lets go on its next press; a safer look at a prompt's text; the size of the pressure meter). The source is beside the parts. The game's own file of that name is kept as amd_fidelityfx_loader_xbox_original.dll, as the author's app does. truekeys.ini: our key setup, each change named in installer/ours/truekeys-changes.json. input_icons_truekeys.gfx is the author's own, out of his 0.6.3 app |
 | [Kerosene](https://github.com/ACDevkit/Kerosene) | 0.15.0-alpha | ACDevkit and contributors | MIT |  |
 | HustleCity | 0.2.1 | built on VICEHUSTLING by sylvester; CREDITS.txt names everybody | CC-BY-NC-4.0; the traffic stops in it GPL-3.0 |  |
 | [Outfit-Bag, the bags and charms](https://github.com/1FalseMemory/Outfit-Bag) | 2.0.0 | 1FalseMemory | MIT |  |
@@ -130,7 +130,7 @@ Buy homes, furniture, pets, garages. T on foot.
 
 - Author: seven
 - Page: https://git.gtahub.st/seven/homestead
-- Version we use: 0.4.0
+- Version we use: 0.5.4
 - Where it goes: The mod's own readme says so.
 - Settings: Newer versions bring police raids of their own. Switch those off in its settings: HustleCity has its own raids.
 - On December 29, 2026 Windows Defender called its app, Homestead.exe, a trojan (Win32/Malgent). We do not know whether that is a false alarm. Read its page and decide for yourself.
@@ -264,7 +264,7 @@ BMW M4, Testarossa, GT3 RS and Taycan.
 
 - Author: Valoria Mods (BSC) and others
 - Page: https://github.com/Biscuitfr/gta6-real-vehicles-pack-valoria
-- Version we use: 2.0.0
+- Version we use: 2.1.0
 - Where it goes: The mod's own readme says so.
 - One of the four may be shared, but the pack belongs together, so it comes from its page.
 
@@ -456,8 +456,8 @@ Spotify as a radio station.
 
 Press **Add our small changes** once the mods are in. It changes only the files of a version it knows, and **Uninstall** takes the changes out again.
 
-- **VISE 1.2.0:** no script data inside the story save (settings)
-- **VISE 1.2.0 menu:** its menu on Home, because Insert belongs to Valoria Weather (settings)
+- **VISE 1.2.1:** no script data inside the story save (settings)
+- **VISE 1.2.1 menu:** its menu on Home, because Insert belongs to Valoria Weather (settings)
 - **Subwoofer++ (MTX) 1.5.1:** Spotify plays through the box, muffled sound from outside, a trunk lid that rattles, a new menu (only if the installer you have carries it)
 - **EatMe 1.0.0:** eating from the wheel (only if the installer you have carries it)
 - **Tuned Exhaust 2.1.1:** our changes (only if the installer you have carries it)
@@ -476,7 +476,7 @@ Press **Add our small changes** once the mods are in. It changes only the files 
 
 - Author: SirReborn
 - Page: https://github.com/SirReborn/leonida-outfitters
-- Version we use: 2.3.1
+- Version we use: 2.3.3
 - Where it goes: Its own Install.bat, after all other mods. It builds the clothes from your copy of the game; never copy its files by hand.
 - Settings: Pick "Immersive" to buy the clothes in the game's shops.
 - Keep the unpacked folder. Remove it only with its own Uninstall.bat, or payouts in your save go wrong.

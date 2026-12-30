@@ -62,7 +62,7 @@
   "notOurs": [
     {
       "what": "VISE",
-      "why": "Windows Defender calls plugins/vise-vfs.asi of VISE 1.2.0 Trojan:Win32/Cloxer (seen on December 29, 2026). Whether that is a false alarm is not known. Until it is cleared, no file of VISE goes into anything we hand out, not in a source zip either.",
+      "why": "Windows Defender took two files of VISE 1.2.0 away on December 29, 2026: plugins/vise-vfs.asi (Trojan:Win32/Cloxer) and vise_core.dll (Trojan:Win32/Wacatac.B!ml). Whether those are false alarms is not known. No file of VISE goes into anything we hand out, not in a source zip either.",
       "files": [
         "vise_core.dll",
         "vise-*.asi",
@@ -135,7 +135,7 @@
       "keep": {
         "/amd_fidelityfx_loader_xbox.dll": "amd_fidelityfx_loader_xbox_original.dll"
       },
-      "changes": "amd_fidelityfx_loader_xbox.dll: Truekeys 0.6.3 built by us with four patches, marked 0.6.3+hc1 (fast clicks of the attack button all count; our build's mark and the meter; a key that grabs and lets go on its next press, off until it is set in truekeys.ini; a safer look at a prompt's text). The source is beside the parts. The game's own file of that name is kept as amd_fidelityfx_loader_xbox_original.dll, as the author's app does. truekeys.ini: our key setup, each change named in installer/ours/truekeys-changes.json. input_icons_truekeys.gfx is the author's own, out of his 0.6.3 app",
+      "changes": "amd_fidelityfx_loader_xbox.dll: Truekeys 0.6.3 built by us with five patches, marked 0.6.3+hc1 (fast clicks of the attack button all count; our build's mark and the meter; a key that grabs and lets go on its next press; a safer look at a prompt's text; the size of the pressure meter). The source is beside the parts. The game's own file of that name is kept as amd_fidelityfx_loader_xbox_original.dll, as the author's app does. truekeys.ini: our key setup, each change named in installer/ours/truekeys-changes.json. input_icons_truekeys.gfx is the author's own, out of his 0.6.3 app",
       "settings": [
         {
           "root": "game",
@@ -143,7 +143,7 @@
           "lines": "truekeys-changes.json"
         }
       ],
-      "source": "truekeys-0.6.3+hc1.zip",
+      "source": "truekeys-0.6.3+hc1-seventh.zip",
       "sourceHas": [
         "LICENSE",
         "crates/runtime/Cargo.toml",

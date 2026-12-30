@@ -8,6 +8,18 @@
       "why": "This edition runs under VODKA. Truekeys then switches VODKA's own keyboard mode off in the bindings file VODKA uses, so the two do not fight over the same places in the game."
     },
     {
+      "section": "options",
+      "was": "",
+      "becomes": "grab_toggle_key = R",
+      "why": "With empty hands R grabs, and the next press of R lets go. Without this line the key has to be held."
+    },
+    {
+      "section": "options",
+      "was": "",
+      "becomes": "meter_size = 75",
+      "why": "The pressure meter is drawn at three quarters of its size, so it hides less."
+    },
+    {
       "section": "native",
       "was": "Backspace = DYNAMIC_REST_SCENARIO",
       "becomes": "F23 = DYNAMIC_REST_SCENARIO",
