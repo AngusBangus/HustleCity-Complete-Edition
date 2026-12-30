@@ -25,7 +25,8 @@ gone = '**Sprint Indoors and Hotel Fast Travel is no longer in the download:** 2
 scan = '**What virus scanners say.** On December 30, 2026 we looked up every program file of the mods in the download on VirusTotal. Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false. The installer\'s own `.exe` is new with every build and was not looked up. Leave your protection on; if it names a file, stop and tell us.'
 # The controller: Truekeys 0.6.3, crates/controls/src/device.rs and hooks.rs (QUIET_MS 400, HOST_PAD_FAR 0.5), vodka.rs, and its README ("Controller", "VODKA").
 # Verify, Install and Uninstall after the file swap: tried with the built installer in made-up folders, Dec 30, 2026.
-pad = ['## Playing with a controller', '',
+# The release page names the file, the front page links it: no address of the repo goes into a text that the build looks through.
+pad = lambda keys, map: [l.replace('%(keys)s', keys).replace('%(map)s', map) for l in ['## Playing with a controller', '',
     'Truekeys sets the keys of this edition. It lets a controller through only while keyboard and mouse are left alone and the game is the window in front. Any key, mouse button or move of the mouse gives the game back to the keyboard, and the controller does nothing until you take it up again. That is how Truekeys 0.6.3 works, not a fault of your controller.', '',
     '**To keep Truekeys and use the controller:** keep the game in front, take your hands off keyboard and mouse, press a button or push a stick all the way, and wait half a second.', '',
     '**To play without Truekeys,** with the game and the launcher closed:', '',
@@ -34,10 +35,10 @@ pad = ['## Playing with a controller', '',
     '3. Rename `amd_fidelityfx_loader_xbox_original.dll` to `amd_fidelityfx_loader_xbox.dll`. That is the game\'s own file, which the installer kept. Never delete it.',
     '4. Start the game. Truekeys no longer starts with it.', '',
     '`truekeys.ini` has no line that does the same. `host_pad = keep` is no way round: its author says that the buttons then lose actions.', '',
-    '**What you lose:** the keyboard keys of this edition are set through Truekeys. Without it the game\'s own controls apply, and keys in [KEYS](https://github.com/AngusBangus/HustleCity-Complete-Edition/blob/main/docs/KEYS.md) that come from `truekeys.ini` no longer fit.', '',
+    '**What you lose:** the keyboard keys of this edition are set through Truekeys. Without it the game\'s own controls apply, and keys in %(keys)s that come from `truekeys.ini` no longer fit.', '',
     '**Keyboard and mouse without Truekeys:** our guide had you turn VODKA\'s own keyboard bindings off, and Truekeys does the same by itself: it writes `Enabled = 0  # truekeys; before: ...` into VODKA\'s `bindings.ini`. Taken out this way, it does not put that back. With a controller alone you do not need it. For keyboard and mouse, turn VODKA\'s own keyboard bindings on again in the launcher\'s settings, or set that line back to what stands after `before:`.', '',
     '**The installer afterwards:** **Verify** names that one file as changed. **Install** puts Truekeys back. **Uninstall** works as before.', '',
-    'HustleCity itself works with a controller only in part: [the controller map](https://github.com/AngusBangus/HustleCity-Complete-Edition/blob/main/docs/KEYS.md#controller) shows what. We are working on it. Nobody here has tried this with a controller in the game yet: it is read from Truekeys\' source and its README.', '']
+    'HustleCity itself works with a controller only in part: %(map)s shows what. We are working on it. Nobody here has tried this with a controller in the game yet: it is read from Truekeys\' source and its README.', '']]
 
 def texts(snow):
     """The guide and the release page of one version."""
@@ -123,7 +124,7 @@ def texts(snow):
       '- It keeps every file it replaces. One file of the game itself is swapped, the one Truekeys needs; the game\'s own stays beside it under another name.',
       '- **Uninstall** in the same window puts everything back.',
       '- The exe is not signed, so Windows may warn about it. Compare your download with `SHA256SUMS.txt`. Leave your protection on; if it names a file, stop and tell us.', '',
-      *pad, '## What is in it, and who made it', '', '| Mod | Version | Author | Licence |', '|---|---|---|---|')
+      *pad('`docs/KEYS.md` in this repo', 'the controller map in `docs/KEYS.md`'), '## What is in it, and who made it', '', '| Mod | Version | Author | Licence |', '|---|---|---|---|')
     for m in mods: p('| %s | %s | %s | %s |' % ('[%s](%s)' % (m['name'], m['url']) if m['url'] else m['name'], m['version'], m['author'], m['licence']))
     p('', *['**%s.**' % m['credit'] for m in thanks if m['id'] == 'bankheist'])
     p('', 'HustleCity is built on **VICEHUSTLING by sylvester** (CC BY-NC 4.0) and has been changed a great deal: never sell it. Everybody else whose work is in it: `licenses\\HustleCity\\CREDITS.txt`. Each mod\'s licence is in the folder `licenses`, the source of the GPL mods in the sources zip, and the files we changed are named in `SETUP.txt`.', '',
@@ -133,7 +134,7 @@ def texts(snow):
 
 # The front page: only the two blocks between their marks are made here; the rest of it is written by hand.
 def front(old):
-    for mark, lines in (('scanners', [gone, '', scan]), ('controller', pad[:-1])):
+    for mark, lines in (('scanners', [gone, '', scan]), ('controller', pad('[KEYS](docs/KEYS.md)', '[the controller map](docs/KEYS.md#controller)')[:-1])):
         a, b = '<!-- %s: made by installer/make_setup.py -->\n' % mark, '\n<!-- /%s -->' % mark
         if old.count(a) != 1 or old.count(b) != 1: sys.exit('README.md has lost the marks of: ' + mark)
         old = old[:old.index(a) + len(a)] + '\n'.join(lines).replace('## Playing', '### Playing') + old[old.index(b):]

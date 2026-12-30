@@ -109,13 +109,13 @@ Truekeys sets the keys of this edition. It lets a controller through only while 
 
 `truekeys.ini` has no line that does the same. `host_pad = keep` is no way round: its author says that the buttons then lose actions.
 
-**What you lose:** the keyboard keys of this edition are set through Truekeys. Without it the game's own controls apply, and keys in [KEYS](https://github.com/AngusBangus/HustleCity-Complete-Edition/blob/main/docs/KEYS.md) that come from `truekeys.ini` no longer fit.
+**What you lose:** the keyboard keys of this edition are set through Truekeys. Without it the game's own controls apply, and keys in [KEYS](docs/KEYS.md) that come from `truekeys.ini` no longer fit.
 
 **Keyboard and mouse without Truekeys:** our guide had you turn VODKA's own keyboard bindings off, and Truekeys does the same by itself: it writes `Enabled = 0  # truekeys; before: ...` into VODKA's `bindings.ini`. Taken out this way, it does not put that back. With a controller alone you do not need it. For keyboard and mouse, turn VODKA's own keyboard bindings on again in the launcher's settings, or set that line back to what stands after `before:`.
 
 **The installer afterwards:** **Verify** names that one file as changed. **Install** puts Truekeys back. **Uninstall** works as before.
 
-HustleCity itself works with a controller only in part: [the controller map](https://github.com/AngusBangus/HustleCity-Complete-Edition/blob/main/docs/KEYS.md#controller) shows what. We are working on it. Nobody here has tried this with a controller in the game yet: it is read from Truekeys' source and its README.
+HustleCity itself works with a controller only in part: [the controller map](docs/KEYS.md#controller) shows what. We are working on it. Nobody here has tried this with a controller in the game yet: it is read from Truekeys' source and its README.
 <!-- /controller -->
 
 <sub>Fan-made. Not made or endorsed by Rockstar Games or Take-Two Interactive. Each mod keeps its own licence; HustleCity is CC BY-NC 4.0, so never sell any of this.</sub>
