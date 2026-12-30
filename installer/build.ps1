@@ -6,6 +6,8 @@ Builds the public edition. Reads the folders given, writes only to -Out, puts no
 
 -Snow        builds the snow version: the mods that pack.json names in snowOnly are packed too. Without it they are linked, and it is the no-snow version.
              The build writes -snow or -no-snow behind the version and into every file name itself.
+-Controller  builds the version for players with a controller alone: the no-snow version without the mods that pack.json names in keysOnly (Truekeys).
+             Those are neither packed nor linked. It writes -controller behind the version and into every file name. Not together with -Snow.
 -HustleCity  the unpacked HustleCity release (the folder with files\ and licenses\)
 -Originals   one folder for each mod in pack.json, named by its id, with the author's own download unpacked in it,
              and source\<id>-<version>.zip for every GPL and AGPL mod
@@ -22,6 +24,7 @@ param(
     [string]$Version = '0.2.0',
     [string[]]$LeaveOut = @(),      # ids of mods that are linked this time instead of packed
     [switch]$Snow,
+    [switch]$Controller,
     [string[]]$FalseAlarm = @(),    # files where the search was wrong; read the line yourself first
     [string]$Patterns = (Join-Path $PSScriptRoot '..\tools\pii_patterns.txt'),
     [string]$Python = 'python',
@@ -33,16 +36,24 @@ if (-not (Test-Path -LiteralPath $Patterns)) { throw "The private list of names 
 $LeaveOut = [string[]]@($LeaveOut -split ',' | Where-Object { $_ })      # with -File, a list arrives as one text
 $FalseAlarm = [string[]]@($FalseAlarm -split ',' | Where-Object { $_ })
 # Two versions from one list. Which one it is comes from -Snow alone, so no build can carry the wrong name.
-$snowOnly = [string[]]@(([IO.File]::ReadAllText("$PSScriptRoot\pack.json") | ConvertFrom-Json).snowOnly | Where-Object { $_ })
+$head = [IO.File]::ReadAllText("$PSScriptRoot\pack.json") | ConvertFrom-Json
+$snowOnly = [string[]]@($head.snowOnly | Where-Object { $_ })
 if (-not $snowOnly.Count) { throw 'pack.json names no mod in snowOnly, so there is nothing that makes the two versions different.' }
 if ($Snow) { foreach ($id in $snowOnly) { if ($LeaveOut -contains $id) { throw "-Snow packs $id, so it cannot be left out as well." } } }
 else { $LeaveOut = [string[]]@(@($LeaveOut) + $snowOnly | Sort-Object -Unique) }
-$kind = if ($Snow) { 'snow' } else { 'no-snow' }
-if ($Version -match 'snow') { throw "-Version is the number alone: the build adds -$kind itself." }
+# The third version, for a controller alone: the no-snow version without the mods of keysOnly. They are not linked either: this version is without them.
+$keysOnly = [string[]]@($head.keysOnly | Where-Object { $_ })
+if (-not $keysOnly.Count) { throw 'pack.json names no mod in keysOnly, so there is nothing that makes the controller version different.' }
+if ($Snow -and $Controller) { throw '-Controller makes the no-snow version without the mods of keysOnly. There is no controller version with snow.' }
+$without = if ($Controller) { $keysOnly } else { [string[]]@() }
+foreach ($id in $without) { if ($LeaveOut -contains $id) { throw "-Controller is without $id, so it cannot be linked as well." } }
+$kind = if ($Snow) { 'snow' } elseif ($Controller) { 'controller' } else { 'no-snow' }
+if ($Version -match 'snow|controller') { throw "-Version is the number alone: the build adds -$kind itself." }
 $Version = "$Version-$kind"
 $name = "HustleCity-Complete-Edition-$kind"
-$guide = Join-Path $PSScriptRoot $(if ($Snow) { '..\docs\SETUP-SNOW.md' } else { '..\docs\SETUP.md' })
-$notes = Join-Path $PSScriptRoot $(if ($Snow) { 'RELEASE-NOTES-SNOW.md' } else { 'RELEASE-NOTES.md' })
+$pages = @{ 'no-snow' = @('SETUP.md', 'RELEASE-NOTES.md'); 'snow' = @('SETUP-SNOW.md', 'RELEASE-NOTES-SNOW.md'); 'controller' = @('SETUP-CONTROLLER.md', 'RELEASE-NOTES-CONTROLLER.md') }[$kind]
+$guide = Join-Path $PSScriptRoot "..\docs\$($pages[0])"
+$notes = Join-Path $PSScriptRoot $pages[1]
 $names = [string[]]@(@($env:USERNAME, $env:COMPUTERNAME) + @(Get-Content -LiteralPath $Patterns -Encoding UTF8 | Where-Object { $_ -notmatch '^\s*(#|allow:|path:|link:|id:|ip:|mac:)' } | ForEach-Object { $_ -replace '^\s*(name|user|email|host):\s*', '' }) | Where-Object { $_ -and $_.Trim() } | ForEach-Object { $_.Trim() } | Sort-Object -Unique)
 if ($names.Count -lt 4) { throw "$Patterns looks too short: first names, last names, user names, e-mails." }
 
@@ -68,7 +79,7 @@ try {
 
     Write-Host "Looking at the mods: the $kind version"
     $b = New-Object CompleteEdition.Builder
-    $b.PlanPublic([IO.File]::ReadAllText("$PSScriptRoot\pack.json"), [IO.File]::ReadAllText("$PSScriptRoot\links.json"), $Vodka, $Game, $Originals, $HustleCity, "$PSScriptRoot\ours", $temp, $LeaveOut)
+    $b.PlanPublic([IO.File]::ReadAllText("$PSScriptRoot\pack.json"), [IO.File]::ReadAllText("$PSScriptRoot\links.json"), $Vodka, $Game, $Originals, $HustleCity, "$PSScriptRoot\ours", $temp, $LeaveOut, $without)
     $b.AddChanges($changes, [string[]]@("$temp\patches", "$PSScriptRoot\patches"))      # made just now, else the one kept in the repo
     Show-Plan $b
 

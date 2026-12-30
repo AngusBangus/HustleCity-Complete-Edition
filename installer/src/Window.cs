@@ -666,6 +666,7 @@ namespace CompleteEdition
                 b.AppendLine();
                 b.AppendLine("What it changes: it puts " + m.Files.Count + " files into the two folders above, nothing anywhere else. Nothing is downloaded, and nothing in Windows is changed.");
                 foreach (FileItem f in m.Files) if (f.KeepAs.Length > 0) b.AppendLine("One file of the game is swapped: " + f.Path + " (" + f.Mod + "). The game's own is kept beside it as " + f.KeepAs + ".");
+                foreach (LeftOutItem x in m.NotIn) b.AppendLine(x.Mod + " is not in this version, and no file of the game is swapped. If " + x.Mod + " is in your game folder already, this program says so and changes nothing.");
                 b.AppendLine("Your saves and progress are not touched. Settings files you already have stay yours.");
             }
             b.AppendLine("Everything that gets replaced is kept in VODKA\\_backups\\" + where + ", so " + (m.Local ? "Undo that" : "Uninstall") + " puts it back.");

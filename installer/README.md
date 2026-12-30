@@ -34,6 +34,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File installer\build.ps1 -Vodka <
 
 **Two versions come from the one list.** Without `-Snow` the build makes the **no-snow** version: the mods that `pack.json` names in `snowOnly` are linked instead of packed. With `-Snow` it makes the **snow** version, with them in the pack. The build writes `-no-snow` or `-snow` behind the version and into the name of every file itself, and takes the guide and the release page of that version. Build both, into two folders.
 
+**A third version is for players with a controller alone:** `-Controller` makes the no-snow version without the mods that `pack.json` names in `keysOnly` (Truekeys, which lets a controller through only while keyboard and mouse are left alone). They are neither packed nor linked, and what `links.json` marks with `onlyWith` is not said. The build writes `-controller` behind the version and into every file name, and takes [SETUP-CONTROLLER](../docs/SETUP-CONTROLLER.md) and `RELEASE-NOTES-CONTROLLER.md`. Its installer puts nothing into the game folder. Where it finds Truekeys already in (the game's own file under its kept name), it says so and changes nothing: Uninstall first. Not together with `-Snow`.
+
 `-LeaveOut id,id` links a mod this time instead of packing it. It needs Python 3; everything else is in Windows. Before you give it to anybody: [TEST-PLAN](TEST-PLAN.md).
 
 | File | What it is |
@@ -47,5 +49,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -File installer\build.ps1 -Vodka <
 | `make_patch.py` | Makes a patch that holds only our text |
 | `patches/` | The patches as `make_patch.py` made them, for a build without the originals. Make them again when our version changes |
 | `local-backup/` | [A full backup of your own setup](local-backup/README.md), for your own PC |
-| `tests/` | `python3 tests/test_lists.py` and `test_journal.py`, on any system. `selftest.ps1`: the engine, no window. `trial.py <exe> <new folder>`: the built exe in made-up folders, no window |
+| `tests/` | `python3 tests/test_lists.py` and `test_journal.py`, on any system. `selftest.ps1`: the engine, no window. `trial.py <exe> <new folder>`: the built exe in made-up folders, no window. `trial_over.py <exe with Truekeys> <controller exe> <new folder>`: one version over the other, both ways |
 | `../.github/workflows/windows.yml` | All of it on a Windows machine of GitHub's at every push, with the window clicked through and pictures of it. A tag `try/<release>` runs the real download of that release there, with a virus scan; `gh workflow run windows.yml -f release=<release>` does it again without a new tag |

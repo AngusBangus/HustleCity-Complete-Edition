@@ -62,7 +62,7 @@ for n, l in (('pack.json', pack), ('backup.json', local)):
 v = link['VISE']
 check(v['version'] in v['url'] and v['url'].startswith('https://github.com/letilav0/VISE/') and v['versionIn'] and 'vodka/plugins/vise-vfs.asi' in v['parts'], "VISE: its author's page, the version, and whether it is whole")
 for l in links['links']: check(all(p.startswith(('vodka/', 'game/')) for p in l['look'] + l.get('parts', []) + [c['file'] for c in l.get('clash', [])]), 'looks only into the two folders: ' + l['name'])
-out = {n: rd(n) for n in ('../README.md', '../docs/SETUP.md', '../docs/MODS.md', '../docs/START-HERE.md', '../docs/CREDITS.md', 'RELEASE-NOTES.md', '../docs/SETUP-SNOW.md', 'RELEASE-NOTES-SNOW.md', 'pack.json', 'links.json', 'changes.json', 'make_files_zip.py', 'src/Window.cs', 'src/Core.cs')}
+out = {n: rd(n) for n in ('../README.md', '../docs/SETUP.md', '../docs/MODS.md', '../docs/START-HERE.md', '../docs/CREDITS.md', 'RELEASE-NOTES.md', '../docs/SETUP-SNOW.md', 'RELEASE-NOTES-SNOW.md', '../docs/SETUP-CONTROLLER.md', 'RELEASE-NOTES-CONTROLLER.md', 'pack.json', 'links.json', 'changes.json', 'make_files_zip.py', 'src/Window.cs', 'src/Core.cs')}
 off = re.compile(r'(turn|switch|shut|disable|deactivate|pause)\w*\b[^.\n]{0,40}\b(defender|antivirus|anti-virus|protection|smartscreen|scanner)|(defender|antivirus|protection|smartscreen)\b[^.\n]{0,20}\b(off|disabled)\b|\bexclu(sion|de)|\bwhitelist|allow on device', re.I)
 for n, t in out.items(): check(not off.search(t), 'nobody is told to switch protection off or to make an exception: %s %s' % (n, off.search(t)))
 for t in ('Turn Windows Defender off', 'add an exclusion', 'switch your antivirus off first'): check(bool(off.search(t)), 'that test would see: ' + t)
@@ -111,7 +111,44 @@ b = rd('build.ps1').split('#>')[1]
 check(bool(re.search(r'if \(\$Snow\) \{[^\n]*\$LeaveOut -contains \$id\) \{ throw', b)) and bool(re.search(r'else \{ \$LeaveOut = [^\n]*\$snowOnly', b)) and b.find('$snowOnly | Sort-Object') < b.find('$b.PlanPublic('),
       'the build leaves the mods of snowOnly out unless it is called with -Snow')
 check('$Version = "$Version-$kind"' in b and '$b.Pack($made, $name, $Version' in b and "'HustleCity-Complete-Edition'" not in b and 'HustleCity-Complete-Edition.' not in b, 'the build writes the version into the number and into every file name itself')
-check("'..\\docs\\SETUP-SNOW.md' } else { '..\\docs\\SETUP.md' }" in b and "'RELEASE-NOTES-SNOW.md' } else { 'RELEASE-NOTES.md' }" in b and '$folder $notes' in b, 'each version gets its own guide, and its own release page is looked through')
+check("'no-snow' = @('SETUP.md', 'RELEASE-NOTES.md'); 'snow' = @('SETUP-SNOW.md', 'RELEASE-NOTES-SNOW.md'); 'controller' = @('SETUP-CONTROLLER.md', 'RELEASE-NOTES-CONTROLLER.md') }[$kind]" in b and '$folder $notes' in b, 'each version gets its own guide, and its own release page is looked through')
+
+# 1d. The third version, for a controller alone: the no-snow version without Truekeys, which is neither packed nor linked there.
+keys_only = pack.get('keysOnly', [])
+tk = next(m for m in pack['mods'] if m['id'] == 'truekeys')
+check(keys_only == ['truekeys'] and not set(keys_only) & set(snow_only), 'keysOnly names Truekeys, the mod the controller version is without')
+check([m['id'] for m in pack['mods'] if m.get('gameFiles') or m.get('keep') or any(s.get('root') == 'game' for s in m.get('settings', []))] == keys_only, 'only that mod puts files into the game folder, so the controller version puts none there')
+check("$without = if ($Controller) { $keysOnly } else { [string[]]@() }" in b and b.find('$without = if') < b.find('$b.PlanPublic(') and '$temp, $LeaveOut, $without)' in b and "elseif ($Controller) { 'controller' }" in b
+      and bool(re.search(r'if \(\$Snow -and \$Controller\) \{ throw', b)) and bool(re.search(r'foreach \(\$id in \$without\) \{ if \(\$LeaveOut -contains \$id\) \{ throw', b)),
+      'the build is without the mods of keysOnly only when it is called with -Controller, never with -Snow, and does not link them')
+only = link['VODKA Continued'].get('onlyWith', {})
+check(list(only) == keys_only and link['VODKA Continued']['settings'].count(only.get('truekeys', '?')) == 1 and 'keyboard bindings off' in only.get('truekeys', ''), "links.json marks the sentence that is there only because of Truekeys: VODKA's own keyboard bindings off")
+check([c.get('onlyWith') for c in link['VISE']['clash']] == ['truekeys', None] and 'Truekeys' in link['VISE']['clash'][0]['what'] and 'Truekeys' not in link['VISE']['clash'][1]['what'], "... and the clash that is one only because of Truekeys: VISE's own keyboard plugin")
+check("m.get('notIn'" in out['make_files_zip.py'] and "if kept['game'] else" in out['make_files_zip.py'], 'the files zip of a version without Truekeys says so, and sends nothing into the game folder')
+notes, guide = out['RELEASE-NOTES-CONTROLLER.md'], out['../docs/SETUP-CONTROLLER.md']
+check(notes.split('\n')[0].endswith(': CONTROLLER'), 'the release page says in its title which version it is: controller')
+for what, t in (('release page', notes), ('guide', guide)):
+    top = t.split('\n## ')[0]
+    check('**This is the CONTROLLER version.**' in top and 'for playing with a controller only' in top and '[Truekeys](%s) by %s is not in it' % (tk['url'], tk['author']) in top and 'do not apply here' in top, 'the %s says at the top, in bold, which version it is and what is not in it: controller' % what)
+    check(t.count('**Nobody has tried this version with a controller in the game yet.**') == 2 and 'Nobody has tried' in top, 'the %s says at the top and in its controller part that nobody has tried it in the game' % what)
+    check('press **Uninstall** with the one you have, then install the other' in t, 'the %s says how to change to the other version: controller' % what)
+    check('HustleCity-Complete-Edition-controller.exe' in t and 'HustleCity-Complete-Edition-no-snow' not in t and 'HustleCity-Complete-Edition.exe' not in t, 'the %s names the files of its own version: controller' % what)
+    for m in pack['mods']:
+        row_ = '| %s | %s |' % ('[%s](%s)' % (m['name'], m['url']) if m['url'] else m['name'], m['version'])
+        if m['id'] in keys_only or m['id'] in snow_only: check(row_ not in t, 'not among the packed mods of the controller version: ' + m['name'])
+        else: check(row_ in t and m['author'] in t, 'packed and named, %s: %s (controller)' % (what, m['name']))
+    # what the other versions say only because of Truekeys
+    for w in ("Turn VODKA's own keyboard bindings off", 'Keyboard and mouse with a number pad', 'One file of the game itself is swapped', 'move your own away', "`Mouse 5` HustleCity's wheel", 'Delete `amd_fidelityfx_loader_xbox.dll`',
+              '`truekeys.ini` in the game folder', 'and into the game folder', '**Install** puts Truekeys back', 'To keep Truekeys', 'Num Lock has to be on'):
+        check(w not in t, 'the %s of the controller version does not say what holds only with Truekeys: %s' % (what, w))
+    for w in ('# Playing with a controller\n', 'only in part', '**The pack and your files hear only keys.**', 'holding `LT` holds all controls', '`RB` + `D-pad left` opens Kerosene', 'Which ones, we do not know', 'keyboard bindings as they are',
+              'nothing goes into the game folder, and no file of the game itself is swapped', 'sees `%s` there, says so and changes nothing' % tk['keep']['/amd_fidelityfx_loader_xbox.dll'], 'never delete it', '**The keyboard keys of this edition do not apply.**',
+              '# Changing keys\n', 'It is not in this version, and it never set a controller\'s buttons', 'hc_config.luau', 'with `no-snow` or `snow` in'):
+        check(w in t, 'the %s of the controller version says: %s' % (what, w))
+    check('Bank Heist Mod by SIEMIPIER' in t and 'https://github.com/SIEMIPIER/Bank-Heist-Mod' in t, 'the public credit its licence asks for: controller, ' + what)
+check('/HustleCity-Complete-Edition' not in notes and 'sylvester' in notes and 'CC BY-NC 4.0' in notes, 'the controller release page gives no address of the repo, and names VICEHUSTLING')
+check('### Truekeys' not in guide and '- **VISE 1.2.1 menu:**' in guide, 'the controller guide does not link Truekeys among the mods from their authors')
+for n in ('../docs/SETUP.md', '../docs/SETUP-SNOW.md', 'RELEASE-NOTES.md', 'RELEASE-NOTES-SNOW.md'): check("Turn VODKA's own keyboard bindings off, because Truekeys does the keys." in out[n] or n.startswith('RELEASE') and 'the one Truekeys needs' in out[n], 'the versions with Truekeys still say what it needs: ' + n)
 check('(for Valoria Weather)' not in link['VODKA Continued']['settings'] and 'Only with the snow version' in link['VODKA Continued']['settings'], 'VODKA: the Rain fix is only turned off for the snow version')
 notes = out['RELEASE-NOTES-SNOW.md']
 for m in pack['mods']:
@@ -185,7 +222,7 @@ check(sorted((c['section'], c['was'], c['becomes']) for c in name_changes.draft(
 check(all(c['why'] == '' for c in name_changes.draft(theirs, mine)), 'keys: every reason still has to be written')
 
 # 5. guide, and code nobody can compile here
-check(subprocess.run([sys.executable, '-I', os.path.join(up, 'make_setup.py'), '--check']).returncode == 0, 'the two guides and the two release pages fit the lists')
+check(subprocess.run([sys.executable, '-I', os.path.join(up, 'make_setup.py'), '--check']).returncode == 0, 'the three guides and the three release pages fit the lists')
 for name in sorted(os.listdir(os.path.join(up, 'src'))):
     raw = open(os.path.join(up, 'src', name), 'rb').read()
     check(all(c < 128 for c in raw), name + ': plain ASCII')

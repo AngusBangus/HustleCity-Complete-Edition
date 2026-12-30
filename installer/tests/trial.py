@@ -42,7 +42,9 @@ c, t = run('install', 14); check(c == 0, 'with VODKA and VISE: goes in')
 m = json.load(open(os.path.join(os.path.dirname(exe), 'manifest.json'), encoding='utf-8')); now = pic()
 want = {(('VODKA' if f['root'] == 'vodka' else 'game') + '/' + f['path']): f for f in m['files'] if f['root'] != 'extra'}
 check(all(now.get(k) == f['sha256'] for k, f in want.items()), 'every file of the list is there with its sum (%d)' % len(want))
-check(now.get('game/amd_fidelityfx_loader_xbox_original.dll') == before['game/amd_fidelityfx_loader_xbox.dll'], "the game's own loader is kept under its other name")
+if any(f.get('keepAs') for f in m['files']): check(now.get('game/amd_fidelityfx_loader_xbox_original.dll') == before['game/amd_fidelityfx_loader_xbox.dll'], "the game's own loader is kept under its other name")
+else:   # the controller version: no Truekeys, so no file of the game is swapped
+    check(m.get('notIn') and {k: s for k, s in now.items() if k.startswith('game/')} == {k: s for k, s in before.items() if k.startswith('game/')}, "a version without Truekeys says so in its list, and the game folder is untouched: the game's own loader under its own name")
 extra = [k for k in now if k not in want and k not in before and k != 'game/amd_fidelityfx_loader_xbox_original.dll']
 check(all(k.startswith('VODKA/Complete Edition/') for k in extra), 'nothing else is there: %s' % [k for k in extra if not k.startswith('VODKA/Complete Edition/')][:5])
 c, t = run('check'); check(c == 0, 'check: good')

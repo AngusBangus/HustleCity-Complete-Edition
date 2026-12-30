@@ -147,11 +147,13 @@ namespace CompleteEdition
 
         // originals: one unpacked download for each mod, originals\<id>. A file goes in when it is byte for byte in there,
         // or when pack.json names it as changed by us. So nothing of the PC it is built on can slip in.
-        public void PlanPublic(string packJson, string linksJson, string vodka, string game, string originals, string edition, string ours, string temp, string[] leaveOut)
+        // leaveOut: mods that are linked this time instead of packed. notIn: mods that this version does not have at all, neither packed nor linked
+        // (the controller version: Truekeys). What links.json says only because of such a mod ('onlyWith') is not said then.
+        public void PlanPublic(string packJson, string linksJson, string vodka, string game, string originals, string edition, string ours, string temp, string[] leaveOut, string[] notIn)
         {
             Dictionary<string, object> pack = Manifest.Json(packJson);
             M.ReadHead(pack);
-            foreach (object o in Manifest.Many(Manifest.Json(linksJson), "links")) M.Links.Add(Manifest.ReadLink((Dictionary<string, object>)o));
+            foreach (object o in Manifest.Many(Manifest.Json(linksJson), "links")) M.Links.Add(Manifest.ReadLink(Without((Dictionary<string, object>)o, notIn)));
             List<Regex> never = Patterns(pack, "never"), nothing = new List<Regex>();
             Dictionary<string, List<string>> all = new Dictionary<string, List<string>>();
             all["vodka"] = Walk(vodka, Patterns(pack, "skipFolders"));
@@ -162,6 +164,21 @@ namespace CompleteEdition
             {
                 Dictionary<string, object> mod = (Dictionary<string, object>)o;
                 string id = Manifest.Str(mod, "id"), name = Manifest.Str(mod, "name"), licence = Manifest.Str(mod, "licence");
+                if (Array.IndexOf(notIn, id) >= 0)
+                {
+                    if (Array.IndexOf(leaveOut, id) >= 0) Problems.Add(name + ": this version is without it, so it cannot be linked as well");
+                    object kept;
+                    if (mod.TryGetValue("keep", out kept))
+                        foreach (KeyValuePair<string, object> k in (Dictionary<string, object>)kept)
+                        {
+                            LeftOutItem x = new LeftOutItem();
+                            x.Mod = name; x.Root = "game"; x.File = (string)k.Value; x.For = k.Key.TrimStart('/');
+                            Manifest.CheckPath(x.Root, x.File, false);
+                            M.NotIn.Add(x);
+                        }
+                    Told.Add(name + ": not in this version, neither packed nor linked");
+                    continue;
+                }
                 if (Array.IndexOf(leaveOut, id) >= 0)
                 {
                     LinkItem l = Manifest.ReadLink(mod);
@@ -275,8 +292,30 @@ namespace CompleteEdition
             }
             foreach (string s in leaveOut)
                 if (packJson.IndexOf("\"id\": \"" + s + "\"", StringComparison.Ordinal) < 0) Problems.Add("Nothing is called " + s + " in pack.json");
+            foreach (string s in notIn)
+                if (packJson.IndexOf("\"id\": \"" + s + "\"", StringComparison.Ordinal) < 0) Problems.Add("Nothing is called " + s + " in pack.json");
             foreach (object o in Manifest.Many(pack, "notOurs")) StayOut((Dictionary<string, object>)o);
             Sort();
+        }
+
+        // A link as this version says it: a sentence of its settings, or a clash, that is there only because of a mod this version is without goes out.
+        Dictionary<string, object> Without(Dictionary<string, object> link, string[] without)
+        {
+            object v;
+            Dictionary<string, object> l = new Dictionary<string, object>(link);
+            if (link.TryGetValue("onlyWith", out v))
+                foreach (KeyValuePair<string, object> k in (Dictionary<string, object>)v)
+                {
+                    string all = Manifest.Str(l, "settings"), part = (string)k.Value;
+                    int at = all.IndexOf(part, StringComparison.Ordinal);
+                    if (at < 0 || all.IndexOf(part, at + 1, StringComparison.Ordinal) >= 0) Problems.Add(Manifest.Str(link, "name") + ": links.json, onlyWith: not exactly once in its settings: " + part);
+                    else if (Array.IndexOf(without, k.Key) >= 0) l["settings"] = all.Remove(at, part.Length).Trim();
+                }
+            List<object> clash = new List<object>();
+            foreach (object o in Manifest.Many(link, "clash"))
+                if (Array.IndexOf(without, Manifest.Str((Dictionary<string, object>)o, "onlyWith")) < 0) clash.Add(o);
+            l["clash"] = clash;
+            return l;
         }
 
         // What must not be in anything that is handed out, wherever it would come from: our own release, a mod, a source zip.

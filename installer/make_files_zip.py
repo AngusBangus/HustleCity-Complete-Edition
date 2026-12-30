@@ -34,13 +34,16 @@ def main():
                 '1. Close the game and VODKA.',
                 '2. Back up your saves: %LOCALAPPDATA%\\larp\\data.',
                 '3. Copy everything inside vodka\\ into your VODKA folder (the one with vodka-continued.exe), folders merged, files replaced.',
-                '4. Copy everything inside game\\ into the game folder (the one with ' + m['gameExe'] + ').']
+                '4. Copy everything inside game\\ into the game folder (the one with ' + m['gameExe'] + ').' if kept['game'] else
+                '4. Nothing goes into the game folder (the one with ' + m['gameExe'] + ') in this version.']
+        for x in m.get('notIn', []):      # the controller version: Truekeys
+            text.append('   ' + x['mod'] + ' is not in this version. If ' + x['file'] + ' is in your game folder, ' + x['mod'] + ' is in there: that file is the game\'s own ' + x['for'] + '. Take ' + x['mod'] + ' out the way you put it in, which gives the game its own file back. Never delete ' + x['file'] + '.')
         for path, keep in renames:
             text.append('   First rename the game\'s own ' + path + ' to ' + keep + ', then copy ours in. Truekeys needs the game\'s own file under that name. Never delete it: to remove Truekeys, delete ours and rename it back.')
         text += ['5. Read SETUP.txt: the mods that are not in here come from their authors, with links.',
                  '6. licenses\\ holds the licence of every mod in here. Keep it with the files.', '',
                  'Files for the VODKA folder: %d. Files for the game folder: %d. Licence texts: %d.' % (len(kept['vodka']), len(kept['game']), len(kept['extra'])), '',
-                 'How to go back: delete the files that manifest.json names, put back what you replaced (so keep a copy of both folders first), and give the game its own ' + (renames[0][0] if renames else 'files') + ' back.', '',
+                 'How to go back: delete the files that manifest.json names, put back what you replaced (so keep a copy of both folders first), and give the game its own ' + renames[0][0] + ' back.' if renames else 'How to go back: delete the files that manifest.json names, and put back what you replaced (so keep a copy of the folder first).', '',
                  'HustleCity is built on VICEHUSTLING by sylvester. Bank Heist Mod by SIEMIPIER, https://github.com/SIEMIPIER/Bank-Heist-Mod, changed by us. Everybody else is in SETUP.txt and in licenses\\.', '',
                  'The installer does the same, keeps a backup of what it replaced, and can take it all out again. This zip is for people who would rather see every file.']
         z.writestr('README.txt', '\r\n'.join(text) + '\r\n')

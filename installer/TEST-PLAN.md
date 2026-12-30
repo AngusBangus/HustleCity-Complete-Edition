@@ -17,6 +17,7 @@ Game and launcher closed. Stop at the first surprise.
    - Truekeys: `python installer\name_changes.py <the author's truekeys.ini> <ours> > installer\ours\truekeys-changes.json`, then write a reason into every line and take out personal taste. Without it the build stops.
    - Truekeys: are all its files in the game folder called `truekeys*`? If not, name them in `gameFiles`.
    - HustleCity's wheel opens VISE on Home and Kerosene on F4 in this edition (`edit` in `pack.json`).
+   - The controller version: once more with `-Controller` (never with `-Snow`). Truekeys must be "not in this version, neither packed nor linked", and no file may go into the game folder. Then `python installer\tests\trial_over.py <the no-snow exe> <the controller exe> <new folder>`: OVER GOOD.
 5. Build both. The folder, the window title and every file say `no-snow` or `snow`. Read `manifest.json`: the snow mod is among the files in one and among the links in the other. Unpack a part and search it for names yourself, too.
 6. **A clean setup:** a new folder with VODKA and VISE from their own pages and nothing else, and an empty folder as the game folder.
    ```

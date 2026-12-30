@@ -63,6 +63,12 @@ namespace CompleteEdition
         public bool Add;         // a value of Set that the file does not have yet is written into its section
     }
 
+    // A mod that this version leaves out on purpose, and the file that shows it is still in a folder: the name the game's own file is kept under.
+    public class LeftOutItem
+    {
+        public string Mod, Root, File, For;      // For: the game's own name of that file
+    }
+
     public class Manifest
     {
         public string Edition = "", Version = "", Built = "", GameBuild = "", GameExe = "";
@@ -73,6 +79,7 @@ namespace CompleteEdition
         public List<FileItem> Files = new List<FileItem>();
         public List<LinkItem> Links = new List<LinkItem>();
         public List<ChangeItem> Changes = new List<ChangeItem>();
+        public List<LeftOutItem> NotIn = new List<LeftOutItem>();     // the controller version: Truekeys
 
         public static Dictionary<string, object> Json(string text)
         {
@@ -198,6 +205,15 @@ namespace CompleteEdition
             }
             foreach (object o in Many(d, "links")) m.Links.Add(ReadLink((Dictionary<string, object>)o));
             foreach (object o in Many(d, "changes")) m.Changes.Add(ReadChange((Dictionary<string, object>)o));
+            foreach (object o in Many(d, "notIn"))
+            {
+                Dictionary<string, object> p = (Dictionary<string, object>)o;
+                LeftOutItem x = new LeftOutItem();
+                x.Mod = Str(p, "mod"); x.Root = Str(p, "root"); x.File = Str(p, "file"); x.For = Str(p, "for");
+                CheckPath(x.Root, x.File, false);
+                CheckPath(x.Root, x.For, false);
+                m.NotIn.Add(x);
+            }
             return m;
         }
 
@@ -259,6 +275,17 @@ namespace CompleteEdition
             b.Append(",\"local\":" + (m.Local ? "true" : "false"));
             b.Append(",\n\"gameBuild\":" + js.Serialize(m.GameBuild) + ",\"gameExe\":" + js.Serialize(m.GameExe) + ",\"gameExeTimestamp\":" + m.GameExeTimestamp);
             b.Append(",\n\"closed\":" + js.Serialize(m.Closed) + ",\n\"parts\":" + js.Serialize(parts));
+            if (m.NotIn.Count > 0)
+            {
+                List<object> notIn = new List<object>();
+                foreach (LeftOutItem x in m.NotIn)
+                {
+                    Dictionary<string, object> d = new Dictionary<string, object>();
+                    d["mod"] = x.Mod; d["root"] = x.Root; d["file"] = x.File; d["for"] = x.For;
+                    notIn.Add(d);
+                }
+                b.Append(",\n\"notIn\":" + js.Serialize(notIn));
+            }
             b.Append(",\n\"links\":" + js.Serialize(links) + ",\n\"changes\":" + js.Serialize(changes) + ",\n\"files\":[");
             for (int i = 0; i < m.Files.Count; i++)
             {
@@ -596,6 +623,19 @@ namespace CompleteEdition
             }
             if (l.Count == 0) { l.AddRange(OtherFolders()); l.AddRange(OtherTool(false)); }
             if (l.Count == 0) l.AddRange(MissingOriginals());
+            if (l.Count == 0) l.AddRange(StillIn());
+            return l;
+        }
+
+        // A mod this version leaves out is still in the folder: the game's own file is kept under its other name there.
+        // Nothing is renamed or taken out here: whoever put the mod in takes it out, and that puts the game's own file back.
+        public List<string> StillIn()
+        {
+            List<string> l = new List<string>();
+            foreach (LeftOutItem x in m.NotIn)
+                if (roots.ContainsKey(x.Root) && Directory.Exists(roots[x.Root]) && File.Exists(Target(x.Root, x.File)))
+                    l.Add(x.Mod + " is still in the " + (x.Root == "game" ? "game" : "VODKA") + " folder: " + x.File + " is there, which is the game's own " + x.For + " under the name " + x.Mod + " keeps it by. This version leaves " + x.Mod
+                        + " out, and nothing was changed. If an installer of this edition put it in, click Uninstall first, then Install. If you put it in yourself, take it out the way its author says. Never delete " + x.File + ".");
             return l;
         }
 
@@ -782,6 +822,7 @@ namespace CompleteEdition
         {
             List<string> l = new List<string>();
             foreach (LinkItem x in m.Links) if (x.Needed) l.AddRange(Look(x).Told);
+            l.AddRange(StillIn());
             return l;
         }
 

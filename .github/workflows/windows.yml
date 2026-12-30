@@ -1,7 +1,7 @@
 # Everything about the installer that needs Windows, on a machine of GitHub's: nothing opens on anybody's own PC.
 # code: at every push. pack: the real download of a release (a draft too), put in, checked and taken out. Start it with a tag:
 #   git tag try/v0.2.1.1-no-snow && git push origin try/v0.2.1.1-no-snow      (the name after try/ is the release's)
-# There are two versions, no-snow and snow, each a release of its own with the version in its file names: one tag for each.
+# There are three versions, no-snow, snow and controller, each a release of its own with the version in its file names: one tag for each.
 # Once more for the same release, after its files were replaced, without a new tag:
 #   gh workflow run windows.yml --ref main -f release=v0.2.1.1-no-snow
 name: windows

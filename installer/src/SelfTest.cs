@@ -10,6 +10,7 @@ namespace CompleteEdition
     {
         static int failed;
         static string top;
+        static Manifest lean;      // the same made-up pack as a version without the mod K, which swaps a file of the game: its parts are in <top>\\lean
         const string Head = "\"edition\":\"T\",\"gameBuild\":\"1\",\"gameExe\":\"g.exe\",\"gameExeTimestamp\":1,\"closed\":[]";
 
         static void Is(bool good, string what)
@@ -62,6 +63,7 @@ namespace CompleteEdition
                 Edition();
                 Scanning();
                 Installing(m);
+                Over(m, lean);
                 Changing();
                 Needing();
                 Launching();
@@ -73,13 +75,14 @@ namespace CompleteEdition
             return failed == 0 ? 0 : 1;
         }
 
-        static Builder Public(string v, string g, string[] leave)
+        static Builder Public(string v, string g, string[] leave, params string[] without)
         {
             string pack = "{" + Head + ",\"never\":[\"*.log\",\"**/.data/**\"],\"skipFolders\":[\"_backups/\"],\"notOurs\":[{\"what\":\"The loader\",\"files\":[\"loader_*.asi\"]}],\"mods\":["
                 + "{\"id\": \"a\",\"name\":\"A\",\"licence\":\"MIT\",\"url\":\"https://a.example/\",\"where\":\"into mods\",\"files\":[\"mods/a.*\",\"mods/deep/**\"],\"changed\":[\"mods/ours.dll\"],\"edit\":[{\"path\":\"mods/ours.dll\",\"is\":\"for somebody\",\"becomes\":\"for all\"}],\"settings\":[{\"path\":\"mods/a.ini\",\"set\":{\"[S] x\":\"5\"}}]},"
                 + "{\"id\": \"k\",\"name\":\"K\",\"licence\":\"GPL-3.0\",\"gameFiles\":[\"/truekeys*\",\"/loader.dll\"],\"changed\":[\"/loader.dll\"],\"keep\":{\"/loader.dll\":\"loader_original.dll\"},\"notices\":[\"THIRD.txt\"],\"source\":\"k-1.zip\",\"sourceHas\":[\"src/main.c\"],\"settings\":[{\"root\":\"game\",\"path\":\"truekeys.ini\",\"lines\":\"tk.json\"}]}]}";
             Builder b = new Builder();
-            b.PlanPublic(pack, "{\"links\":[{\"name\":\"V\",\"url\":\"https://v.example/\",\"needed\":true,\"look\":[\"vodka/vodka.exe\"]}]}", v, g, top + "\\orig", top + "\\none", top + "\\ours", top + "\\temp", leave);
+            b.PlanPublic(pack, "{\"links\":[{\"name\":\"V\",\"url\":\"https://v.example/\",\"needed\":true,\"look\":[\"vodka/vodka.exe\"],\"settings\":\"Pick the folder. Turn the keys off, because K does them. Rain off.\",\"onlyWith\":{\"k\":\"Turn the keys off, because K does them. \"},"
+                + "\"clash\":[{\"file\":\"vodka/plugins/keys.asi\",\"onlyWith\":\"k\",\"what\":\"K does the keys. Take keys.asi out.\"},{\"file\":\"vodka/second.dll\",\"what\":\"Take second.dll out.\"}]}]}", v, g, top + "\\orig", top + "\\none", top + "\\ours", top + "\\temp", leave, without);
             return b;
         }
 
@@ -146,6 +149,19 @@ namespace CompleteEdition
             b.Verify(top + "\\out");
             Manifest m = Manifest.Read(Manifest.Write(b.M));
             Is(m.Files.Count == 9 && m.Parts.Count == 1 && m.Links.Count == 1 && m.Links[0].Needed && m.Files[0].Sha == b.M.Files[0].Sha && m.Files.Find(delegate(FileItem x) { return x.Path == "loader.dll"; }).KeepAs == "loader_original.dll", "the list survives writing and reading");
+            Is(Manifest.Write(b.M).IndexOf("notIn") < 0 && m.NotIn.Count == 0 && m.Links[0].Settings == "Pick the folder. Turn the keys off, because K does them. Rain off." && m.Links[0].Clash.Count == 2, "a version with every mod: its list names no mod as left out, and its links say everything");
+
+            // a version without the mod that swaps a file of the game (the controller version: Truekeys)
+            Builder w = Public(v, g, new string[0], "k");
+            Is(w.Problems.Count == 0 && w.M.Files.Count > 0 && !w.M.Files.Exists(delegate(FileItem x) { return x.Mod == "K" || x.Root == "game" || x.KeepAs.Length > 0; }) && w.M.Links.Count == 1 && w.SourceCode.Count == 0, "a version without a mod: none of its files, no link to it, no source of it");
+            Is(w.M.NotIn.Count == 1 && w.M.NotIn[0].Mod == "K" && w.M.NotIn[0].Root == "game" && w.M.NotIn[0].File == "loader_original.dll" && w.M.NotIn[0].For == "loader.dll", "... it knows the file that shows the mod is still in a game folder");
+            Is(w.M.Links[0].Settings == "Pick the folder. Rain off." && w.M.Links[0].Clash.Count == 1 && w.M.Links[0].Clash[0][1] == "Take second.dll out.", "... and what a link says only because of that mod is not said: '" + w.M.Links[0].Settings + "'");
+            Is(Public(v, g, new string[] { "k" }, "k").Problems.Count == 1 && Public(v, g, new string[0], "nobody").Problems.Count == 1, "without a mod and linking it at once stops the build, and so does a name that is no mod");
+            Directory.CreateDirectory(top + "\\lean");
+            w.Pack(top + "\\lean", "t", "1", Nothing);
+            w.Verify(top + "\\lean");
+            lean = Manifest.Read(Manifest.Write(w.M));
+            Is(lean.NotIn.Count == 1 && lean.NotIn[0].File == "loader_original.dll" && lean.NotIn[0].For == "loader.dll" && lean.Files.Count == w.M.Files.Count, "... and that survives writing and reading");
             foreach (string bad in new string[] { "../x", "a/../../x", "C:/x", "/x", "scripts/.data/x.json", "scripts/lib/.data/x", "vise.storage.json", "a//b", "mods/rpf/data.rpf", "mods/Homestead/homestead-owned.tsv" })
                 Is(Throws(delegate { Manifest.CheckPath("vodka", bad, false); }) != null, "refuses " + bad);
             return m;
@@ -163,7 +179,7 @@ namespace CompleteEdition
                 string pack = "{" + Head + ",\"mods\":[{\"id\": \"hustlecity\",\"name\":\"H\",\"licence\":\"ours\",\"without\":[{\"files\":[\"scripts/ring.wav\"],\"why\":\"w\"}],"
                     + "\"edit\":[{\"path\":\"scripts/a.luau\",\"like\":\"for \\\\w+'s game\",\"times\":\"" + times + "\",\"becomes\":\"for $1 all\"}]}]}";
                 Builder b = new Builder();
-                string wrong = Throws(delegate { b.PlanPublic(pack, "{\"links\":[]}", top + "\\from\\vodka", top + "\\from\\game", top + "\\orig", h, top + "\\ours", top + "\\temp", new string[0]); });
+                string wrong = Throws(delegate { b.PlanPublic(pack, "{\"links\":[]}", top + "\\from\\vodka", top + "\\from\\game", top + "\\orig", h, top + "\\ours", top + "\\temp", new string[0], new string[0]); });
                 if (times == "1") { Is(wrong != null, "a pattern that fits more often than it says stops the build"); continue; }
                 Is(b.Problems.Count == 0 && b.M.Files.Count == 2 && !b.Source.ContainsKey("vodka/scripts/ring.wav") && b.Told.Count == 1, "a file of our own that stays out is not packed, and it is said");
                 Is(File.ReadAllText(b.Source["vodka/scripts/a.luau"]) == "-- for $1 all (1)\n-- for $1 all (2)\n", "a text named by a pattern is another one in the pack");
@@ -336,6 +352,42 @@ namespace CompleteEdition
             Put(v1 + "\\_backups\\Complete-Edition\\000099-x\\journal.txt", "NEW\tvodka\tmods/ViceHook.dll\t0\nDONE\t\t\t\n");
             Put(v1 + "\\mods\\WardrobeStudio.asi", "x");
             Is(new Setup(m, o, v1, g1).UninstallProblems().Count == 1, "will not take the loader away under Leonida Outfitters");
+        }
+
+        // One version over the other, both ways: with K, which swaps the game's own loader, and without it.
+        static void Over(Manifest with, Manifest without)
+        {
+            string v = top + "\\over\\vodka", g = top + "\\over\\game";
+            Put(v + "\\vodka.exe", "x");
+            Put(g + "\\loader.dll", "the game's loader");
+            string was = Picture(v) + Picture(g);
+            Setup a = new Setup(with, top + "\\out", v, g), b = new Setup(without, top + "\\lean", v, g);
+            a.Install();
+            string full = Picture(v) + Picture(g);
+            List<string> p = b.Problems();
+            Is(p.Count == 1 && p[0].StartsWith("K is still in the game folder: loader_original.dll is there") && p[0].IndexOf("Uninstall first, then Install") > 0 && Throws(delegate { b.Install(); }) != null,
+                "the version without K over the one with it: does not go in, and says what to do: " + (p.Count > 0 ? p[0] : ""));
+            Is(Picture(v) + Picture(g) == full && File.ReadAllText(g + "\\loader_original.dll") == "the game's loader", "... nothing was changed, and the game's own loader is still kept");
+            Is(b.Needs().Count == 1 && b.Needs()[0] == p[0] && a.Needs().Count == 0, "... Verify says the same; the version with K has nothing to say");
+            b.Uninstall();
+            Is(Picture(v) + Picture(g) == was && File.ReadAllText(g + "\\loader.dll") == "the game's loader" && !File.Exists(g + "\\loader_original.dll"), "... its Uninstall takes the other version out, and the game's own loader is back under its own name");
+            Is(b.Problems().Count == 0 && b.Install() == without.Files.Count && File.ReadAllText(g + "\\loader.dll") == "the game's loader" && !File.Exists(g + "\\loader_original.dll") && !File.Exists(g + "\\truekeys.ini"),
+                "... then it goes in: the game's own loader stays under its own name, and nothing of K is there");
+            CheckResult r = b.Check();
+            Is(r.Good == without.Files.Count && r.Missing.Count + r.Changed.Count == 0, "... check: all good");
+
+            Is(a.Install() > 0 && File.ReadAllText(g + "\\loader.dll") == "ours loader" && File.ReadAllText(g + "\\loader_original.dll") == "the game's loader", "the version with K over the one without: the loader is swapped, and the game's own is kept beside it");
+            Is(b.Problems().Count == 1, "... and the version without K sees that K is in again");
+            a.Uninstall();
+            Is(Picture(v) + Picture(g) == was, "... Uninstall takes both out: everything is as before, the game's own loader under its own name");
+
+            // K taken out by hand, as the front page says: ours deleted, the game's own renamed back
+            a.Install();
+            File.Delete(g + "\\loader.dll");
+            File.Move(g + "\\loader_original.dll", g + "\\loader.dll");
+            Is(b.Problems().Count == 0 && b.Install() == 0 && File.ReadAllText(g + "\\loader.dll") == "the game's loader", "K taken out by hand: the version without K has nothing in its way and leaves the game's own loader alone");
+            b.Uninstall();
+            Is(Picture(v) + Picture(g) == was, "... and Uninstall leaves the game's own loader in its place");
         }
 
         static void Changing()

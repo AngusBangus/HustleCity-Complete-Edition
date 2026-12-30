@@ -1,5 +1,5 @@
 {
-  "about": "Mods that have to come from their authors. The installer shows them, opens the page and looks whether they are there. It downloads nothing. docs/SETUP.md is made from this file and pack.json: python3 installer/make_setup.py",
+  "about": "Mods that have to come from their authors. The installer shows them, opens the page and looks whether they are there. It downloads nothing. docs/SETUP.md is made from this file and pack.json: python3 installer/make_setup.py. 'onlyWith' names what is said only because a mod of the pack is there, by that mod's id: a sentence of 'settings', or one 'clash'. A version without that mod (keysOnly in pack.json) does not say it.",
   "links": [
     {
       "name": "VODKA Continued",
@@ -11,6 +11,9 @@
       "settings": "Pick the game folder under Settings, Launcher, Folders. Turn VODKA's own keyboard bindings off, because Truekeys does the keys. Only with the snow version of this edition, for Valoria Weather: Settings, Game, Fixes, Rain fix off.",
       "note": "The original VODKA has shut down; this one goes on from its last version. If you still have the original 0.9.2, the pack goes into that too. Not in the pack: get it only from this page. Its makers warn of a fake site, vodkacontinued[.]com, whose download steals passwords. Compare the download with SHA256SUMS.txt from the same release. Renderer: pick Legacy under Settings, Graphics. We have only played these mods on Legacy, not on Native.",
       "needed": true,
+      "onlyWith": {
+        "truekeys": "Turn VODKA's own keyboard bindings off, because Truekeys does the keys. "
+      },
       "look": [
         "vodka/vodka-continued.exe",
         "vodka/vodka.exe"
@@ -40,6 +43,7 @@
       "clash": [
         {
           "file": "vodka/plugins/vise-mnk.asi",
+          "onlyWith": "truekeys",
           "what": "VISE's own keyboard plugin is in: plugins\\vise-mnk.asi. Truekeys does the keys here, and both at once fight over F2, I, J, K and L. Move that file into the folder plugins\\.disabled."
         },
         {
