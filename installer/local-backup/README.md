@@ -2,7 +2,7 @@
 
 For your own PC only. **Never upload or pass on what it makes:** saves, settings and other people's mods are in it.
 
-`powershell -NoProfile -ExecutionPolicy Bypass -File installer\local-backup\backup.ps1 -Vodka <folder with vodka.exe> -Game <folder with game_scarlett_master.exe> -To D:\Backups`
+`powershell -NoProfile -ExecutionPolicy Bypass -File installer\local-backup\backup.ps1 -Vodka <folder with vodka-continued.exe> -Game <folder with game_scarlett_master.exe> -To D:\Backups`
 
 Close the game and the VODKA launcher first. `-List` only shows what would go in. Best on another drive. It takes about as much space as your VODKA folder.
 

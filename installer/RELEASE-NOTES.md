@@ -7,7 +7,7 @@ A fresh start in one go: HustleCity and the mods whose authors allow passing the
 ## Get these first
 
 1. **Back up your saves:** `%LOCALAPPDATA%\larp\data`.
-2. **VODKA 0.9.2** by skuza and contributors: https://github.com/skuza-oss/vodka/releases. Start the game with it once.
+2. **VODKA Continued 1.1.4** by ClemEsBot1 and many others, going on from VODKA by skuza: https://git.gtahub.st/ClemEsBot1/vodka-continued/releases. Start the game with it once.
 3. **VISE 1.2.1** by letilav0: https://github.com/letilav0/VISE/releases/tag/v1.2.1. Unpack VISE-Runner-Bundle-1.2.1-windows-x64.zip from that page into a folder of its own and start its Install-VISE.cmd for the VODKA folder. Do this before the pack goes in.
    When it asks which menu you want, take 1, VISE Menu: Kerosene is in our pack. Our two settings for it, the menu on Home and no script data inside the story save, come with "Add our small changes".
    Not in the pack: on December 29, 2026 Windows Defender took two files of VISE 1.2.0 away as trojans, plugins\vise-vfs.asi and vise_core.dll. Its author calls such alarms false and says that 1.2.1 was changed to cause fewer of them. We do not know whether they are false. Read that page and decide for yourself. If your protection takes a file away, VISE does not work, and its author is the one to ask.

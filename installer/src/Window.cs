@@ -411,7 +411,7 @@ namespace CompleteEdition
             sub.Anchor = wide;
             Controls.Add(sub);
 
-            Row("VODKA folder", vodka, art + 72, "vodka.exe");
+            Row("VODKA folder", vodka, art + 72, "vodka-continued.exe");
             Row("Game folder", game, art + 112, m.GameExe);
 
             status = Theme.Make("", Theme.TextBright, Theme.Body);
@@ -480,7 +480,7 @@ namespace CompleteEdition
             Controls.Add(logFrame);
             if (logFrame.Bottom + Theme.Margin > ClientSize.Height) ClientSize = new Size(ClientSize.Width, logFrame.Bottom + Theme.Margin);
 
-            vodka.Text = Guess(new string[] { "Games\\VODKA", "VODKA" }, "vodka.exe");
+            vodka.Text = Vodka.Find(Places(Vodka.Folders));
             game.Text = Guess(new string[] { "Games\\Grand Theft Auto VI\\game", "Grand Theft Auto VI\\game", "Games\\Grand Theft Auto VI", "Grand Theft Auto VI" }, m.GameExe);
 
             install.Click += delegate { StartInstall(false); };
@@ -577,17 +577,19 @@ namespace CompleteEdition
             foreach (Control c in group) if (c.Visible) { c.Left = x; x = c.Right + Theme.Gap; }
         }
 
+        // These folders on every fixed drive.
+        static List<string> Places(string[] folders)
+        {
+            List<string> l = new List<string>();
+            foreach (DriveInfo d in DriveInfo.GetDrives())
+                if (d.DriveType == DriveType.Fixed && d.IsReady)
+                    foreach (string f in folders) l.Add(Path.Combine(d.RootDirectory.FullName, f));
+            return l;
+        }
+
         static string Guess(string[] folders, string file)
         {
-            foreach (DriveInfo d in DriveInfo.GetDrives())
-            {
-                if (d.DriveType != DriveType.Fixed || !d.IsReady) continue;
-                foreach (string f in folders)
-                {
-                    string p = Path.Combine(d.RootDirectory.FullName, f);
-                    if (File.Exists(Path.Combine(p, file))) return p;
-                }
-            }
+            foreach (string p in Places(folders)) if (File.Exists(Path.Combine(p, file))) return p;
             return "";
         }
 
@@ -657,7 +659,7 @@ namespace CompleteEdition
             else
             {
                 b.AppendLine("How it goes:");
-                b.AppendLine("  1. Get the other mods: VODKA first, then VISE, each from its author's page. They are not in this pack.");
+                b.AppendLine("  1. Get the other mods: VODKA Continued first, then VISE, each from its author's page. They are not in this pack.");
                 b.AppendLine("  2. Install.");
                 b.AppendLine("  3. Get the other mods you want.");
                 b.AppendLine("  4. Add our small changes.");
@@ -887,11 +889,11 @@ namespace CompleteEdition
             finish.Focus();
         }
 
-        // Starts the game the way VODKA does, then this window goes.
+        // Opens VODKA's launcher, then this window goes.
         void Play()
         {
-            string exe = Path.Combine(vodka.Text.Trim(), "vodka.exe");
-            if (!File.Exists(exe)) { Tell("There is no vodka.exe in the VODKA folder, so the game cannot be started from here."); return; }
+            string exe = Vodka.Start(vodka.Text.Trim());
+            if (exe == null) { Tell("There is no VODKA in the VODKA folder, so the game cannot be started from here."); return; }
             try
             {
                 ProcessStartInfo i = new ProcessStartInfo(exe);

@@ -33,7 +33,7 @@ def main():
                 'This zip holds exactly what the installer puts in (manifest.json lists every file with its sha256). To do it by hand:', '',
                 '1. Close the game and VODKA.',
                 '2. Back up your saves: %LOCALAPPDATA%\\larp\\data.',
-                '3. Copy everything inside vodka\\ into your VODKA folder (the one with vodka.exe), folders merged, files replaced.',
+                '3. Copy everything inside vodka\\ into your VODKA folder (the one with vodka-continued.exe), folders merged, files replaced.',
                 '4. Copy everything inside game\\ into the game folder (the one with ' + m['gameExe'] + ').']
         for path, keep in renames:
             text.append('   First rename the game\'s own ' + path + ' to ' + keep + ', then copy ours in. Truekeys needs the game\'s own file under that name. Never delete it: to remove Truekeys, delete ours and rename it back.')

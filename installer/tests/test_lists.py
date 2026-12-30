@@ -53,7 +53,12 @@ for p in ['vise_core.dll', 'plugins/vise-vfs.asi', 'plugins/vise-luau.asi', 'plu
     can = [m['id'] for m in pack['mods'] if fits(m.get('files', []) + m.get('changed', []) + m.get('ifTheirs', []) + m.get('gameFiles', []), p)]
     check(not can, 'no mod in the pack asks for it: %s %s' % (p, can))
 check(not any('vise' in m['id'] or m['name'] == 'VISE' for m in pack['mods']), 'VISE is not in the pack')
-check([l['name'] for l in links['links'] if l['needed']] == ['VODKA', 'VISE'], 'VODKA and VISE are needed, in that order')
+check([l['name'] for l in links['links'] if l['needed']] == ['VODKA Continued', 'VISE'], 'VODKA Continued and VISE are needed, in that order')
+k = link.get('VODKA Continued', {'look': [], 'url': '', 'note': ''})
+check(k['look'] == ['vodka/vodka-continued.exe', 'vodka/vodka.exe'], 'VODKA is found under both names, Continued and the original')
+check(k['url'] == 'https://git.gtahub.st/ClemEsBot1/vodka-continued/releases' and 'vodkacontinued[.]com' in k['note'], "VODKA Continued: its own page, and the warning about the fake one")
+for n, l in (('pack.json', pack), ('backup.json', local)):
+    for c in ('vodka', 'vodka-launcher', 'vodka-continued', 'vodka-continued-launcher', 'vodka-native', 'larp', 'game_scarlett_master'): check(c in l['closed'], n + ': waits until this is closed: ' + c)
 v = link['VISE']
 check(v['version'] in v['url'] and v['url'].startswith('https://github.com/letilav0/VISE/') and v['versionIn'] and 'vodka/plugins/vise-vfs.asi' in v['parts'], "VISE: its author's page, the version, and whether it is whole")
 for l in links['links']: check(all(p.startswith(('vodka/', 'game/')) for p in l['look'] + l.get('parts', []) + [c['file'] for c in l.get('clash', [])]), 'looks only into the two folders: ' + l['name'])

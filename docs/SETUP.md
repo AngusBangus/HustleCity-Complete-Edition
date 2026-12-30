@@ -12,18 +12,18 @@ From nothing to the whole edition. Take your time: the first four steps are enou
 
 **Back up your saves first.** They are in `%LOCALAPPDATA%\larp\data`.
 
-## 2. VODKA
+## 2. VODKA Continued
 
-### VODKA
+### VODKA Continued
 
 Runs the game on the PC. Everything else needs it.
 
-- Author: skuza and contributors
-- Page: https://github.com/skuza-oss/vodka/releases
-- Version we use: 0.9.2
+- Author: ClemEsBot1 and many others, going on from VODKA by skuza
+- Page: https://git.gtahub.st/ClemEsBot1/vodka-continued/releases
+- Version we use: 1.1.4
 - Where it goes: A folder of its own, outside the game folder.
 - Settings: Pick the game folder under Settings, Launcher, Folders. Turn VODKA's own keyboard bindings off, because Truekeys does the keys. Settings, Game, Fixes, Rain fix: off (for Valoria Weather).
-- Its authors ask everybody to get it only from them, so it is not in the pack. Compare the download with SHA256SUMS.txt from the same release.
+- The original VODKA has shut down; this one goes on from its last version. If you still have the original 0.9.2, the pack goes into that too. Not in the pack: get it only from this page. Its makers warn of a fake site, vodkacontinued[.]com, whose download steals passwords. Compare the download with SHA256SUMS.txt from the same release. Renderer: pick Legacy under Settings, Graphics. We have only played these mods on Legacy, not on Native.
 
 Start the game once with VODKA alone. If that does not work, mods will not mend it.
 
@@ -380,7 +380,7 @@ Drops on the glass that move with your speed.
 - Page: https://gta6-mods.fr/en/realistic-rain-on-glass/
 - Version we use: 1.0
 - Where it goes: The mod's own readme says so.
-- Only for VODKA 0.9.2. Take it out before you update VODKA.
+- Made for VODKA 0.9.2. On VODKA Continued 1.1.4 with the Legacy renderer we saw the wet windscreen work, with 21 of its 41 files in use. On Native not tried. Take it out before you update VODKA.
 
 ### Brakes
 

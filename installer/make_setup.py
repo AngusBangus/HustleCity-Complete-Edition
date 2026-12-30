@@ -13,7 +13,7 @@ def entry(m):
     if m['note']: p('- ' + m['note'])
     p('')
 by = {m['name']: m for m in links}
-vodka, vise, net = by.pop('VODKA'), by.pop('VISE'), by.pop('.NET 10 Desktop Runtime, x64')
+vodka, vise, net = by.pop('VODKA Continued'), by.pop('VISE'), by.pop('.NET 10 Desktop Runtime, x64')
 last = by.pop('Leonida Outfitters (Wardrobe Studio)')
 p('# Setting it up', '', 'From nothing to the whole edition. Take your time: the first four steps are enough to play.', '',
   '## 1. What you need', '',
@@ -21,7 +21,7 @@ p('# Setting it up', '', 'From nothing to the whole edition. Take your time: the
   '- Windows 10 or 11, 64 bit', '- NVIDIA RTX or AMD RX 6000 and newer, 8 GB of video memory: what VODKA asks for',
   '- Keyboard and mouse with a number pad', '- Single player only', '',
   '**Back up your saves first.** They are in `%LOCALAPPDATA%\\larp\\data`.', '',
-  '## 2. VODKA', '')
+  '## 2. VODKA Continued', '')
 entry(vodka)
 p('Start the game once with VODKA alone. If that does not work, mods will not mend it.', '',
   '## 3. VISE', '')
@@ -72,7 +72,7 @@ p('# %s %s' % (pack['edition'], mine['version']), '',
   'A fresh start in one go: HustleCity and the mods whose authors allow passing them on, with keys and settings that fit together.', '',
   '## Get these first', '',
   '1. **Back up your saves:** `%LOCALAPPDATA%\\larp\\data`.',
-  '2. **VODKA %s** by %s: %s. Start the game with it once.' % (vodka['version'], vodka['author'], vodka['url']),
+  '2. **VODKA Continued %s** by %s: %s. Start the game with it once.' % (vodka['version'], vodka['author'], vodka['url']),
   '3. **VISE %s** by %s: %s. %s' % (vise['version'], vise['author'], vise['url'], vise['where']),
   '   ' + vise['settings'], '   ' + vise['note'],
   '4. Close the game and the launcher.', '',

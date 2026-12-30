@@ -360,6 +360,34 @@ namespace CompleteEdition
         }
     }
 
+    // The program that runs the game: VODKA Continued, or the original it goes on from. Continued gave its programs other names.
+    public static class Vodka
+    {
+        static readonly string[] Programs = { "vodka-continued.exe", "vodka.exe" };
+        static readonly string[] Launchers = { "vodka-continued-launcher.exe", "vodka-launcher.exe" };
+        public static readonly string[] Folders = { "Games\\vodka-continued-win64", "vodka-continued-win64", "Games\\VODKA", "VODKA" };     // where people put it
+
+        static string First(string folder, string[] names)
+        {
+            foreach (string n in names) if (File.Exists(Path.Combine(folder, n))) return Path.Combine(folder, n);
+            return null;
+        }
+
+        public static bool IsIn(string folder) { return folder.Length > 0 && First(folder, Programs) != null; }
+
+        // What starts the game: the launcher, because it knows the player's settings.
+        public static string Start(string folder) { return First(folder, Launchers) ?? First(folder, Programs); }
+
+        // Continued before the original, whatever the order of the folders.
+        public static string Find(IEnumerable<string> folders)
+        {
+            foreach (string n in Programs)
+                foreach (string f in folders)
+                    if (File.Exists(Path.Combine(f, n))) return f;
+            return "";
+        }
+    }
+
     // Our changes to a text file somebody else wrote.
     public static class Change
     {

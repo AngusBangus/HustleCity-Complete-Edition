@@ -56,6 +56,7 @@ namespace CompleteEdition
                 Installing(m);
                 Changing();
                 Needing();
+                Launching();
                 Local();
             }
             catch (Exception e) { Console.WriteLine("FAIL  " + e); failed++; }
@@ -347,6 +348,20 @@ namespace CompleteEdition
             Is(File.ReadAllText(v + "\\scripts\\p.luau") == theirs && File.ReadAllText(v + "\\mods\\s.ini") == "[S]\r\na = 1 \r\n", "and come out again");
             Put(v + "\\scripts\\p.luau", theirs + "newer");
             Is(s.AddChanges() == 1 && File.ReadAllText(v + "\\scripts\\p.luau") == theirs + "newer", "another version is left alone");
+        }
+
+        // VODKA itself: the original and VODKA Continued, whose programs have other names.
+        static void Launching()
+        {
+            string old = top + "\\launch\\old", now = top + "\\launch\\now", both = top + "\\launch\\both", none = top + "\\launch\\none";
+            Put(old + "\\vodka.exe", "x"); Put(old + "\\vodka-launcher.exe", "x");
+            Put(now + "\\vodka-continued.exe", "x"); Put(now + "\\vodka-continued-launcher.exe", "x");
+            Put(both + "\\vodka.exe", "x"); Put(both + "\\vodka-continued.exe", "x");
+            Directory.CreateDirectory(none);
+            Is(Vodka.IsIn(old) && Vodka.IsIn(now) && !Vodka.IsIn(none) && !Vodka.IsIn("") && !Vodka.IsIn(top + "\\launch\\nowhere"), "knows a VODKA folder: the original and Continued");
+            Is(Vodka.Start(now) == now + "\\vodka-continued-launcher.exe" && Vodka.Start(old) == old + "\\vodka-launcher.exe", "the game is started through the launcher, which has the player's settings");
+            Is(Vodka.Start(both) == both + "\\vodka-continued.exe" && Vodka.Start(none) == null, "without a launcher the program itself, Continued first; nothing there: nothing");
+            Is(Vodka.Find(new string[] { none, old, now }) == now && Vodka.Find(new string[] { none, old }) == old && Vodka.Find(new string[] { none }) == "", "of two folders it offers Continued");
         }
 
         // A mod everything needs, from its author: missing, not whole, another version, something in the way.

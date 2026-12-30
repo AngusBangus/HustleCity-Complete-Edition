@@ -18,7 +18,7 @@ Other words:
 
 | Mod | Version | Made by | What it does | Good to know | Source of this | May it be shared |
 |---|---|---|---|---|---|---|
-| **VODKA** | 0.9.2 | [skuza](https://github.com/skuza-oss/vodka), on top of larp and many others | Runs the game on the PC | The NVIDIA, AMD and Microsoft files beside it have their own terms | Sure: its own README and LICENSE | Yes, GPL-3.0, with its source. Not the NVIDIA files |
+| **VODKA Continued** | 1.1.4 | [ClemEsBot1](https://git.gtahub.st/ClemEsBot1/vodka-continued) and many others, going on from VODKA by skuza, on top of larp | Runs the game on the PC | The original VODKA has shut down. The NVIDIA, AMD and Microsoft files beside it have their own terms | Sure: its own README and LICENSE | Yes, GPL-3.0, with its source. Not the NVIDIA files |
 | **VISE** | 1.2.0 | [letilav0](https://github.com/letilav0/VISE) | Loads our scripts and half of the mods | Menu on Home. **Not in the pack:** Windows Defender called its `plugins\vise-vfs.asi` a trojan on Dec 29, 2026. Whether that is a false alarm is not known | Sure: vise.log, its LICENSE | Its licence says yes (MIT). We link it until that alarm is cleared up |
 | **ViceHook** | 0.37.0 | [Ethan Aldrich (0x000NULL)](https://github.com/0x000NULL/vicehook) | Loads the other half of the mods |  | Sure: written in ViceHook.dll | Yes, MIT, keep the licence text |
 | **Truekeys** | 0.6.3, our build (hc1) | [FiveNine](https://github.com/FiveNine/truekeys) | Keyboard and mouse | The key setup is in truekeys.ini. Four small patches by us | Sure: its project page and its LICENSE | Yes, GPL-3.0, with its source |
