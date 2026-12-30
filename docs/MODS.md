@@ -59,7 +59,6 @@ Other words:
 | **Real Gun Names** | 1.1 | AndrewFathMods (Fath) | Real names on the guns |  | Sure: the owner, Dec 28, 12:12, and [LibertyCity](https://libertycity.net/files/gta-6/251010-faths-real-gun-names-real-weapon-names.html) | Ask first, no licence given |
 | **Enhanced Muzzle Flash (calls itself Per-Gun Muzzle Flash)** | 1.0.1 | PXRPLEXUS | Better muzzle flash | The file itself says Freebuff as its maker | Sure: the owner, Dec 28, 12:12, and [LibertyCity](https://libertycity.net/files/gta-6/250665-enhanced-muzzle-flash-vfx-huge-update.html) | **No.** The author: no upload to other sites, changes only with permission |
 | **Enhanced Penetration (calls itself Penetration Enhancer)** | 1.2.1 | PXRPLEXUS | Bullets go through thin cover | The file itself says Freebuff as its maker | Sure: the owner downloaded it there and the page names PXRPLEXUS, Dec 28. [Enhanced Ballistic Mod](https://libertycity.net/files/gta-6/250761-enhanced-ballistic-mod-updated.html): its download is called enhanced-penetration-mod-updated, but the page gives no version | **No.** The author: no upload to other sites, changes only with permission |
-| **Realistic Guns** | 11.22, sounds only | [Back2Back](https://github.com/FnafguyBE/realistic-guns-by-back2back) | Real gun sounds that change with distance and rooms | Changed by us. Took the place of Gun Echo | Sure: its own readme | **No.** "Do not redistribute" |
 | **Fire Rate Fix** | 1.0.0 | [kGierek (lagman)](https://github.com/kGierek/fire-rate-fix) | Guns keep their speed at low frame rates | Update check off | Sure: its project page, the old list | Yes, GPL-3.0, with its source |
 | **Lights Out** | 1.0.0 | bside | Night vision goggles, hold Left |  | Sure: its own readme. There is [a page](https://gta6-mods.fr/en/lights-out/), closed to machines | Ask first, no licence for the mod itself |
 
@@ -107,7 +106,6 @@ Other words:
 | **Bayside Safehouse** | 0.1.0 | [sjackp](https://github.com/sjackp/bayside-safehouse) | The Bayside flat back after chapter 3 | New since the last list | Sure: its own LICENSE | **No**, all rights reserved |
 | **Y Hotel Safehouse** | 0.1.0 | [sjackp](https://github.com/sjackp/y-hotel-safehouse) | The Y Hotel suite back after chapter 4 | New since the last list | Sure: its own LICENSE | **No**, all rights reserved |
 | **Bank Heist Mod** | 1.1.0 | [SIEMIPIER](https://github.com/SIEMIPIER/Bank-Heist-Mod) | Rob the bank vaults | Changed by us | Likely: its file says "the Bank Heist Mod authors", the name is from its project page | Yes, with a public credit: the Bank Heist Mod License from 1.1.0 on. Before that, MIT |
-| **EatMe** | 1.0.0 | [Vausito](https://github.com/Vausito/eatme) | Order food on the phone | Changed by us: it eats from the wheel | Sure: its own LICENSE | **No.** Its licence forbids mod packs |
 | **Valoria Weather, Noel** | 0.4.4 | [BSC (Valoria)](https://github.com/Biscuitfr/Valoria-Weather), from Dynamic Weather and Seasons by [lagman (kGierek)](https://github.com/kGierek/dynamic-weather-seasons) | Snow and seasons | New since the last list. Snow set to 25 % by us | Sure: its own README | Yes, GPL-3.0, with its source |
 
 ## Radio, streets, picture
@@ -135,7 +133,6 @@ Seen on Dec 28. Nothing of these was updated: our changes and settings fit the v
 | VIbrant | 0.15.7 | 0.15.9 |
 | Fight Club VI | 0.3.2 beta | 0.3.13 beta |
 | Enhanced Muzzle Flash | 1.0.1, file of Dec 20 | page updated Dec 24, no number |
-| Realistic Guns | 11.22 | 11.25 |
 | Slide | 0.36.0 | 0.36.70 |
 | Leonida Outfitters | 2.3.1 | 2.3.3 |
 | Extended Trunk Outfits | 1.0.1 | 1.1.2 |
@@ -149,7 +146,6 @@ Seen on Dec 28. Nothing of these was updated: our changes and settings fit the v
 | Realistic Trunks | 1.0.0 | 1.0.2 |
 | RV Camper | 0.9.0 | 0.9.3 |
 | Bayside and Y Hotel Safehouse | 0.1.0 | 0.1.1 |
-| EatMe | 1.0.0 | 1.0.1 |
 | Spotify for GTA VI | 0.2.0 | 0.10.1 |
 | Street Names | 0.7.3 | 0.8.2 |
 
@@ -160,7 +156,7 @@ So that nobody tries them again and wonders why they are gone. Where a mod left 
 | Mod | Made by | Why |
 |---|---|---|
 | Selector | [eyedeuh (Veil Studios)](https://github.com/eyedeuh/SELECTOR) | Our own fire modes took its place |
-| Gun Echo (Gunshot Sound Improvements, GSI) | [AndrewFathMods](https://libertycity.net/files/gta-6/250357-gunshot-sound-improvements-gsi-enhanced.html) | Realistic Guns took its place |
+| Gun Echo (Gunshot Sound Improvements, GSI) | [AndrewFathMods](https://libertycity.net/files/gta-6/250357-gunshot-sound-improvements-gsi-enhanced.html) | Taken out |
 | The Punisher Armor Vest | [affifuddin-hazam](https://github.com/affifuddin-hazam/punisher-armor-vest) (likely) | Only its models are left (`mods\loose\SkullVest`), its plugin is gone |
 | Prone Restored | *not known* | Broke the camera after a dive |
 | QuickArsenal | *not known* | Taken out, the game's own way is better |

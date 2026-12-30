@@ -4,7 +4,9 @@
 
 <p align="center"><b>A mod collection for GTA VI on PC: HustleCity and the mods we play it with</b><br>Single player only. Free.</p>
 
-<p align="center"><a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases/tag/v0.2.1.1"><b>Download 0.2.1.1</b></a> &nbsp;·&nbsp; <a href="docs/SETUP.md">Set it up</a> &nbsp;·&nbsp; <a href="docs/KEYS.md">Keys</a> &nbsp;·&nbsp; <a href="docs/CREDITS.md">Credits</a> &nbsp;·&nbsp; <a href="docs/MODS.md">All mods</a> &nbsp;·&nbsp; <a href="docs/WHATS-NEXT.md">What comes next</a></p>
+<p align="center"><b>The download is being rebuilt and will be back on the <a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases">release page</a> soon.</b></p>
+
+<p align="center"><a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases"><b>Releases</b></a> &nbsp;·&nbsp; <a href="docs/SETUP.md">Set it up</a> &nbsp;·&nbsp; <a href="docs/KEYS.md">Keys</a> &nbsp;·&nbsp; <a href="docs/CREDITS.md">Credits</a> &nbsp;·&nbsp; <a href="docs/MODS.md">All mods</a> &nbsp;·&nbsp; <a href="docs/WHATS-NEXT.md">What comes next</a></p>
 
 HustleCity turns GTA VI into a drug empire you build from a phone and a few grams. This collection puts it together with 16 other mods, with keys and settings that fit together. It goes in with one installer, and comes out again the same way.
 
@@ -15,7 +17,7 @@ HustleCity turns GTA VI into a drug empire you build from a phone and a few gram
 3. **[VISE 1.2.1](https://github.com/letilav0/VISE/releases/tag/v1.2.1)** by letilav0. It loads HustleCity and about half of the mods. Windows Defender took two files of the version before it away as trojans. Its author calls that a false alarm; we do not know. [SETUP](docs/SETUP.md) says more.
 4. **A copy of your saves.** They are in `%LOCALAPPDATA%\larp\data`.
 
-Then get the files from the [release page](https://github.com/AngusBangus/HustleCity-Complete-Edition/releases/tag/v0.2.1.1) and follow [the guide](docs/SETUP.md). There is an installer, and a plain zip for people who would rather copy the files themselves.
+Then get the files from the [release page](https://github.com/AngusBangus/HustleCity-Complete-Edition/releases) and follow [the guide](docs/SETUP.md). There is an installer, and a plain zip for people who would rather copy the files themselves.
 
 **Keep your foreign shaders.** VODKA Continued's launcher has a button **Remove foreign shaders** in **PC Setup**. It also takes out shader files that a mod put there: that is how we lost Realistic Rain on Glass. If you use such a mod, do not press it. A whole shader pack from another VODKA fork is different: the launcher warns that it can turn the world black, and then the button is right.
 
@@ -57,7 +59,7 @@ This collection is only possible because other people made their mods and share 
 
 **Bank Heist Mod by SIEMIPIER**, https://github.com/SIEMIPIER/Bank-Heist-Mod, is in the pack, changed by us.
 
-**36 more mods are only linked,** because they may not be passed on or we could not find out. You get them from their authors' own pages, and all of them are optional. [SETUP](docs/SETUP.md) has the list, and the installer opens the pages for you.
+**34 more mods are only linked,** because they may not be passed on or we could not find out. You get them from their authors' own pages, and all of them are optional. [SETUP](docs/SETUP.md) has the list, and the installer opens the pages for you.
 
 Everybody else whose work is in here: [credits](docs/CREDITS.md). If you like a mod, visit its page and tell its author.
 

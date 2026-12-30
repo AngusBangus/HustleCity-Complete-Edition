@@ -235,15 +235,6 @@ Better muzzle flash.
 - Where it goes: The VODKA folder: mods.
 - Use only the page's own download button: its author warns of a bad link in the comments.
 
-### Realistic Guns
-
-Real gun sounds that change with distance and rooms.
-
-- Author: Back2Back
-- Page: https://github.com/FnafguyBE/realistic-guns-by-back2back
-- Version we use: 11.22
-- Where it goes: The mod's own readme says so.
-
 ### They Started It
 
 Hitting back is no crime when they started it.
@@ -347,16 +338,6 @@ Your criminal profile stays Professional.
 - Page: https://github.com/noburuboer/gta6-no-honor
 - Version we use: 1.1.0
 - Where it goes: The mod's own readme says so.
-
-### EatMe
-
-Order food on the phone.
-
-- Author: Vausito
-- Page: https://github.com/Vausito/eatme
-- Version we use: 1.0.0
-- Where it goes: The mod's own readme says so.
-- Its licence forbids mod packs.
 
 ### Tuned Exhaust
 
@@ -463,9 +444,7 @@ Press **Add our small changes** once the mods are in. It changes only the files 
 - **VISE 1.2.1:** no script data inside the story save (settings)
 - **VISE 1.2.1 menu:** its menu on Home, because Insert belongs to Valoria Weather (settings)
 - **Subwoofer++ (MTX) 1.5.1:** Spotify plays through the box, muffled sound from outside, a trunk lid that rattles, a new menu (only if the installer you have carries it)
-- **EatMe 1.0.0:** eating from the wheel (only if the installer you have carries it)
 - **Tuned Exhaust 2.1.1:** our changes (only if the installer you have carries it)
-- **Realistic Guns 11.22:** our changes (only if the installer you have carries it)
 - **VI Emotes 2.0.1:** mouse, names, a bigger wheel (only if the installer you have carries it)
 - **Brutal Fistfights VI 0.5.6:** toned down (settings)
 - **Gore VI 0.6:** toned down (settings)

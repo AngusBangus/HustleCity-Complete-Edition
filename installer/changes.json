@@ -25,22 +25,10 @@
       "patchFile": "subwoofer.json"
     },
     {
-      "mod": "EatMe 1.0.0",
-      "path": "scripts/eatme.luau",
-      "what": "eating from the wheel",
-      "patchFile": "eatme.json"
-    },
-    {
       "mod": "Tuned Exhaust 2.1.1",
       "path": "scripts/kz_exhaust.luau",
       "what": "our changes",
       "patchFile": "tuned-exhaust.json"
-    },
-    {
-      "mod": "Realistic Guns 11.22",
-      "path": "scripts/real_guns_sound.luau",
-      "what": "our changes",
-      "patchFile": "realistic-guns.json"
     },
     {
       "mod": "VI Emotes 2.0.1",

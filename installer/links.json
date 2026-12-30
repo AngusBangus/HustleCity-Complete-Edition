@@ -243,20 +243,6 @@
       ]
     },
     {
-      "name": "Realistic Guns",
-      "author": "Back2Back",
-      "what": "Real gun sounds that change with distance and rooms",
-      "url": "https://github.com/FnafguyBE/realistic-guns-by-back2back",
-      "version": "11.22",
-      "where": "The mod's own readme says so.",
-      "settings": "",
-      "note": "",
-      "needed": false,
-      "look": [
-        "vodka/scripts/real_guns_sound.luau"
-      ]
-    },
-    {
       "name": "They Started It",
       "author": "tomtom123",
       "what": "Hitting back is no crime when they started it",
@@ -407,20 +393,6 @@
       "note": "",
       "needed": false,
       "look": []
-    },
-    {
-      "name": "EatMe",
-      "author": "Vausito",
-      "what": "Order food on the phone",
-      "url": "https://github.com/Vausito/eatme",
-      "version": "1.0.0",
-      "where": "The mod's own readme says so.",
-      "settings": "",
-      "note": "Its licence forbids mod packs.",
-      "needed": false,
-      "look": [
-        "vodka/scripts/eatme.luau"
-      ]
     },
     {
       "name": "Tuned Exhaust",

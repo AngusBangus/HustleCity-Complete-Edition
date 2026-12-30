@@ -23,7 +23,7 @@ Ideas we took, with no code: **DutchxArms** (K9-VI, the police dog), **Maxello1*
 
 **Police and street:** tomtom123 (They Started It), Proper (VIbrant), Cjsociwll (Quit Freaking Out), 204lama (Realistic Traffic and Pedestrian Density).
 
-**Fighting and guns:** Reality Overlay (Total Pain), eyedeuh of Veil Studios (Fight Club VI, Southpaw), Ridz (Gore VI, Brutal Fistfights VI), AndrewFathMods (Muzzle Blast, Bullet Impacts, Real Gun Names), PXRPLEXUS (Enhanced Muzzle Flash, Enhanced Penetration), Back2Back (Realistic Guns), kGierek, also called lagman (Fire Rate Fix), bside (Lights Out).
+**Fighting and guns:** Reality Overlay (Total Pain), eyedeuh of Veil Studios (Fight Club VI, Southpaw), Ridz (Gore VI, Brutal Fistfights VI), AndrewFathMods (Muzzle Blast, Bullet Impacts, Real Gun Names), PXRPLEXUS (Enhanced Muzzle Flash, Enhanced Penetration), kGierek, also called lagman (Fire Rate Fix), bside (Lights Out).
 
 **Moving and emotes:** undefined20m (Slide), skicarver522 and contributors (VI Emotes), FonZodiFonzi (Sit Anywhere), Derksniff and contributors (Sprint Indoors and Hotel Fast Travel).
 
@@ -31,7 +31,7 @@ Ideas we took, with no code: **DutchxArms** (K9-VI, the police dog), **Maxello1*
 
 **Cars:** Azzerrtix (Subwoofer++), BSC of Valoria Mods with Kagasaki, Ricy, VTDAT23 and others (Valoria Real Vehicles), robin00795 (Real Car Logos), Paraxyoz (Brakes), Mixmad (Realistic Rain on Glass), KZIOX (Tuned Exhaust), Nosee (Flash to Pass), LoronsoDev (Auto Indicators), GreyTheImp and contributors (Garage Lens), Tokochev23 (Realistic Trunks).
 
-**Homes, jobs, food, weather:** noburu ([No Honor](https://github.com/noburuboer/gta6-no-honor)), seven (Homestead), sjackp (RV Camper, Bayside Safehouse, Y Hotel Safehouse), SIEMIPIER ([Bank Heist Mod by SIEMIPIER](https://github.com/SIEMIPIER/Bank-Heist-Mod), changed by us), Vausito (EatMe), BSC and kGierek (Valoria Weather).
+**Homes, jobs, food, weather:** noburu ([No Honor](https://github.com/noburuboer/gta6-no-honor)), seven (Homestead), sjackp (RV Camper, Bayside Safehouse, Y Hotel Safehouse), SIEMIPIER ([Bank Heist Mod by SIEMIPIER](https://github.com/SIEMIPIER/Bank-Heist-Mod), changed by us), BSC and kGierek (Valoria Weather).
 
 **Radio, streets, picture:** MenfaMAN (Spotify for GTA VI), DarthPotato (Street Names), clemtho (District Logos), YourDevil54 (Sharper Far Textures).
 
@@ -39,6 +39,6 @@ Some of these names come from one page only. [MODS.md](MODS.md) says which ones:
 
 ## What may be passed on
 
-A mod may only be passed on if its author allows it. The column "May it be shared" in [MODS.md](MODS.md) says so for each one. The clearest "no": Fight Club VI, Southpaw, Realistic Guns, Leonida Outfitters, EatMe, the three homes by sjackp, and three of the four Valoria cars. Those have to be downloaded from their own pages.
+A mod may only be passed on if its author allows it. The column "May it be shared" in [MODS.md](MODS.md) says so for each one. The clearest "no": Fight Club VI, Southpaw, Leonida Outfitters, the three homes by sjackp, and three of the four Valoria cars. Those have to be downloaded from their own pages.
 
 Fan-made. Not made or endorsed by Rockstar Games or Take-Two Interactive. No car, gun or clothing brand is connected with it.

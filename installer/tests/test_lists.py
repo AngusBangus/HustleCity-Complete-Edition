@@ -116,6 +116,19 @@ moved = make_patch.make(a, a.split('\r\n')[9] + '\r\n' + a)
 check(sum(len(x) for x in moved['put'] if isinstance(x, str)) < 5, 'patch: a line that only moved is a place, not text')
 check('sam' not in make_patch.without_names(a, a + 'x = 1 -- Sam: "no"\n', ['Sam']).lower(), 'patch: names go out of our notes')
 
+# 4b. the patches kept in the repo: named in the list, whole, and only of mods whose authors do not forbid it
+kept = sorted(os.listdir(os.path.join(up, 'patches')))
+named = {c['patchFile']: c for c in changes['changes'] if 'patchFile' in c}
+check(kept == ['subwoofer.json', 'vi-emotes.json'], 'the patches that are kept: %s' % kept)
+check('tuned-exhaust.json' not in kept and row('Tuned Exhaust').startswith('No'), 'Tuned Exhaust: its author allows no changes, so no patch')
+for n in kept:
+    q = json.loads(rd('patches/' + n))
+    check(n in named and sorted(q) == ['from', 'put', 'to'] and all(re.match('^[0-9a-f]{64}$', q[k]) for k in ('from', 'to')) and q['from'] != q['to'], 'patch: in the list, with both hashes: ' + n)
+    check(all((isinstance(x, str) and x) or (isinstance(x, list) and len(x) == 2 and x[0] >= 0 and x[1] >= make_patch.K) for x in q['put']), 'patch: only our text and places: ' + n)
+    link_ = [l for l in links['links'] if named[n]['path'] in [s.split('/', 1)[1] for s in l['look']]]
+    check(len(link_) == 1 and link_[0]['version'] in named[n]['mod'], 'patch: for the version that is linked: ' + n)
+check('"$PSScriptRoot\\patches"' in rd('build.ps1'), 'the build takes the kept patches')
+
 import name_changes
 theirs = '[foot]\nC = LOOK  # looks\nX = A\n[car]\nG = HORN\n'
 mine = '[foot]\n# a note\nC = SHOULDER\nX = A\nBackslash = CAM\n[car]\n'

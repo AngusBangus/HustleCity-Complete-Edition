@@ -21,7 +21,8 @@ Players: read [SETUP](../docs/SETUP.md). This page is for whoever builds it. **N
 ## Building
 
 1. Unpack each author's download into `originals\<id>` (the ids are in `pack.json`), and put the source of every GPL mod into `originals\source`, by the exact name in `pack.json`.
-2. For patches: the originals of `eatme`, `tuned-exhaust`, `realistic-guns`, `vi-emotes` and `subwoofer` into folders of those names. What is not there is left out, and the build says so.
+2. For patches: the originals of `vi-emotes` and `subwoofer` into folders of those names. Without an original the build takes the patch kept in [patches](patches), made from the versions in `changes.json`. What is in neither is left out, and the build says so.
+   Not `tuned-exhaust`: its author allows changes only with permission, and we have none. No original in that folder, or the build makes its patch.
 3. The private list of names, user names and e-mails that must not be in anything: `tools\pii_patterns.txt`, or `-Patterns <file>`. Git ignores it. [tools](../tools/README.md) says what goes in.
    At the end the build looks through everything it made with `tools\pii_check.py`, inside the zips too, and stops at any hit. A hit that was read and is nobody's secret goes into `pii_allow.txt`, with its reason.
 4. Look, then build:
@@ -42,6 +43,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File installer\build.ps1 -Vodka <
 | `make_setup.py` | Writes `docs/SETUP.md` and `RELEASE-NOTES.md`, the text of the release page, from the lists |
 | `make_files_zip.py` | The same files as one plain zip, for people who do not want an .exe |
 | `make_patch.py` | Makes a patch that holds only our text |
+| `patches/` | The patches as `make_patch.py` made them, for a build without the originals. Make them again when our version changes |
 | `local-backup/` | [A full backup of your own setup](local-backup/README.md), for your own PC |
 | `tests/` | `python3 tests/test_lists.py` and `test_journal.py`, on any system. `selftest.ps1`: the engine, no window. `trial.py <exe> <new folder>`: the built exe in made-up folders, no window |
 | `../.github/workflows/windows.yml` | All of it on a Windows machine of GitHub's at every push, with the window clicked through and pictures of it. A tag `try/<release>` runs the real download of that release there, with a virus scan |

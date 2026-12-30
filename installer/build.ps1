@@ -55,7 +55,7 @@ try {
     Write-Host 'Looking at the mods'
     $b = New-Object CompleteEdition.Builder
     $b.PlanPublic([IO.File]::ReadAllText("$PSScriptRoot\pack.json"), [IO.File]::ReadAllText("$PSScriptRoot\links.json"), $Vodka, $Game, $Originals, $HustleCity, "$PSScriptRoot\ours", $temp, $LeaveOut)
-    $b.AddChanges($changes, [string[]]@("$temp\patches"))
+    $b.AddChanges($changes, [string[]]@("$temp\patches", "$PSScriptRoot\patches"))      # made just now, else the one kept in the repo
     Show-Plan $b
 
     Write-Host 'Looking for names, e-mails and logins'
