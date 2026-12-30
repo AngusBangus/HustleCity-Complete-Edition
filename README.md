@@ -4,7 +4,7 @@
 
 <p align="center"><b>A mod collection for GTA VI on PC: HustleCity and the mods we play it with</b><br>Single player only. Free.</p>
 
-<p align="center"><b>The download is being rebuilt and will be back on the <a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases">release page</a> soon.</b></p>
+<p align="center"><b>Download 0.2.1.1: <a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases/tag/v0.2.1.1-no-snow">NO SNOW</a> (the usual one) &nbsp;·&nbsp; <a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases/tag/v0.2.1.1-snow">SNOW</a> (the same, with the winter weather mod)</b></p>
 
 <p align="center"><a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases"><b>Releases</b></a> &nbsp;·&nbsp; <a href="docs/SETUP.md">Set it up</a> &nbsp;·&nbsp; <a href="docs/KEYS.md">Keys</a> &nbsp;·&nbsp; <a href="docs/CREDITS.md">Credits</a> &nbsp;·&nbsp; <a href="docs/MODS.md">All mods</a> &nbsp;·&nbsp; <a href="docs/WHATS-NEXT.md">What comes next</a></p>
 
