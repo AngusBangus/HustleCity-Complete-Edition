@@ -2,6 +2,8 @@
 
 **This is the version WITHOUT snow.** The same edition with snow has `snow` in its file names instead of `no-snow`. The snow is one mod, [Valoria Weather, Noel](https://github.com/Biscuitfr/Valoria-Weather) by BSC (Valoria), from Dynamic Weather and Seasons by lagman (kGierek). If you want it later, get it from its author's page, or take the snow version. Everything else is the same. To change from one version to the other, press **Uninstall** with the one you have, then install the other.
 
+**Sprint Indoors and Hotel Fast Travel is no longer in the download:** 20 of 52 virus scanners flag its file. It is linked instead.
+
 For GTA VI on PC, build 1.0.2.1, with your own copy of the game. Single player only, free. Nothing of the game is in here, and nobody's saves.
 
 A fresh start in one go: HustleCity and the mods whose authors allow passing them on, with keys and settings that fit together.
@@ -44,7 +46,6 @@ A fresh start in one go: HustleCity and the mods whose authors allow passing the
 | [Outfit-Bag, the bags and charms](https://github.com/1FalseMemory/Outfit-Bag) | 2.0.0 | 1FalseMemory | MIT |
 | [Fire Rate Fix](https://github.com/kGierek/fire-rate-fix) | 1.0.0 | kGierek (lagman) | GPL-3.0 |
 | [Slide](https://github.com/undefined20m/slide-mod-vi) | 0.36.0 | undefined20m | MIT |
-| [Sprint Indoors and Hotel Fast Travel](https://gitlab.com/Derksniff/gta6-sprint-indoors-hotel-fast-travel) | 1.0.0 | Derksniff and contributors | MIT |
 | [Extended Trunk Outfits](https://github.com/Vausito/extended-trunk-outfits) | 1.0.1 | Vausito | MIT |
 | [Back Seat Bags](https://github.com/ZBGC/Back-Seat-Bags) | 1.0.0 | ZBGC | MIT |
 | [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) | 0.42.4 | Modmee contributors | GPL-3.0 |
@@ -58,6 +59,6 @@ A fresh start in one go: HustleCity and the mods whose authors allow passing the
 
 HustleCity is built on **VICEHUSTLING by sylvester** (CC BY-NC 4.0) and has been changed a great deal: never sell it. Everybody else whose work is in it: `licenses\HustleCity\CREDITS.txt`. Each mod's licence is in the folder `licenses`, the source of the GPL mods in the sources zip, and the files we changed are named in `SETUP.txt`.
 
-About 35 more mods come from their authors' own pages, because they may not be passed on or we could not find out. The installer lists them under **Get the other mods**. All of those are optional.
+About 36 more mods come from their authors' own pages, because they may not be passed on or we could not find out. The installer lists them under **Get the other mods**. All of those are optional.
 
 Fan-made. Not made or endorsed by Rockstar Games or Take-Two Interactive.

@@ -286,30 +286,6 @@
       "changes": "No slide while the phone is out; it tells our roll when a slide begins"
     },
     {
-      "id": "sprintindoors",
-      "name": "Sprint Indoors and Hotel Fast Travel",
-      "author": "Derksniff and contributors",
-      "url": "https://gitlab.com/Derksniff/gta6-sprint-indoors-hotel-fast-travel",
-      "version": "1.0.0",
-      "licence": "MIT",
-      "proof": "its project page",
-      "what": "Run indoors, travel between hotels",
-      "look": [
-        "vodka/plugins/SprintIndoorsHotelFastTravel.asi"
-      ],
-      "files": [
-        "plugins/SprintIndoorsHotelFastTravel.asi"
-      ],
-      "settings": [
-        {
-          "path": "plugins/SprintIndoorsHotelFastTravel.ini"
-        },
-        {
-          "path": "plugins/SprintIndoorsHotelFastTravel-hotels.ini"
-        }
-      ]
-    },
-    {
       "id": "trunkoutfits",
       "name": "Extended Trunk Outfits",
       "author": "Vausito",

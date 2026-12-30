@@ -30,6 +30,7 @@ def texts(snow):
     change = 'To change from one version to the other, press **Uninstall** with the one you have, then install the other.'
     if snow: which = '**This is the version WITH snow.** It has one mod more than the version without: %s (snow and seasons). `Insert` opens its menu, where the amount of snow is set. The same edition without snow has `no-snow` in its file names. Everything else is the same. %s' % (only, change)
     else: which = '**This is the version WITHOUT snow.** The same edition with snow has `snow` in its file names instead of `no-snow`. The snow is one mod, %s. If you want it later, get it from its author\'s page, or take the snow version. Everything else is the same. %s' % (only, change)
+    gone = '**Sprint Indoors and Hotel Fast Travel is no longer in the download:** 20 of 52 virus scanners flag its file. It is linked instead.'
     o = []
     def p(*l): o.extend(l)
     p('# Setting it up', '', 'From nothing to the whole edition. Take your time: the first four steps are enough to play.', '', which, '',
@@ -85,7 +86,7 @@ def texts(snow):
     mine = next(m for m in mods if m['id'] == 'hustlecity')
     o = []
     def p(*l): o.extend(l)
-    p('# %s %s: %s' % (pack['edition'], mine['version'], 'SNOW' if snow else 'NO SNOW'), '', which, '',
+    p('# %s %s: %s' % (pack['edition'], mine['version'], 'SNOW' if snow else 'NO SNOW'), '', which, '', gone, '',
       'For GTA VI on PC, build %s, with your own copy of the game. Single player only, free. Nothing of the game is in here, and nobody\'s saves.' % pack['gameBuild'], '',
       'A fresh start in one go: HustleCity and the mods whose authors allow passing them on, with keys and settings that fit together.', '',
       '## Get these first', '',

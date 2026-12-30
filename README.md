@@ -8,7 +8,7 @@
 
 <p align="center"><a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases"><b>Releases</b></a> &nbsp;·&nbsp; <a href="docs/SETUP.md">Set it up</a> &nbsp;·&nbsp; <a href="docs/KEYS.md">Keys</a> &nbsp;·&nbsp; <a href="docs/CREDITS.md">Credits</a> &nbsp;·&nbsp; <a href="docs/MODS.md">All mods</a> &nbsp;·&nbsp; <a href="docs/WHATS-NEXT.md">What comes next</a></p>
 
-HustleCity turns GTA VI into a drug empire you build from a phone and a few grams. This collection puts it together with 15 other mods (16 in the snow version), with keys and settings that fit together. It goes in with one installer, and comes out again the same way.
+HustleCity turns GTA VI into a drug empire you build from a phone and a few grams. This collection puts it together with 14 other mods (15 in the snow version), with keys and settings that fit together. It goes in with one installer, and comes out again the same way.
 
 ## Two versions
 
@@ -51,7 +51,6 @@ This collection is only possible because other people made their mods and share 
 | [Outfit-Bag, the bags and charms](https://github.com/1FalseMemory/Outfit-Bag) | 2.0.0 | 1FalseMemory | MIT |
 | [Fire Rate Fix](https://github.com/kGierek/fire-rate-fix) | 1.0.0 | kGierek (lagman) | GPL-3.0 |
 | [Slide](https://github.com/undefined20m/slide-mod-vi) | 0.36.0 | undefined20m | MIT |
-| [Sprint Indoors and Hotel Fast Travel](https://gitlab.com/Derksniff/gta6-sprint-indoors-hotel-fast-travel) | 1.0.0 | Derksniff and contributors | MIT |
 | [Extended Trunk Outfits](https://github.com/Vausito/extended-trunk-outfits) | 1.0.1 | Vausito | MIT |
 | [Back Seat Bags](https://github.com/ZBGC/Back-Seat-Bags) | 1.0.0 | ZBGC | MIT |
 | [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) | 0.42.4 | Modmee contributors | GPL-3.0 |
@@ -66,7 +65,9 @@ This collection is only possible because other people made their mods and share 
 
 **Bank Heist Mod by SIEMIPIER**, https://github.com/SIEMIPIER/Bank-Heist-Mod, is in the pack, changed by us.
 
-**34 more mods are only linked,** because they may not be passed on or we could not find out. You get them from their authors' own pages, and all of them are optional. [SETUP](docs/SETUP.md) has the list, and the installer opens the pages for you.
+**35 more mods are only linked,** because they may not be passed on or we could not find out. You get them from their authors' own pages, and all of them are optional. [SETUP](docs/SETUP.md) has the list, and the installer opens the pages for you.
+
+**Sprint Indoors and Hotel Fast Travel is no longer in the download:** 20 of 52 virus scanners flag its file. It is linked instead. Its author says that antivirus programs flag it, and publishes the source; we do not know whether the alarm is false.
 
 Everybody else whose work is in here: [credits](docs/CREDITS.md). If you like a mod, visit its page and tell its author.
 

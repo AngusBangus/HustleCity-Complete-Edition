@@ -477,6 +477,20 @@
       ]
     },
     {
+      "name": "Sprint Indoors and Hotel Fast Travel",
+      "author": "Derksniff and contributors",
+      "what": "Run indoors, travel between hotels",
+      "url": "https://gitlab.com/Derksniff/gta6-sprint-indoors-hotel-fast-travel",
+      "version": "1.0.0",
+      "where": "The VODKA folder: plugins\\SprintIndoorsHotelFastTravel.asi and its two .ini files go into plugins.",
+      "settings": "",
+      "note": "No longer in the pack: on December 30, 2026 VirusTotal showed 20 of 52 virus scanners flagging the file of 1.0.0. Its author says that antivirus programs flag it, and publishes the source. We do not know whether the alarm is false. Read its page and decide for yourself. Leave your protection on.",
+      "needed": false,
+      "look": [
+        "vodka/plugins/SprintIndoorsHotelFastTravel.asi"
+      ]
+    },
+    {
       "name": "Sit Anywhere",
       "author": "FonZodiFonzi",
       "what": "Sit down, F6",

@@ -75,7 +75,6 @@ Settings files you already have stay yours. That goes for `truekeys.ini` in the 
 | [Outfit-Bag, the bags and charms](https://github.com/1FalseMemory/Outfit-Bag) | 2.0.0 | 1FalseMemory | MIT |  |
 | [Fire Rate Fix](https://github.com/kGierek/fire-rate-fix) | 1.0.0 | kGierek (lagman) | GPL-3.0 | Settings only |
 | [Slide](https://github.com/undefined20m/slide-mod-vi) | 0.36.0 | undefined20m | MIT | No slide while the phone is out; it tells our roll when a slide begins |
-| [Sprint Indoors and Hotel Fast Travel](https://gitlab.com/Derksniff/gta6-sprint-indoors-hotel-fast-travel) | 1.0.0 | Derksniff and contributors | MIT |  |
 | [Extended Trunk Outfits](https://github.com/Vausito/extended-trunk-outfits) | 1.0.1 | Vausito | MIT |  |
 | [Back Seat Bags](https://github.com/ZBGC/Back-Seat-Bags) | 1.0.0 | ZBGC | MIT |  |
 | [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) | 0.42.4 | Modmee contributors | GPL-3.0 |  |
@@ -398,6 +397,16 @@ Rush hours, quiet nights.
 - Version we use: 0.9.0
 - Where it goes: The VODKA folder: plugins.
 - MIT by the licence file in its download. Its page does not say so, so it comes from there.
+
+### Sprint Indoors and Hotel Fast Travel
+
+Run indoors, travel between hotels.
+
+- Author: Derksniff and contributors
+- Page: https://gitlab.com/Derksniff/gta6-sprint-indoors-hotel-fast-travel
+- Version we use: 1.0.0
+- Where it goes: The VODKA folder: plugins\SprintIndoorsHotelFastTravel.asi and its two .ini files go into plugins.
+- No longer in the pack: on December 30, 2026 VirusTotal showed 20 of 52 virus scanners flagging the file of 1.0.0. Its author says that antivirus programs flag it, and publishes the source. We do not know whether the alarm is false. Read its page and decide for yourself. Leave your protection on.
 
 ### Sit Anywhere
 

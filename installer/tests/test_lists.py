@@ -67,6 +67,15 @@ off = re.compile(r'(turn|switch|shut|disable|deactivate|pause)\w*\b[^.\n]{0,40}\
 for n, t in out.items(): check(not off.search(t), 'nobody is told to switch protection off or to make an exception: %s %s' % (n, off.search(t)))
 for t in ('Turn Windows Defender off', 'add an exclusion', 'switch your antivirus off first'): check(bool(off.search(t)), 'that test would see: ' + t)
 
+# 1b2. Sprint Indoors: 20 of 52 scanners flagged its file (VirusTotal, Dec 30, 2026), so we do not hand it out. It is linked, and the link says why.
+s = link.get('Sprint Indoors and Hotel Fast Travel', {'note': '', 'look': [], 'url': '', 'needed': True})
+sprint = [m['id'] for m in pack['mods'] if m['id'] == 'sprintindoors' or 'sprint indoors' in m['name'].lower() or fits(m.get('files', []) + m.get('changed', []) + m.get('ifTheirs', []) + [x['path'] for x in m.get('settings', [])], 'plugins/SprintIndoorsHotelFastTravel.asi')]
+check(not sprint and 'sprintindoors' not in pack.get('snowOnly', []), 'Sprint Indoors is not in the pack, and no mod of the pack asks for its file %s' % sprint)
+check(s['look'] == ['vodka/plugins/SprintIndoorsHotelFastTravel.asi'] and s['url'] == 'https://gitlab.com/Derksniff/gta6-sprint-indoors-hotel-fast-travel' and not s['needed'], 'Sprint Indoors is linked to its own page, and optional')
+check(all(w in s['note'] for w in ('20 of 52', 'VirusTotal', 'December 30, 2026', 'publishes the source', 'We do not know whether the alarm is false', 'decide for yourself', 'Leave your protection on')), 'Sprint Indoors: the link says what the scanners found, and that we do not know')
+check(not off.search(s['note']) and not off.search(s.get('where', '') + s.get('settings', '')), 'Sprint Indoors: the link tells nobody to switch protection off')
+for n in ('../README.md', 'RELEASE-NOTES.md', 'RELEASE-NOTES-SNOW.md'): check('Sprint Indoors and Hotel Fast Travel is no longer in the download:** 20 of 52 virus scanners flag its file. It is linked instead.' in out[n], 'said where people read it before they download: ' + n)
+
 # 1c. everybody in the pack is named where people see it before they download
 # Two versions from one list: the mods of snowOnly are packed in the snow version only, so they are named as packed in its texts only.
 snow_only = pack.get('snowOnly', [])
