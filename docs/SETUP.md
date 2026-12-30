@@ -404,7 +404,7 @@ Run indoors, travel between hotels.
 - Page: https://gitlab.com/Derksniff/gta6-sprint-indoors-hotel-fast-travel
 - Version we use: 1.0.0
 - Where it goes: The VODKA folder: plugins\SprintIndoorsHotelFastTravel.asi and its two .ini files go into plugins.
-- No longer in the pack: on December 30, 2026 VirusTotal showed 20 of 52 virus scanners flagging the file of 1.0.0. Its author says that antivirus programs flag it, and publishes the source. We do not know whether the alarm is false. Read its page and decide for yourself. Leave your protection on.
+- No longer in the pack: on December 30, 2026 VirusTotal showed 20 of 52 virus scanners flagging the file of 1.0.0 and 21 of 63 flagging 1.1.0, Microsoft among them. Its author says that antivirus programs flag it, and publishes the source. We do not know whether they are right. Read its page and decide for yourself. Leave your protection on.
 
 ### Sit Anywhere
 

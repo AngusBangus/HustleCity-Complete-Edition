@@ -11,7 +11,7 @@
 HustleCity turns GTA VI into a drug empire you build from a phone and a few grams. This collection puts it together with 14 other mods (15 in the snow version), with keys and settings that fit together. It goes in with one installer, and comes out again the same way.
 
 <!-- scanners: made by installer/make_setup.py -->
-**Sprint Indoors and Hotel Fast Travel is no longer in the download:** 20 of 52 virus scanners flag its file. It is linked instead.
+**Sprint Indoors and Hotel Fast Travel is no longer in the download:** 20 of 52 virus scanners flag version 1.0.0 and 21 of 63 flag 1.1.0, Microsoft among them. We do not know whether they are right. It is linked instead.
 
 **What virus scanners say.** On December 30, 2026 we looked up every program file of the mods in the download on VirusTotal. Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false. The installer's own `.exe` is new with every build and was not looked up. Leave your protection on; if it names a file, stop and tell us.
 <!-- /scanners -->

@@ -21,7 +21,7 @@ scripts = '**Many scripts?** VISE only takes as many `.luau` scripts as `max_scr
 
 # Said on the front page and on both release pages, in the same words. Not in the guide yet: the guide is also SETUP.txt inside the built installer, and it goes in with the next build.
 # The scanners: the owner read VirusTotal for every program file of the mods on December 30, 2026.
-gone = '**Sprint Indoors and Hotel Fast Travel is no longer in the download:** 20 of 52 virus scanners flag its file. It is linked instead.'
+gone = '**Sprint Indoors and Hotel Fast Travel is no longer in the download:** 20 of 52 virus scanners flag version 1.0.0 and 21 of 63 flag 1.1.0, Microsoft among them. We do not know whether they are right. It is linked instead.'
 scan = '**What virus scanners say.** On December 30, 2026 we looked up every program file of the mods in the download on VirusTotal. Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false. The installer\'s own `.exe` is new with every build and was not looked up. Leave your protection on; if it names a file, stop and tell us.'
 # The controller: Truekeys 0.6.3, crates/controls/src/device.rs and hooks.rs (QUIET_MS 400, HOST_PAD_FAR 0.5), vodka.rs, and its README ("Controller", "VODKA").
 # Verify, Install and Uninstall after the file swap: tried with the built installer in made-up folders, Dec 30, 2026.
