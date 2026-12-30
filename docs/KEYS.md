@@ -159,11 +159,14 @@ The names are those of an Xbox controller. On PlayStation: A is Cross, B Circle,
 | `L` `L3` | Move, run |
 | `R` `R3` | Look, look behind |
 | `L3` + `R3` | Focus |
-| `A` `B` | Jump, crouch |
-| `X` `Y` | Reload, get in and out |
+| `A` `B` | Jump and climb, crouch |
+| `X` | Hit. With a gun: reload |
+| `Y` | Use, get in and out |
 | `LT` `RT` | Aim, shoot. In a car: brake, gas |
-| `LB` `RB` | Weapon wheel, cover |
+| `LB` | Gun away. Hold: weapon wheel |
+| `RB` | Cover |
 | `Up` `Down` | Phone, radar |
-| `Left` | Shoulder. Hold in a car: radio |
-| `Right` | Talk, use |
+| `Left` | Radio |
+| `Right` | Set off explosives |
+| `View` | Map |
 | `Menu` | Pause menu |
