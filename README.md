@@ -75,4 +75,8 @@ Start with a phone and a few grams, end up running the city. Customers text you,
 
 Every key, with those of the other mods: [KEYS](docs/KEYS.md).
 
+**With a controller** HustleCity works only in part, and nobody has tried 0.2.1.1 with one yet. The map shows what its files say.
+
+<p align="center"><a href="docs/KEYS.md#controller"><img src="art/controller.png" alt="Controller map: what works in 0.2.1.1" width="100%"></a></p>
+
 <sub>Fan-made. Not made or endorsed by Rockstar Games or Take-Two Interactive. Each mod keeps its own licence; HustleCity is CC BY-NC 4.0, so never sell any of this.</sub>

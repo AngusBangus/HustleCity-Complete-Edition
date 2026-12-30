@@ -13,7 +13,7 @@ The first edition that works with VODKA Continued. It brings the roll on right c
 ## The road
 1. **Stable.** Long sessions without a crash or anything that feels wrong.
 2. **The installer counts your scripts** and tells you when VISE would not load them all.
-3. **Controller support for HustleCity.** Asked for by a player. It is keyboard and mouse only today.
+3. **Controller support for HustleCity.** Asked for by a player. Today only a part works with one: [the map](KEYS.md#controller).
 4. **Our small changes for more of the linked mods.**
 5. **Polish.** Every page, menu and prompt looked at, fewer presses. No new features in it.
 6. **New things for HustleCity:** [coming next](sheets/coming-next.md).
