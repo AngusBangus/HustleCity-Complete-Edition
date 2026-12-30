@@ -1,6 +1,6 @@
 # The installer
 
-Players: read [SETUP](../docs/SETUP.md). This page is for whoever builds it. **Nothing here has been released yet.**
+Players: read [SETUP](../docs/SETUP.md), or [SETUP-SNOW](../docs/SETUP-SNOW.md) for the snow version. This page is for whoever builds it. **Nothing here has been released yet.**
 
 ## How it decides
 
@@ -32,6 +32,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File installer\build.ps1 -Vodka <
 powershell -NoProfile -ExecutionPolicy Bypass -File installer\build.ps1 -Vodka <folder> -Game <folder> -HustleCity <unpacked release> -Originals <folder>
 ```
 
+**Two versions come from the one list.** Without `-Snow` the build makes the **no-snow** version: the mods that `pack.json` names in `snowOnly` are linked instead of packed. With `-Snow` it makes the **snow** version, with them in the pack. The build writes `-no-snow` or `-snow` behind the version and into the name of every file itself, and takes the guide and the release page of that version. Build both, into two folders.
+
 `-LeaveOut id,id` links a mod this time instead of packing it. It needs Python 3; everything else is in Windows. Before you give it to anybody: [TEST-PLAN](TEST-PLAN.md).
 
 | File | What it is |
@@ -40,7 +42,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File installer\build.ps1 -Vodka <
 | `src/Build.cs` | Picks, searches for personal things, packs |
 | `src/Window.cs` | The window |
 | `src/SelfTest.cs` | Runs before every build |
-| `make_setup.py` | Writes `docs/SETUP.md` and `RELEASE-NOTES.md`, the text of the release page, from the lists |
+| `make_setup.py` | Writes the guide and the text of the release page from the lists, for both versions: `docs/SETUP.md` and `RELEASE-NOTES.md` (no snow), `docs/SETUP-SNOW.md` and `RELEASE-NOTES-SNOW.md` (snow) |
 | `make_files_zip.py` | The same files as one plain zip, for people who do not want an .exe |
 | `make_patch.py` | Makes a patch that holds only our text |
 | `patches/` | The patches as `make_patch.py` made them, for a build without the originals. Make them again when our version changes |

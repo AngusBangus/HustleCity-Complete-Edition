@@ -76,7 +76,7 @@ namespace CompleteEdition
         static Builder Public(string v, string g, string[] leave)
         {
             string pack = "{" + Head + ",\"never\":[\"*.log\",\"**/.data/**\"],\"skipFolders\":[\"_backups/\"],\"notOurs\":[{\"what\":\"The loader\",\"files\":[\"loader_*.asi\"]}],\"mods\":["
-                + "{\"id\": \"a\",\"name\":\"A\",\"licence\":\"MIT\",\"url\":\"https://a.example/\",\"files\":[\"mods/a.*\",\"mods/deep/**\"],\"changed\":[\"mods/ours.dll\"],\"edit\":[{\"path\":\"mods/ours.dll\",\"is\":\"for somebody\",\"becomes\":\"for all\"}],\"settings\":[{\"path\":\"mods/a.ini\",\"set\":{\"[S] x\":\"5\"}}]},"
+                + "{\"id\": \"a\",\"name\":\"A\",\"licence\":\"MIT\",\"url\":\"https://a.example/\",\"where\":\"into mods\",\"files\":[\"mods/a.*\",\"mods/deep/**\"],\"changed\":[\"mods/ours.dll\"],\"edit\":[{\"path\":\"mods/ours.dll\",\"is\":\"for somebody\",\"becomes\":\"for all\"}],\"settings\":[{\"path\":\"mods/a.ini\",\"set\":{\"[S] x\":\"5\"}}]},"
                 + "{\"id\": \"k\",\"name\":\"K\",\"licence\":\"GPL-3.0\",\"gameFiles\":[\"/truekeys*\",\"/loader.dll\"],\"changed\":[\"/loader.dll\"],\"keep\":{\"/loader.dll\":\"loader_original.dll\"},\"notices\":[\"THIRD.txt\"],\"source\":\"k-1.zip\",\"sourceHas\":[\"src/main.c\"],\"settings\":[{\"root\":\"game\",\"path\":\"truekeys.ini\",\"lines\":\"tk.json\"}]}]}";
             Builder b = new Builder();
             b.PlanPublic(pack, "{\"links\":[{\"name\":\"V\",\"url\":\"https://v.example/\",\"needed\":true,\"look\":[\"vodka/vodka.exe\"]}]}", v, g, top + "\\orig", top + "\\none", top + "\\ours", top + "\\temp", leave);
@@ -139,6 +139,8 @@ namespace CompleteEdition
             Zip("k/src/main.c");
             Builder c = Public(v, g, new string[] { "a" });
             Is(c.Problems.Count == 0 && c.M.Links.Count == 2 && c.M.Files.Count == 4, "a mod left out is linked instead");
+            Is(c.M.Links[1].Settings == "" && c.M.Links[1].Where == "into mods", "... its link says where it goes, and its list of settings files is not shown as a sentence: '" + c.M.Links[1].Settings + "'");
+            Is(c.M.Changes.Count == 1 && c.M.Changes[0].Path == "mods/a.ini" && b.M.Changes.Count == 0, "... and our values for it go in with our small changes");
 
             b.Pack(top + "\\out", "t", "1", Nothing);
             b.Verify(top + "\\out");

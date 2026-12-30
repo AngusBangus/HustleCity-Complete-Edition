@@ -4,6 +4,8 @@ Builds the public edition. Reads the folders given, writes only to -Out, puts no
   powershell -NoProfile -ExecutionPolicy Bypass -File installer\build.ps1 -Vodka <folder> -Game <folder> -HustleCity <folder> -Originals <folder> -List
   ... the same without -List builds it.
 
+-Snow        builds the snow version: the mods that pack.json names in snowOnly are packed too. Without it they are linked, and it is the no-snow version.
+             The build writes -snow or -no-snow behind the version and into every file name itself.
 -HustleCity  the unpacked HustleCity release (the folder with files\ and licenses\)
 -Originals   one folder for each mod in pack.json, named by its id, with the author's own download unpacked in it,
              and source\<id>-<version>.zip for every GPL and AGPL mod
@@ -19,6 +21,7 @@ param(
     [string]$Out = (Join-Path $PSScriptRoot 'out'),
     [string]$Version = '0.2.0',
     [string[]]$LeaveOut = @(),      # ids of mods that are linked this time instead of packed
+    [switch]$Snow,
     [string[]]$FalseAlarm = @(),    # files where the search was wrong; read the line yourself first
     [string]$Patterns = (Join-Path $PSScriptRoot '..\tools\pii_patterns.txt'),
     [string]$Python = 'python',
@@ -29,6 +32,17 @@ $Vodka = Get-Folder $Vodka; $Game = Get-Folder $Game; $Originals = Get-Folder $O
 if (-not (Test-Path -LiteralPath $Patterns)) { throw "The private list of names is missing: $Patterns. tools\README.md says what is in it." }
 $LeaveOut = [string[]]@($LeaveOut -split ',' | Where-Object { $_ })      # with -File, a list arrives as one text
 $FalseAlarm = [string[]]@($FalseAlarm -split ',' | Where-Object { $_ })
+# Two versions from one list. Which one it is comes from -Snow alone, so no build can carry the wrong name.
+$snowOnly = [string[]]@(([IO.File]::ReadAllText("$PSScriptRoot\pack.json") | ConvertFrom-Json).snowOnly | Where-Object { $_ })
+if (-not $snowOnly.Count) { throw 'pack.json names no mod in snowOnly, so there is nothing that makes the two versions different.' }
+if ($Snow) { foreach ($id in $snowOnly) { if ($LeaveOut -contains $id) { throw "-Snow packs $id, so it cannot be left out as well." } } }
+else { $LeaveOut = [string[]]@(@($LeaveOut) + $snowOnly | Sort-Object -Unique) }
+$kind = if ($Snow) { 'snow' } else { 'no-snow' }
+if ($Version -match 'snow') { throw "-Version is the number alone: the build adds -$kind itself." }
+$Version = "$Version-$kind"
+$name = "HustleCity-Complete-Edition-$kind"
+$guide = Join-Path $PSScriptRoot $(if ($Snow) { '..\docs\SETUP-SNOW.md' } else { '..\docs\SETUP.md' })
+$notes = Join-Path $PSScriptRoot $(if ($Snow) { 'RELEASE-NOTES-SNOW.md' } else { 'RELEASE-NOTES.md' })
 $names = [string[]]@(@($env:USERNAME, $env:COMPUTERNAME) + @(Get-Content -LiteralPath $Patterns -Encoding UTF8 | Where-Object { $_ -notmatch '^\s*(#|allow:|path:|link:|id:|ip:|mac:)' } | ForEach-Object { $_ -replace '^\s*(name|user|email|host):\s*', '' }) | Where-Object { $_ -and $_.Trim() } | ForEach-Object { $_.Trim() } | Sort-Object -Unique)
 if ($names.Count -lt 4) { throw "$Patterns looks too short: first names, last names, user names, e-mails." }
 
@@ -52,7 +66,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "make_patch.py stopped at $($c.mod)" }
     }
 
-    Write-Host 'Looking at the mods'
+    Write-Host "Looking at the mods: the $kind version"
     $b = New-Object CompleteEdition.Builder
     $b.PlanPublic([IO.File]::ReadAllText("$PSScriptRoot\pack.json"), [IO.File]::ReadAllText("$PSScriptRoot\links.json"), $Vodka, $Game, $Originals, $HustleCity, "$PSScriptRoot\ours", $temp, $LeaveOut)
     $b.AddChanges($changes, [string[]]@("$temp\patches", "$PSScriptRoot\patches"))      # made just now, else the one kept in the repo
@@ -67,16 +81,16 @@ try {
     Assert-Closed $b
     $made = New-Result $Out $Version @($Vodka, $Game, $Originals, $HustleCity)
     Write-Host 'Packing'
-    $b.Pack($made, 'HustleCity-Complete-Edition', $Version, (Get-Progress))
+    $b.Pack($made, $name, $Version, (Get-Progress))
     $b.Verify($made)
-    $b.PackSources("$made\HustleCity-Complete-Edition.sources.zip")
-    $made = Complete-Result $b $made 'HustleCity-Complete-Edition.exe' (Join-Path $PSScriptRoot '..\docs\SETUP.md') {
+    $b.PackSources("$made\$name.sources.zip")
+    $made = Complete-Result $b $made "$name.exe" $guide {
         param($folder)
         Write-Host 'The same files without the exe'
         & $Python -I "$PSScriptRoot\make_files_zip.py" $folder | Out-Host
         if ($LASTEXITCODE -ne 0) { throw 'make_files_zip.py stopped' }
         Write-Host 'Looking for anything personal in all that is handed out'
-        & $Python -I "$PSScriptRoot\..\tools\pii_check.py" --patterns $private $folder "$PSScriptRoot\RELEASE-NOTES.md" | Out-Host
+        & $Python -I "$PSScriptRoot\..\tools\pii_check.py" --patterns $private $folder $notes | Out-Host
         if ($LASTEXITCODE -ne 0) { throw "Something personal is in it, or it could not be looked through (above). It stays unfinished: $folder" }
     }
     Write-Host "Done: $made. Nothing is online. Next: installer\TEST-PLAN.md"

@@ -62,23 +62,51 @@ for n, l in (('pack.json', pack), ('backup.json', local)):
 v = link['VISE']
 check(v['version'] in v['url'] and v['url'].startswith('https://github.com/letilav0/VISE/') and v['versionIn'] and 'vodka/plugins/vise-vfs.asi' in v['parts'], "VISE: its author's page, the version, and whether it is whole")
 for l in links['links']: check(all(p.startswith(('vodka/', 'game/')) for p in l['look'] + l.get('parts', []) + [c['file'] for c in l.get('clash', [])]), 'looks only into the two folders: ' + l['name'])
-out = {n: rd(n) for n in ('../README.md', '../docs/SETUP.md', '../docs/MODS.md', '../docs/START-HERE.md', '../docs/CREDITS.md', 'RELEASE-NOTES.md', 'pack.json', 'links.json', 'changes.json', 'make_files_zip.py', 'src/Window.cs', 'src/Core.cs')}
+out = {n: rd(n) for n in ('../README.md', '../docs/SETUP.md', '../docs/MODS.md', '../docs/START-HERE.md', '../docs/CREDITS.md', 'RELEASE-NOTES.md', '../docs/SETUP-SNOW.md', 'RELEASE-NOTES-SNOW.md', 'pack.json', 'links.json', 'changes.json', 'make_files_zip.py', 'src/Window.cs', 'src/Core.cs')}
 off = re.compile(r'(turn|switch|shut|disable|deactivate|pause)\w*\b[^.\n]{0,40}\b(defender|antivirus|anti-virus|protection|smartscreen|scanner)|(defender|antivirus|protection|smartscreen)\b[^.\n]{0,20}\b(off|disabled)\b|\bexclu(sion|de)|\bwhitelist|allow on device', re.I)
 for n, t in out.items(): check(not off.search(t), 'nobody is told to switch protection off or to make an exception: %s %s' % (n, off.search(t)))
 for t in ('Turn Windows Defender off', 'add an exclusion', 'switch your antivirus off first'): check(bool(off.search(t)), 'that test would see: ' + t)
 
 # 1c. everybody in the pack is named where people see it before they download
-notes = rd('RELEASE-NOTES.md')
+# Two versions from one list: the mods of snowOnly are packed in the snow version only, so they are named as packed in its texts only.
+snow_only = pack.get('snowOnly', [])
+check(snow_only == ['valoriaweather'] and all(any(m['id'] == i and m.get('where') for m in pack['mods']) for i in snow_only), 'snowOnly names the snow mod, and the list says where its file goes when it is not packed')
+texts = {False: (out['RELEASE-NOTES.md'], out['../docs/SETUP.md']), True: (out['RELEASE-NOTES-SNOW.md'], out['../docs/SETUP-SNOW.md'])}
+for snow, (notes, guide) in texts.items():
+    kind = 'snow' if snow else 'no-snow'
+    check(notes.split('\n')[0].endswith(': SNOW' if snow else ': NO SNOW'), 'the release page says in its title which version it is: ' + kind)
+    for what, t in (('release page', notes), ('guide', guide)):
+        check(('**This is the version %s snow.**' % ('WITH' if snow else 'WITHOUT')) in t.split('\n## ')[0], 'the %s says at the top, in bold, which version it is: %s' % (what, kind))
+        check('press **Uninstall** with the one you have, then install the other' in t, 'the %s says how to change to the other version: %s' % (what, kind))
+        check('HustleCity-Complete-Edition-%s.exe' % kind in t and 'HustleCity-Complete-Edition.exe' not in t, 'the %s names the files of its own version: %s' % (what, kind))
+    for m in pack['mods']:
+        named = m['name'] in notes and m['author'] in notes and m['version'] in notes and m['url'] in notes
+        packed = ['| %s | %s |' % ('[%s](%s)' % (m['name'], m['url']) if m['url'] else m['name'], m['version']) in t for t in (notes, guide)]
+        if snow or m['id'] not in snow_only: check(named and all(packed), 'on the release page with author and link, and in the guide: %s (%s)' % (m['name'], kind))
+        else:
+            check(not any(packed), 'not among the packed mods of the no-snow version: ' + m['name'])
+            check(all(m['name'] in t and m['author'] in t and m['url'] in t for t in (notes, guide)) and ('### ' + m['name']) in guide, 'the no-snow version says where the snow mod comes from: ' + m['name'])
+            check(('**%s:**' % m['name']) not in guide, 'the no-snow guide has no "good to know" for a mod it does not pack: ' + m['name'])
+b = rd('build.ps1').split('#>')[1]
+check(bool(re.search(r'if \(\$Snow\) \{[^\n]*\$LeaveOut -contains \$id\) \{ throw', b)) and bool(re.search(r'else \{ \$LeaveOut = [^\n]*\$snowOnly', b)) and b.find('$snowOnly | Sort-Object') < b.find('$b.PlanPublic('),
+      'the build leaves the mods of snowOnly out unless it is called with -Snow')
+check('$Version = "$Version-$kind"' in b and '$b.Pack($made, $name, $Version' in b and "'HustleCity-Complete-Edition'" not in b and 'HustleCity-Complete-Edition.' not in b, 'the build writes the version into the number and into every file name itself')
+check("'..\\docs\\SETUP-SNOW.md' } else { '..\\docs\\SETUP.md' }" in b and "'RELEASE-NOTES-SNOW.md' } else { 'RELEASE-NOTES.md' }" in b and '$folder $notes' in b, 'each version gets its own guide, and its own release page is looked through')
+check('(for Valoria Weather)' not in link['VODKA Continued']['settings'] and 'Only with the snow version' in link['VODKA Continued']['settings'], 'VODKA: the Rain fix is only turned off for the snow version')
+notes = out['RELEASE-NOTES-SNOW.md']
 for m in pack['mods']:
-    check(m['name'] in notes and m['author'] in notes and m['version'] in notes and m['url'] in notes, 'on the release page with author and link: ' + m['name'])
     if m['id'] != 'hustlecity': check(row({'outfit-bag': 'the outfit bag'}.get(m['id'], m['name'])) is not None, 'in MODS.md: ' + m['name'])
 heist = 'Bank Heist Mod by SIEMIPIER'
-for n in ('../README.md', '../docs/SETUP.md', '../docs/CREDITS.md', 'RELEASE-NOTES.md', 'make_files_zip.py'):
+for n in ('../README.md', '../docs/SETUP.md', '../docs/SETUP-SNOW.md', '../docs/CREDITS.md', 'RELEASE-NOTES.md', 'RELEASE-NOTES-SNOW.md', 'make_files_zip.py'):
     check(heist in out[n] and 'https://github.com/SIEMIPIER/Bank-Heist-Mod' in out[n], 'the public credit its licence asks for: ' + n)
 front = rd('../README.md')
 for m in pack['mods']: check('| %s | %s | %s |' % (m['version'], m['author'], m['licence']) in front and m['name'] in front and m['url'] in front, 'on the front page with author, version and licence: ' + m['name'])
+for i in snow_only:
+    m = next(x for x in pack['mods'] if x['id'] == i)
+    check(('%s](%s) (snow version only)' % (m['name'], m['url'])) in front and '## Two versions' in front and '**No snow**' in front and '**Snow**' in front, 'the front page says that there are two versions, and which mod only the snow version has: ' + m['name'])
+    check(any(l.startswith('| **%s**' % m['name']) and 'snow version' in l for l in out['../docs/MODS.md'].split('\n')), 'MODS.md says that it is only in the snow version: ' + m['name'])
 check('ClemEsBot1' in front and 'ClemEsBot1' in out['../docs/CREDITS.md'], 'who makes VODKA Continued is named')
-check('sylvester' in notes and 'CC BY-NC 4.0' in notes, 'VICEHUSTLING is named on the release page')
+for n in ('RELEASE-NOTES.md', 'RELEASE-NOTES-SNOW.md'): check('sylvester' in out[n] and 'CC BY-NC 4.0' in out[n], 'VICEHUSTLING is named on the release page: ' + n)
 
 # 2. nothing personal can be named
 private = ['scripts/.data/drug_empire.json', 'scripts/lib/.data/x.json', 'vise.storage.json', 'plugins/spotify_radio/auth.json', 'plugins/spotify_radio/session.json',
@@ -137,7 +165,7 @@ check(sorted((c['section'], c['was'], c['becomes']) for c in name_changes.draft(
 check(all(c['why'] == '' for c in name_changes.draft(theirs, mine)), 'keys: every reason still has to be written')
 
 # 5. guide, and code nobody can compile here
-check(subprocess.run([sys.executable, '-I', os.path.join(up, 'make_setup.py'), '--check']).returncode == 0, 'docs/SETUP.md and RELEASE-NOTES.md fit the lists')
+check(subprocess.run([sys.executable, '-I', os.path.join(up, 'make_setup.py'), '--check']).returncode == 0, 'the two guides and the two release pages fit the lists')
 for name in sorted(os.listdir(os.path.join(up, 'src'))):
     raw = open(os.path.join(up, 'src', name), 'rb').read()
     check(all(c < 128 for c in raw), name + ': plain ASCII')

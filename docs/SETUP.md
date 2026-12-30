@@ -2,6 +2,8 @@
 
 From nothing to the whole edition. Take your time: the first four steps are enough to play.
 
+**This is the version WITHOUT snow.** The same edition with snow has `snow` in its file names instead of `no-snow`. The snow is one mod, [Valoria Weather, Noel](https://github.com/Biscuitfr/Valoria-Weather) by BSC (Valoria), from Dynamic Weather and Seasons by lagman (kGierek). If you want it later, get it from its author's page, or take the snow version. Everything else is the same. To change from one version to the other, press **Uninstall** with the one you have, then install the other.
+
 ## 1. What you need
 
 - GTA VI for PC, build **1.0.2.1**, your own copy. Nothing of the game is in here
@@ -22,7 +24,7 @@ Runs the game on the PC. Everything else needs it.
 - Page: https://git.gtahub.st/ClemEsBot1/vodka-continued/releases
 - Version we use: 1.1.4
 - Where it goes: A folder of its own, outside the game folder.
-- Settings: Pick the game folder under Settings, Launcher, Folders. Turn VODKA's own keyboard bindings off, because Truekeys does the keys. Settings, Game, Fixes, Rain fix: off (for Valoria Weather).
+- Settings: Pick the game folder under Settings, Launcher, Folders. Turn VODKA's own keyboard bindings off, because Truekeys does the keys. Only with the snow version of this edition, for Valoria Weather: Settings, Game, Fixes, Rain fix off.
 - The original VODKA has shut down; this one goes on from its last version. If you still have the original 0.9.2, the pack goes into that too. Not in the pack: get it only from this page. Its makers warn of a fake site, vodkacontinued[.]com, whose download steals passwords. Compare the download with SHA256SUMS.txt from the same release. Renderer: pick Legacy under Settings, Graphics. We have only played these mods on Legacy, not on Native.
 
 Start the game once with VODKA alone. If that does not work, mods will not mend it.
@@ -48,7 +50,7 @@ If VISE asks later, at an update, whether it should move the `.asi` files out of
 
 ## 4. The pack
 
-1. Put `HustleCity-Complete-Edition.exe` and all `.partN.zip` files from the release into one folder.
+1. Put `HustleCity-Complete-Edition-no-snow.exe` and all `.partN.zip` files from the release into one folder.
 2. Close the game and the launcher. Start the `.exe`, check the two folders, **Install**. If VODKA or VISE is missing or not whole, it says so.
 3. Start the game. `Home` opens VISE, `F4` Kerosene, `Mouse 5` HustleCity's wheel. All keys: [KEYS](KEYS.md).
 
@@ -80,11 +82,10 @@ Settings files you already have stay yours. That goes for `truekeys.ini` in the 
 | [Wear Hat, Mask and Glasses Together](https://github.com/Yuskay0/Wear-Hat-Mask-Glasses-Together-GTA-VI) | 1.0.0 | Yuskay0 | MIT |  |
 | [Realistic Trunks](https://github.com/Tokochev23/realistic-trunks) | 1.0.0 | Tokochev23 | MIT |  |
 | [Bank Heist Mod](https://github.com/SIEMIPIER/Bank-Heist-Mod) | 1.1.0 | SIEMIPIER | Bank Heist Mod License: free to share, with a public credit | scripts/bhm.luau and scripts/lib/bhm_heist.luau: nothing is asked for while the screen is dark (one open request at Load Game closed the game); the buttons shown are those of what was used last, not of what is connected; the marker no longer names another bank's place; somebody the player holds neither calls for help nor gets orders; something thrown is not a shot; the alarm is one person on the phone, whom you can see and stop, not a hidden clock; a Load Game puts cards, a cut alarm and a robbery not yet finished back. Switched on in the settings at the top: minigame_alarm, minigame_cctv and jason_can_drill (its author calls the last one untested) |
-| [Valoria Weather, Noel](https://github.com/Biscuitfr/Valoria-Weather) | 0.4.4 | BSC (Valoria), from Dynamic Weather and Seasons by lagman (kGierek) | GPL-3.0 | Settings only |
 | [Street Names](https://github.com/DarthPotato/street-names) | 0.7.3 | DarthPotato | MIT | Settings only |
 | [District Logos](https://github.com/clemthohere/district-logos-always) | 1.0.0 | clemtho (clemthohere) | GPL-3.0 |  |
 
-The licence texts are in `Complete Edition\licenses` in your VODKA folder. The source code that the GPL and AGPL ask for is in `HustleCity-Complete-Edition.sources.zip` beside the parts.
+The licence texts are in `Complete Edition\licenses` in your VODKA folder. The source code that the GPL and AGPL ask for is in `HustleCity-Complete-Edition-no-snow.sources.zip` beside the parts.
 
 With thanks, as their authors ask:
 
@@ -95,7 +96,6 @@ Good to know:
 
 - **Outfit-Bag, the bags and charms:** The script itself comes changed with HustleCity.
 - **Realistic Trunks:** Take the extra bags out before you remove it.
-- **Valoria Weather, Noel:** VODKA has a weather fix of its own. With this mod: launcher, Settings, Game, Fixes, Rain fix off.
 
 ## 5. .NET 10
 
@@ -436,6 +436,16 @@ Spotify as a radio station.
 - Version we use: 0.2.0
 - Where it goes: The mod's own readme says so.
 - We play with a build of it that we changed (number pad keys, bass for the subwoofer). That one is not handed out yet, so this is its author's own. Spotify's player and your login are yours to add: sign in yourself.
+
+### Valoria Weather, Noel
+
+Snow and seasons.
+
+- Author: BSC (Valoria), from Dynamic Weather and Seasons by lagman (kGierek)
+- Page: https://github.com/Biscuitfr/Valoria-Weather
+- Version we use: 0.4.4
+- Where it goes: ValoriaNoelNatif.asi from its author's download goes into the folder mods in your VODKA folder.
+- The snow version of this edition has it in the pack. Insert opens its menu, where the amount of snow is set. VODKA has a weather fix of its own. With this mod: launcher, Settings, Game, Fixes, Rain fix off.
 
 ## 7. Our small changes
 

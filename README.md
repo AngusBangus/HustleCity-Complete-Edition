@@ -8,7 +8,14 @@
 
 <p align="center"><a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases"><b>Releases</b></a> &nbsp;·&nbsp; <a href="docs/SETUP.md">Set it up</a> &nbsp;·&nbsp; <a href="docs/KEYS.md">Keys</a> &nbsp;·&nbsp; <a href="docs/CREDITS.md">Credits</a> &nbsp;·&nbsp; <a href="docs/MODS.md">All mods</a> &nbsp;·&nbsp; <a href="docs/WHATS-NEXT.md">What comes next</a></p>
 
-HustleCity turns GTA VI into a drug empire you build from a phone and a few grams. This collection puts it together with 16 other mods, with keys and settings that fit together. It goes in with one installer, and comes out again the same way.
+HustleCity turns GTA VI into a drug empire you build from a phone and a few grams. This collection puts it together with 15 other mods (16 in the snow version), with keys and settings that fit together. It goes in with one installer, and comes out again the same way.
+
+## Two versions
+
+- **No snow**: the normal one. Its files have `no-snow` in their names.
+- **Snow**: the same, plus one mod, Valoria Weather, Noel: snow and seasons. Its files have `snow` in their names.
+
+Everything else is the same in both. To change from one to the other, press **Uninstall** with the one you have, then install the other.
 
 ## Before you download
 
@@ -17,7 +24,7 @@ HustleCity turns GTA VI into a drug empire you build from a phone and a few gram
 3. **[VISE 1.2.1](https://github.com/letilav0/VISE/releases/tag/v1.2.1)** by letilav0. It loads HustleCity and about half of the mods. Windows Defender took two files of the version before it away as trojans. Its author calls that a false alarm; we do not know. [SETUP](docs/SETUP.md) says more.
 4. **A copy of your saves.** They are in `%LOCALAPPDATA%\larp\data`.
 
-Then get the files from the [release page](https://github.com/AngusBangus/HustleCity-Complete-Edition/releases) and follow [the guide](docs/SETUP.md). There is an installer, and a plain zip for people who would rather copy the files themselves.
+Then get the files from the [release page](https://github.com/AngusBangus/HustleCity-Complete-Edition/releases) and follow [the guide](docs/SETUP.md) (for the snow version: [this one](docs/SETUP-SNOW.md)). There is an installer, and a plain zip for people who would rather copy the files themselves.
 
 **Keep your foreign shaders.** VODKA Continued's launcher has a button **Remove foreign shaders** in **PC Setup**. It also takes out shader files that a mod put there: that is how we lost Realistic Rain on Glass. If you use such a mod, do not press it. A whole shader pack from another VODKA fork is different: the launcher warns that it can turn the world black, and then the button is right.
 
@@ -51,7 +58,7 @@ This collection is only possible because other people made their mods and share 
 | [Wear Hat, Mask and Glasses Together](https://github.com/Yuskay0/Wear-Hat-Mask-Glasses-Together-GTA-VI) | 1.0.0 | Yuskay0 | MIT |
 | [Realistic Trunks](https://github.com/Tokochev23/realistic-trunks) | 1.0.0 | Tokochev23 | MIT |
 | [Bank Heist Mod](https://github.com/SIEMIPIER/Bank-Heist-Mod) | 1.1.0 | SIEMIPIER | Bank Heist Mod License: free to share, with a public credit |
-| [Valoria Weather, Noel](https://github.com/Biscuitfr/Valoria-Weather) | 0.4.4 | BSC (Valoria), from Dynamic Weather and Seasons by lagman (kGierek) | GPL-3.0 |
+| [Valoria Weather, Noel](https://github.com/Biscuitfr/Valoria-Weather) (snow version only) | 0.4.4 | BSC (Valoria), from Dynamic Weather and Seasons by lagman (kGierek) | GPL-3.0 |
 | [Street Names](https://github.com/DarthPotato/street-names) | 0.7.3 | DarthPotato | MIT |
 | [District Logos](https://github.com/clemthohere/district-logos-always) | 1.0.0 | clemtho (clemthohere) | GPL-3.0 |
 

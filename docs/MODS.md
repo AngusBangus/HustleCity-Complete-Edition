@@ -106,7 +106,7 @@ Other words:
 | **Bayside Safehouse** | 0.1.0 | [sjackp](https://github.com/sjackp/bayside-safehouse) | The Bayside flat back after chapter 3 | New since the last list | Sure: its own LICENSE | **No**, all rights reserved |
 | **Y Hotel Safehouse** | 0.1.0 | [sjackp](https://github.com/sjackp/y-hotel-safehouse) | The Y Hotel suite back after chapter 4 | New since the last list | Sure: its own LICENSE | **No**, all rights reserved |
 | **Bank Heist Mod** | 1.1.0 | [SIEMIPIER](https://github.com/SIEMIPIER/Bank-Heist-Mod) | Rob the bank vaults | Changed by us | Likely: its file says "the Bank Heist Mod authors", the name is from its project page | Yes, with a public credit: the Bank Heist Mod License from 1.1.0 on. Before that, MIT |
-| **Valoria Weather, Noel** | 0.4.4 | [BSC (Valoria)](https://github.com/Biscuitfr/Valoria-Weather), from Dynamic Weather and Seasons by [lagman (kGierek)](https://github.com/kGierek/dynamic-weather-seasons) | Snow and seasons | New since the last list. Snow set to 25 % by us | Sure: its own README | Yes, GPL-3.0, with its source |
+| **Valoria Weather, Noel** | 0.4.4 | [BSC (Valoria)](https://github.com/Biscuitfr/Valoria-Weather), from Dynamic Weather and Seasons by [lagman (kGierek)](https://github.com/kGierek/dynamic-weather-seasons) | Snow and seasons | Only in the snow version of the download; the no-snow version links it. Snow set to 25 % by us | Sure: its own README | Yes, GPL-3.0, with its source |
 
 ## Radio, streets, picture
 

@@ -164,7 +164,14 @@ namespace CompleteEdition
                 string id = Manifest.Str(mod, "id"), name = Manifest.Str(mod, "name"), licence = Manifest.Str(mod, "licence");
                 if (Array.IndexOf(leaveOut, id) >= 0)
                 {
-                    M.Links.Add(Manifest.ReadLink(mod));
+                    LinkItem l = Manifest.ReadLink(mod);
+                    l.Settings = "";      // in pack.json 'settings' is a list of files, not a sentence for the player
+                    M.Links.Add(l);
+                    foreach (object x in Manifest.Many(mod, "settings"))
+                    {
+                        Dictionary<string, object> d = (Dictionary<string, object>)x;
+                        if (Manifest.Str(d, "root").Length == 0 || Manifest.Str(d, "root") == "vodka") OurValues(name, Manifest.Str(d, "path"), Values(d));
+                    }
                     Told.Add(name + ": not packed this time, linked instead");
                     continue;
                 }
@@ -329,17 +336,11 @@ namespace CompleteEdition
                     if (found != null && Files.Sha(Path.Combine(home, p.Replace('/', '\\'))) != Files.Sha(Path.Combine(home, found.Replace('/', '\\')))) { Problems.Add(name + ": two different " + path + " in its download"); return true; }
                     found = p;
                 }
-            object v;
-            Dictionary<string, object> set = d.TryGetValue("set", out v) ? (Dictionary<string, object>)v : new Dictionary<string, object>();
+            Dictionary<string, object> set = Values(d);
             if (found == null)
             {
                 Told.Add(name + ": no " + path + " in its download, so the mod writes its own" + (set.Count > 0 ? ". Our values go in with 'Add our small changes'" : ""));
-                if (set.Count > 0)
-                {
-                    ChangeItem c = new ChangeItem();
-                    c.Mod = name; c.Path = path; c.What = "our settings"; c.Set = set;
-                    M.Changes.Add(c);
-                }
+                OurValues(name, path, set);
                 return false;
             }
             List<string> missing = new List<string>();
@@ -360,6 +361,21 @@ namespace CompleteEdition
             FileItem f = Add(Manifest.Str(d, "root").Length > 0 ? Manifest.Str(d, "root") : "vodka", path, Temp(temp, path, text), name);
             if (f != null) f.Keep = true;
             return true;
+        }
+
+        static Dictionary<string, object> Values(Dictionary<string, object> d)
+        {
+            object v;
+            return d.TryGetValue("set", out v) ? (Dictionary<string, object>)v : new Dictionary<string, object>();
+        }
+
+        // Our values for a settings file that we do not pack: they go in with 'Add our small changes', once the mod's own file is there.
+        void OurValues(string name, string path, Dictionary<string, object> set)
+        {
+            if (set.Count == 0) return;
+            ChangeItem c = new ChangeItem();
+            c.Mod = name; c.Path = path; c.What = "our settings"; c.Set = set;
+            M.Changes.Add(c);
         }
 
         // What we change in mods that are only linked. A patch file that is not there is left out, and said.

@@ -1,6 +1,6 @@
 # Start here
 
-A mod collection for GTA VI on PC: **HustleCity**, a drug empire mod, with 16 other mods in the download and 34 more linked to their authors' pages. This repo has the installer, the guide, who made each mod, which key does what, and what comes next. **New here? [SETUP](SETUP.md).**
+A mod collection for GTA VI on PC: **HustleCity**, a drug empire mod, with 15 other mods in the download (16 in the snow version) and 34 more linked to their authors' pages. This repo has the installer, the guide, who made each mod, which key does what, and what comes next. It comes in two versions, without snow and with it. **New here? [SETUP](SETUP.md), or [SETUP-SNOW](SETUP-SNOW.md) for the snow version.**
 
 ## Find your way
 

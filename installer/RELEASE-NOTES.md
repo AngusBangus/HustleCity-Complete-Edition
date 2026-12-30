@@ -1,4 +1,6 @@
-# HustleCity Complete Edition 0.2.1.1
+# HustleCity Complete Edition 0.2.1.1: NO SNOW
+
+**This is the version WITHOUT snow.** The same edition with snow has `snow` in its file names instead of `no-snow`. The snow is one mod, [Valoria Weather, Noel](https://github.com/Biscuitfr/Valoria-Weather) by BSC (Valoria), from Dynamic Weather and Seasons by lagman (kGierek). If you want it later, get it from its author's page, or take the snow version. Everything else is the same. To change from one version to the other, press **Uninstall** with the one you have, then install the other.
 
 For GTA VI on PC, build 1.0.2.1, with your own copy of the game. Single player only, free. Nothing of the game is in here, and nobody's saves.
 
@@ -19,7 +21,7 @@ A fresh start in one go: HustleCity and the mods whose authors allow passing the
 
 ## Two ways to put it in
 
-- **With the installer:** `HustleCity-Complete-Edition.exe`, `manifest.json` and every `.partN.zip` into one folder, then start the exe.
+- **With the installer:** `HustleCity-Complete-Edition-no-snow.exe`, `manifest.json` and every `.partN.zip` into one folder, then start the exe.
 - **Without an exe:** the `-files.zip` holds the same files, sorted by the folder they go into. Its README says where to copy them.
 
 `SETUP.txt` goes through the rest step by step.
@@ -49,7 +51,6 @@ A fresh start in one go: HustleCity and the mods whose authors allow passing the
 | [Wear Hat, Mask and Glasses Together](https://github.com/Yuskay0/Wear-Hat-Mask-Glasses-Together-GTA-VI) | 1.0.0 | Yuskay0 | MIT |
 | [Realistic Trunks](https://github.com/Tokochev23/realistic-trunks) | 1.0.0 | Tokochev23 | MIT |
 | [Bank Heist Mod](https://github.com/SIEMIPIER/Bank-Heist-Mod) | 1.1.0 | SIEMIPIER | Bank Heist Mod License: free to share, with a public credit |
-| [Valoria Weather, Noel](https://github.com/Biscuitfr/Valoria-Weather) | 0.4.4 | BSC (Valoria), from Dynamic Weather and Seasons by lagman (kGierek) | GPL-3.0 |
 | [Street Names](https://github.com/DarthPotato/street-names) | 0.7.3 | DarthPotato | MIT |
 | [District Logos](https://github.com/clemthohere/district-logos-always) | 1.0.0 | clemtho (clemthohere) | GPL-3.0 |
 
@@ -57,6 +58,6 @@ A fresh start in one go: HustleCity and the mods whose authors allow passing the
 
 HustleCity is built on **VICEHUSTLING by sylvester** (CC BY-NC 4.0) and has been changed a great deal: never sell it. Everybody else whose work is in it: `licenses\HustleCity\CREDITS.txt`. Each mod's licence is in the folder `licenses`, the source of the GPL mods in the sources zip, and the files we changed are named in `SETUP.txt`.
 
-About 34 more mods come from their authors' own pages, because they may not be passed on or we could not find out. The installer lists them under **Get the other mods**. All of those are optional.
+About 35 more mods come from their authors' own pages, because they may not be passed on or we could not find out. The installer lists them under **Get the other mods**. All of those are optional.
 
 Fan-made. Not made or endorsed by Rockstar Games or Take-Two Interactive.

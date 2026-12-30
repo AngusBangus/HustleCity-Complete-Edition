@@ -8,7 +8,7 @@
       "url": "https://git.gtahub.st/ClemEsBot1/vodka-continued/releases",
       "version": "1.1.4",
       "where": "A folder of its own, outside the game folder.",
-      "settings": "Pick the game folder under Settings, Launcher, Folders. Turn VODKA's own keyboard bindings off, because Truekeys does the keys. Settings, Game, Fixes, Rain fix: off (for Valoria Weather).",
+      "settings": "Pick the game folder under Settings, Launcher, Folders. Turn VODKA's own keyboard bindings off, because Truekeys does the keys. Only with the snow version of this edition, for Valoria Weather: Settings, Game, Fixes, Rain fix off.",
       "note": "The original VODKA has shut down; this one goes on from its last version. If you still have the original 0.9.2, the pack goes into that too. Not in the pack: get it only from this page. Its makers warn of a fake site, vodkacontinued[.]com, whose download steals passwords. Compare the download with SHA256SUMS.txt from the same release. Renderer: pick Legacy under Settings, Graphics. We have only played these mods on Legacy, not on Native.",
       "needed": true,
       "look": [
