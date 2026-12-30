@@ -19,7 +19,7 @@ Ideas we took, with no code: **DutchxArms** (K9-VI, the police dog), **Maxello1*
 
 ## The mods beside it
 
-**The base:** skuza and the many people behind VODKA and larp, letilav0 (VISE), Ethan Aldrich (ViceHook), FiveNine (Truekeys), ACDevkit and contributors (Kerosene).
+**The base:** ClemEsBot1 and many others ([VODKA Continued](https://git.gtahub.st/ClemEsBot1/vodka-continued), which runs the game now), skuza and the many people behind VODKA and larp, which it goes on from, letilav0 (VISE), Ethan Aldrich (ViceHook), FiveNine (Truekeys), ACDevkit and contributors (Kerosene).
 
 **Police and street:** tomtom123 (They Started It), Proper (VIbrant), Cjsociwll (Quit Freaking Out), 204lama (Realistic Traffic and Pedestrian Density).
 

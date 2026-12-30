@@ -24,7 +24,7 @@
 | TRAP is hard to reach | Other apps took the free places on page 1 | TRAP is on page 1. Tuned Exhaust is on the wheel: Mods, Exhaust |
 | A joint didn't count | Smoked in the car, and the cop smelled nothing | The pack was moving things in the same moment and hid it |
 | Nobody at a gang leader's marker | You go there and nobody is there | The leader whose marker you stand at shows up |
-| Rolling was on E twice | Now on Ctrl twice | Ctrl once still crouches |
+| Rolling was on E twice | It got in the way of talking and crouching | Now hold right click and press X. E, Q, Ctrl and Alt never roll. Needs Total Pain |
 | He works for you, then pulls a gun | He said yes and attacked anyway | He and his guards put their guns away and walk off |
 | "The police saw that deal" with no police around | Stars out of nowhere | A cop has to be within 45 m and able to see you |
 | "Press F24 to eat" | No keyboard has that key | Hold Mouse 5, Mods, Eat |

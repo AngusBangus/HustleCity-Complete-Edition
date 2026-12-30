@@ -2,36 +2,66 @@
 
 <h1 align="center">HustleCity: Complete Edition</h1>
 
-<p align="center"><b>HustleCity and the mods we play it with, for GTA VI on PC</b><br>Single player only. Free.</p>
+<p align="center"><b>A mod collection for GTA VI on PC: HustleCity and the mods we play it with</b><br>Single player only. Free.</p>
 
-<p align="center"><a href="docs/SETUP.md">Set it up</a> &nbsp;·&nbsp; <a href="docs/KEYS.md">Keys</a> &nbsp;·&nbsp; <a href="docs/CREDITS.md">Credits</a> &nbsp;·&nbsp; <a href="docs/MODS.md">All mods</a> &nbsp;·&nbsp; <a href="docs/WHATS-NEXT.md">What comes next</a></p>
+<p align="center"><a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases/tag/v0.2.1.1"><b>Download 0.2.1.1</b></a> &nbsp;·&nbsp; <a href="docs/SETUP.md">Set it up</a> &nbsp;·&nbsp; <a href="docs/KEYS.md">Keys</a> &nbsp;·&nbsp; <a href="docs/CREDITS.md">Credits</a> &nbsp;·&nbsp; <a href="docs/MODS.md">All mods</a> &nbsp;·&nbsp; <a href="docs/WHATS-NEXT.md">What comes next</a></p>
 
-## Made by many people
+HustleCity turns GTA VI into a drug empire you build from a phone and a few grams. This collection puts it together with 16 other mods, with keys and settings that fit together. It goes in with one installer, and comes out again the same way.
 
-This edition is only possible because other people made their mods and share them. HustleCity is built on **VICEHUSTLING by sylvester**. VODKA by **skuza** and many others runs the game, **letilav0**'s VISE and **Ethan Aldrich**'s ViceHook load the mods, **FiveNine**'s Truekeys does the keys, and Kerosene is by **ACDevkit**. Everybody else is in the [credits](docs/CREDITS.md). If you like a mod, visit its page and tell its author.
+## Before you download
 
-**Bank Heist Mod by SIEMIPIER**, https://github.com/SIEMIPIER/Bank-Heist-Mod, is in the pack, changed by us.
+1. **Your own GTA VI for PC**, build 1.0.2.1. Nothing of the game is in here.
+2. **[VODKA Continued 1.1.4](https://git.gtahub.st/ClemEsBot1/vodka-continued/releases)** by ClemEsBot1 and many others, going on from VODKA by skuza. It runs the game. Start the game with it once before you add mods.
+3. **[VISE 1.2.1](https://github.com/letilav0/VISE/releases/tag/v1.2.1)** by letilav0. It loads HustleCity and about half of the mods. Windows Defender took two files of the version before it away as trojans. Its author calls that a false alarm; we do not know. [SETUP](docs/SETUP.md) says more.
+4. **A copy of your saves.** They are in `%LOCALAPPDATA%\larp\data`.
 
-**Your mod is here and you want it out, or your name is wrong?** Open an issue and we put it right.
+Then get the files from the [release page](https://github.com/AngusBangus/HustleCity-Complete-Edition/releases/tag/v0.2.1.1) and follow [the guide](docs/SETUP.md). There is an installer, and a plain zip for people who would rather copy the files themselves.
 
-## What you get
+**Keep your foreign shaders.** VODKA Continued's launcher has a button **Remove foreign shaders** in **PC Setup**. It also takes out shader files that a mod put there: that is how we lost Realistic Rain on Glass. If you use such a mod, do not press it. A whole shader pack from another VODKA fork is different: the launcher warns that it can turn the world black, and then the button is right.
 
-| | |
-|---|---|
-| **One installer** | HustleCity and the mods whose licence lets us pass them on, with settings that fit together. It checks every file, keeps what it replaces, and takes everything out again |
-| **Links for the rest** | Mods we may not pass on come from their authors' own pages. The installer shows them, opens the page and sees whether they are there. It downloads nothing |
-| **[A guide](docs/SETUP.md)** | From an empty folder to the whole edition, step by step |
-| **[The keys](docs/KEYS.md)** | Every key, so that no two mods fight over one |
-
-Not in it: the game, VODKA, VISE, anybody's saves. VODKA and VISE come from their authors, [first of all](docs/SETUP.md).
+**Many scripts?** VISE loads no new scripts once there are more than `max_scripts` allows. It is under `[luau]` in `vise.ini`. [SETUP](docs/SETUP.md) says how to raise it.
 
 ## What to expect
 
-It is a beta, put together by players. It is made for game build 1.0.2.1, keyboard and mouse. Some things are broken: [the known bugs](docs/sheets/bugs.md). Back up your saves before you start. We promise nothing.
+It is a beta, put together by players, for keyboard and mouse. **The installer passed its tests on a clean Windows PC, with stand-in files for the game. Nobody has played this exact collection in the real game yet.** We play with HustleCity and most of these mods ourselves, in a setup of our own.
 
-The installer is not signed, so Windows warns about it. [SETUP](docs/SETUP.md) says how to check what you downloaded.
+Some things are broken: [the known bugs](docs/sheets/bugs.md). We promise nothing. If something goes wrong, open an issue and add the lines around the error from your `vise.log`. Take your Windows user name out first if it is in there.
 
-**There is no release yet.** The [installer](installer/README.md) is built and tried on empty folders. It comes once the build is stable.
+The installer is not signed, so Windows warns about it. [SETUP](docs/SETUP.md) says how to check what you downloaded. It keeps every file it replaces, downloads nothing and sends nothing.
+
+## What is in it, and who made it
+
+This collection is only possible because other people made their mods and share them. These are the ones whose licence lets us pass them on:
+
+| Mod | Version | Author | Licence |
+|---|---|---|---|
+| [ViceHook](https://github.com/0x000NULL/vicehook) | 0.37.0 | Ethan Aldrich (0x000NULL) | MIT |
+| [Truekeys](https://github.com/FiveNine/truekeys) | 0.6.3+hc1 | FiveNine | GPL-3.0 |
+| [Kerosene](https://github.com/ACDevkit/Kerosene) | 0.15.0-alpha | ACDevkit and contributors | MIT |
+| **HustleCity** | 0.2.1.1 | built on VICEHUSTLING by sylvester; CREDITS.txt names everybody | CC-BY-NC-4.0; the traffic stops in it GPL-3.0 |
+| [Outfit-Bag, the bags and charms](https://github.com/1FalseMemory/Outfit-Bag) | 2.0.0 | 1FalseMemory | MIT |
+| [Fire Rate Fix](https://github.com/kGierek/fire-rate-fix) | 1.0.0 | kGierek (lagman) | GPL-3.0 |
+| [Slide](https://github.com/undefined20m/slide-mod-vi) | 0.36.0 | undefined20m | MIT |
+| [Sprint Indoors and Hotel Fast Travel](https://gitlab.com/Derksniff/gta6-sprint-indoors-hotel-fast-travel) | 1.0.0 | Derksniff and contributors | MIT |
+| [Extended Trunk Outfits](https://github.com/Vausito/extended-trunk-outfits) | 1.0.1 | Vausito | MIT |
+| [Back Seat Bags](https://github.com/ZBGC/Back-Seat-Bags) | 1.0.0 | ZBGC | MIT |
+| [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) | 0.42.4 | Modmee contributors | GPL-3.0 |
+| [Wear Hat, Mask and Glasses Together](https://github.com/Yuskay0/Wear-Hat-Mask-Glasses-Together-GTA-VI) | 1.0.0 | Yuskay0 | MIT |
+| [Realistic Trunks](https://github.com/Tokochev23/realistic-trunks) | 1.0.0 | Tokochev23 | MIT |
+| [Bank Heist Mod](https://github.com/SIEMIPIER/Bank-Heist-Mod) | 1.1.0 | SIEMIPIER | Bank Heist Mod License: free to share, with a public credit |
+| [Valoria Weather, Noel](https://github.com/Biscuitfr/Valoria-Weather) | 0.4.4 | BSC (Valoria), from Dynamic Weather and Seasons by lagman (kGierek) | GPL-3.0 |
+| [Street Names](https://github.com/DarthPotato/street-names) | 0.7.3 | DarthPotato | MIT |
+| [District Logos](https://github.com/clemthohere/district-logos-always) | 1.0.0 | clemtho (clemthohere) | GPL-3.0 |
+
+**HustleCity is built on VICEHUSTLING by sylvester** and has been changed a great deal.
+
+**Bank Heist Mod by SIEMIPIER**, https://github.com/SIEMIPIER/Bank-Heist-Mod, is in the pack, changed by us.
+
+**36 more mods are only linked,** because they may not be passed on or we could not find out. You get them from their authors' own pages, and all of them are optional. [SETUP](docs/SETUP.md) has the list, and the installer opens the pages for you.
+
+Everybody else whose work is in here: [credits](docs/CREDITS.md). If you like a mod, visit its page and tell its author.
+
+**Your mod is here and you want it out, or your name is wrong?** Open an issue and we put it right.
 
 ## HustleCity
 
@@ -41,6 +71,8 @@ Start with a phone and a few grams, end up running the city. Customers text you,
 
 ## The keys
 
-<p align="center"><a href="docs/KEYS.md"><img src="art/all-keys.png" alt="Every key in use, on a keyboard" width="100%"></a></p>
+<p align="center"><a href="docs/KEYS.md"><img src="art/hustlecity-keys.png" alt="The keys of HustleCity" width="100%"></a></p>
+
+Every key, with those of the other mods: [KEYS](docs/KEYS.md).
 
 <sub>Fan-made. Not made or endorsed by Rockstar Games or Take-Two Interactive. Each mod keeps its own licence; HustleCity is CC BY-NC 4.0, so never sell any of this.</sub>

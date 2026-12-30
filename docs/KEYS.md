@@ -2,7 +2,11 @@
 
 <p align="center"><img src="../art/all-keys.png" alt="Keyboard map with every key in use" width="100%"></p>
 
-Num Lock has to be on. This is the same list as the picture, so you can search it with Ctrl+F.
+Num Lock has to be on. You can search this list with Ctrl+F.
+
+**The picture is older than the list, and the list is right.** The picture still shows the roll on Ctrl twice, the fire mode on R, and test keys on Delete, End and Num /. The roll is right click + X now, the fire mode is Mouse 4, and the test keys are not in this edition.
+
+Some keys belong to mods that are only linked. They do nothing until you have that mod.
 
 ## HustleCity
 
@@ -18,11 +22,12 @@ Num Lock has to be on. This is the same list as the picture, so you can search i
 | `Y` | Yes to a text |
 | `I` | Ignore a text |
 | `Num .` | Book a text for later |
-| `Right click` + `E` | Question a man |
+| `Hold E` | Hand over, or talk when it says so |
+| `Right click` + `E` | Question a gang man you hold at gunpoint |
+| `Mouse 4` | On foot, with an automatic: auto, burst, semi |
 | `K` | Load an import, at the trunk |
 | `Up` `Down` | Hold: car windows |
 | `Num *` `Pause` | Mark a bug |
-| `Delete` `End` `Num /` | Spawn drugs, test list, next test |
 
 ## Mod menus
 
@@ -49,21 +54,20 @@ Num Lock has to be on. This is the same list as the picture, so you can search i
 |---|---|
 | `` ` `` | Hold: emote wheel |
 | `Y` | People dance along |
-| `Ctrl` + `Ctrl` | Tap twice: roll |
+| `Right click` + `X` | Hold right click and press X: roll. Needs Total Pain |
 | `Ctrl` | While running: slide |
 | `Left` | Hold: night vision goggles |
-| `Shift` + `Space` | Space twice: dive |
+| `Shift` + `Space` | Space twice: dive. Needs Total Pain |
 | `Z` | Lie down |
 | `F6` | Sit |
 | `C` | Other shoulder |
-| `R` | Hold: fire mode |
 | `F` | Bag on the back seat, at the door |
 
 ## Car and radio
 
 | Key | What |
 |---|---|
-| `Mouse 4` | Flash to pass |
+| `Mouse 4` | In a car: flash to pass |
 | `\` | Hold: cinematic view |
 | `Ctrl` + `Shift` + `I` | Auto indicators |
 | `Ctrl` + `F7 - F10` | Sirens (VIbrant) |

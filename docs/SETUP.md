@@ -27,6 +27,8 @@ Runs the game on the PC. Everything else needs it.
 
 Start the game once with VODKA alone. If that does not work, mods will not mend it.
 
+**Keep your foreign shaders.** The launcher has a button **Remove foreign shaders** in **PC Setup**. It also takes out shader files that a mod put into `shader-replace`: that is how we lost Realistic Rain on Glass. If you use such a mod, do not press it. A whole shader pack from another VODKA fork is different: the launcher warns that it can turn the world black, and then the button is right.
+
 ## 3. VISE
 
 ### VISE
@@ -41,6 +43,8 @@ Loads HustleCity and half of the other mods. Without it nothing of this works.
 - Not in the pack: on December 29, 2026 Windows Defender took two files of VISE 1.2.0 away as trojans, plugins\vise-vfs.asi and vise_core.dll. Its author calls such alarms false and says that 1.2.1 was changed to cause fewer of them. We do not know whether they are false. Read that page and decide for yourself. If your protection takes a file away, VISE does not work, and its author is the one to ask.
 
 If VISE asks later, at an update, whether it should move the `.asi` files out of `mods`, say **No**: they belong there.
+
+**Many scripts?** VISE only takes as many `.luau` scripts as `max_scripts` under `[luau]` in `vise.ini` allows. With more than that in the folder `scripts` it loads no new ones, and `vise.log` says so. In the source of VISE 1.2.0 the limit is 64 when the file names none, and it can go up to 256; we have not read that of 1.2.1. A `vise.ini` from an older version may still say 32. Close the game before you change it.
 
 ## 4. The pack
 

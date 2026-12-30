@@ -1,12 +1,12 @@
 # Start here
 
-A GTA VI setup on PC: **HustleCity**, a drug empire mod, together with about fifty other mods. This repo has the installer, the guide, who made each mod, which key does what, and what comes next. **New here? [SETUP](SETUP.md).**
+A mod collection for GTA VI on PC: **HustleCity**, a drug empire mod, with 16 other mods in the download and 36 more linked to their authors' pages. This repo has the installer, the guide, who made each mod, which key does what, and what comes next. **New here? [SETUP](SETUP.md).**
 
 ## Find your way
 
 | Page | What is on it |
 |---|---|
-| [Front page](../README.md) | The short overview: the key map, and every mod with its author |
+| [Front page](../README.md) | The short overview: what you need, the download, and every mod in it with its author |
 | [SETUP](SETUP.md) | From nothing to the whole edition, step by step |
 | [CREDITS](CREDITS.md) | Who made what |
 | [HUSTLECITY](HUSTLECITY.md) | Everything the HustleCity mod does, by subject |
@@ -33,7 +33,7 @@ A GTA VI setup on PC: **HustleCity**, a drug empire mod, together with about fif
 
 | Word | Meaning |
 |---|---|
-| **VODKA** | Runs the game on the PC. Everything else needs it |
+| **VODKA** | Runs the game on the PC. Everything else needs it. The one to get is VODKA Continued |
 | **VISE** and **ViceHook** | The two loaders. Each one starts a part of the mods |
 | **Kerosene** | A mod menu, on `F4`. VISE's own menu is on `Home` |
 | **Truekeys** | Keyboard and mouse support, and the key setup |

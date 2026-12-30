@@ -19,7 +19,7 @@ Other words:
 | Mod | Version | Made by | What it does | Good to know | Source of this | May it be shared |
 |---|---|---|---|---|---|---|
 | **VODKA Continued** | 1.1.4 | [ClemEsBot1](https://git.gtahub.st/ClemEsBot1/vodka-continued) and many others, going on from VODKA by skuza, on top of larp | Runs the game on the PC | The original VODKA has shut down. The NVIDIA, AMD and Microsoft files beside it have their own terms | Sure: its own README and LICENSE | Yes, GPL-3.0, with its source. Not the NVIDIA files |
-| **VISE** | 1.2.0 | [letilav0](https://github.com/letilav0/VISE) | Loads our scripts and half of the mods | Menu on Home. **Not in the pack:** Windows Defender called its `plugins\vise-vfs.asi` a trojan on Dec 29, 2026. Whether that is a false alarm is not known | Sure: vise.log, its LICENSE | Its licence says yes (MIT). We link it until that alarm is cleared up |
+| **VISE** | 1.2.1 | [letilav0](https://github.com/letilav0/VISE) | Loads our scripts and half of the mods | Menu on Home. **Not in the pack:** Windows Defender called two files of 1.2.0 trojans on Dec 29, 2026, `plugins\vise-vfs.asi` and `vise_core.dll`. Whether that was a false alarm is not known | Sure: vise.log, its LICENSE | Its licence says yes (MIT). We link it until that alarm is cleared up |
 | **ViceHook** | 0.37.0 | [Ethan Aldrich (0x000NULL)](https://github.com/0x000NULL/vicehook) | Loads the other half of the mods |  | Sure: written in ViceHook.dll | Yes, MIT, keep the licence text |
 | **Truekeys** | 0.6.3, our build (hc1) | [FiveNine](https://github.com/FiveNine/truekeys) | Keyboard and mouse | The key setup is in truekeys.ini. Four small patches by us | Sure: its project page and its LICENSE | Yes, GPL-3.0, with its source |
 | **Kerosene** | 0.15.0-alpha | [ACDevkit and contributors](https://github.com/ACDevkit/Kerosene) | Mod menu, cars, dances, themes | Menu on F4 | Sure: its own licence file, ViceHook.log | Yes, MIT, keep the licence text |
@@ -127,11 +127,10 @@ Other words:
 
 ## Newer versions out there
 
-Seen on Dec 28, VISE on Dec 29. Nothing of these was updated: our changes and settings fit the versions in the lists above.
+Seen on Dec 28. Nothing of these was updated: our changes and settings fit the versions in the lists above.
 
 | Mod | Ours | Newest seen |
 |---|---|---|
-| VISE | 1.2.0 | 1.2.1 |
 | No Honor | 1.1.0 | 1.1.1 |
 | VIbrant | 0.15.7 | 0.15.9 |
 | Fight Club VI | 0.3.2 beta | 0.3.13 beta |

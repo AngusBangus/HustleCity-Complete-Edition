@@ -2,7 +2,7 @@
 
 HustleCity is a drug empire inside GTA VI. It grew out of VICEHUSTLING by sylvester. This is every part of it, by subject.
 
-*Off* means it was switched off on purpose.
+*Off* means it was switched off on purpose. *Not in this edition* means it exists, but was left out of the Complete Edition.
 
 ## Dealing
 
@@ -86,7 +86,7 @@ HustleCity is a drug empire inside GTA VI. It grew out of VICEHUSTLING by sylves
 | **Guns and ammo in the pack** | 5 guns with everything on them, and extra ammo | Numpad 1 |  |
 | **Outfits in the pack** | The outfits in your bag, one click | Numpad 1 |  |
 | **Your people in Messages (0.2)** | Customers, the Plug, gangs, lawyer and crew text you in the game's own app, and you answer there |  |  |
-| **News (0.2)** | Raids, turf wars and hits come out as stories |  |  |
+| **News (0.2)** | Raids, turf wars and hits come out as stories |  | *not in this edition* |
 
 ## You
 
@@ -109,7 +109,7 @@ HustleCity is a drug empire inside GTA VI. It grew out of VICEHUSTLING by sylves
 | What | What it does | Key | |
 |---|---|---|---|
 | **Bug mark** | Marks the log, so the moment can be found later | Numpad * |  |
-| **Test panel** | Test buttons. Comes out before the release | End, Delete for drugs |  |
+| **Test panel** | Test buttons |  | *not in this edition* |
 | **Running and car watch** | Gets your sprint back, and logs why you can't run or drive |  |  |
 
 ## Added since that list

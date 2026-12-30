@@ -15,6 +15,9 @@ def entry(m):
 by = {m['name']: m for m in links}
 vodka, vise, net = by.pop('VODKA Continued'), by.pop('VISE'), by.pop('.NET 10 Desktop Runtime, x64')
 last = by.pop('Leonida Outfitters (Wardrobe Studio)')
+# What the launcher's button takes: its own changelog and texts (1.1.4), and Realistic Rain, which went with it. The script limit: luau_config.hpp and modding-guide.md of VISE 1.2.0.
+shaders = '**Keep your foreign shaders.** The launcher has a button **Remove foreign shaders** in **PC Setup**. It also takes out shader files that a mod put into `shader-replace`: that is how we lost Realistic Rain on Glass. If you use such a mod, do not press it. A whole shader pack from another VODKA fork is different: the launcher warns that it can turn the world black, and then the button is right.'
+scripts = '**Many scripts?** VISE only takes as many `.luau` scripts as `max_scripts` under `[luau]` in `vise.ini` allows. With more than that in the folder `scripts` it loads no new ones, and `vise.log` says so. In the source of VISE 1.2.0 the limit is 64 when the file names none, and it can go up to 256; we have not read that of 1.2.1. A `vise.ini` from an older version may still say 32. Close the game before you change it.'
 p('# Setting it up', '', 'From nothing to the whole edition. Take your time: the first four steps are enough to play.', '',
   '## 1. What you need', '',
   '- GTA VI for PC, build **%s**, your own copy. Nothing of the game is in here' % pack['gameBuild'],
@@ -23,10 +26,10 @@ p('# Setting it up', '', 'From nothing to the whole edition. Take your time: the
   '**Back up your saves first.** They are in `%LOCALAPPDATA%\\larp\\data`.', '',
   '## 2. VODKA Continued', '')
 entry(vodka)
-p('Start the game once with VODKA alone. If that does not work, mods will not mend it.', '',
+p('Start the game once with VODKA alone. If that does not work, mods will not mend it.', '', shaders, '',
   '## 3. VISE', '')
 entry(vise)
-p('If VISE asks later, at an update, whether it should move the `.asi` files out of `mods`, say **No**: they belong there.', '',
+p('If VISE asks later, at an update, whether it should move the `.asi` files out of `mods`, say **No**: they belong there.', '', scripts, '',
   '## 4. The pack', '',
   '1. Put `HustleCity-Complete-Edition.exe` and all `.partN.zip` files from the release into one folder.',
   '2. Close the game and the launcher. Start the `.exe`, check the two folders, **Install**. If VODKA or VISE is missing or not whole, it says so.',
@@ -75,7 +78,7 @@ p('# %s %s' % (pack['edition'], mine['version']), '',
   '2. **VODKA Continued %s** by %s: %s. Start the game with it once.' % (vodka['version'], vodka['author'], vodka['url']),
   '3. **VISE %s** by %s: %s. %s' % (vise['version'], vise['author'], vise['url'], vise['where']),
   '   ' + vise['settings'], '   ' + vise['note'],
-  '4. Close the game and the launcher.', '',
+  '4. Close the game and the launcher.', '', shaders, '', scripts, '',
   '## Two ways to put it in', '',
   '- **With the installer:** `HustleCity-Complete-Edition.exe`, `manifest.json` and every `.partN.zip` into one folder, then start the exe.',
   '- **Without an exe:** the `-files.zip` holds the same files, sorted by the folder they go into. Its README says where to copy them.', '',

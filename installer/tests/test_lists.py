@@ -75,6 +75,9 @@ for m in pack['mods']:
 heist = 'Bank Heist Mod by SIEMIPIER'
 for n in ('../README.md', '../docs/SETUP.md', '../docs/CREDITS.md', 'RELEASE-NOTES.md', 'make_files_zip.py'):
     check(heist in out[n] and 'https://github.com/SIEMIPIER/Bank-Heist-Mod' in out[n], 'the public credit its licence asks for: ' + n)
+front = rd('../README.md')
+for m in pack['mods']: check('| %s | %s | %s |' % (m['version'], m['author'], m['licence']) in front and m['name'] in front and m['url'] in front, 'on the front page with author, version and licence: ' + m['name'])
+check('ClemEsBot1' in front and 'ClemEsBot1' in out['../docs/CREDITS.md'], 'who makes VODKA Continued is named')
 check('sylvester' in notes and 'CC BY-NC 4.0' in notes, 'VICEHUSTLING is named on the release page')
 
 # 2. nothing personal can be named
