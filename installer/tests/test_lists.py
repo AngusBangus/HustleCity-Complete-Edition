@@ -67,7 +67,7 @@ off = re.compile(r'(turn|switch|shut|disable|deactivate|pause)\w*\b[^.\n]{0,40}\
 for n, t in out.items(): check(not off.search(t), 'nobody is told to switch protection off or to make an exception: %s %s' % (n, off.search(t)))
 for t in ('Turn Windows Defender off', 'add an exclusion', 'switch your antivirus off first'): check(bool(off.search(t)), 'that test would see: ' + t)
 
-# 1b2. Sprint Indoors: 20 of 52 scanners flagged 1.0.0 and 21 of 63 flagged 1.1.0, Microsoft among them (VirusTotal, Dec 30, 2026; wording: Angus, yes), so we do not hand it out. It is linked, and the link says why.
+# 1b2. Sprint Indoors: 20 of 52 scanners flagged 1.0.0 and 21 of 63 flagged 1.1.0, Microsoft among them (VirusTotal, Dec 30, 2026; wording: the owner, yes), so we do not hand it out. It is linked, and the link says why.
 s = link.get('Sprint Indoors and Hotel Fast Travel', {'note': '', 'look': [], 'url': '', 'needed': True})
 sprint = [m['id'] for m in pack['mods'] if m['id'] == 'sprintindoors' or 'sprint indoors' in m['name'].lower() or fits(m.get('files', []) + m.get('changed', []) + m.get('ifTheirs', []) + [x['path'] for x in m.get('settings', [])], 'plugins/SprintIndoorsHotelFastTravel.asi')]
 check(not sprint and 'sprintindoors' not in pack.get('snowOnly', []), 'Sprint Indoors is not in the pack, and no mod of the pack asks for its file %s' % sprint)
