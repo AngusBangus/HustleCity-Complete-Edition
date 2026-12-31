@@ -70,6 +70,7 @@ try {
     $b = New-Object CompleteEdition.Builder
     $b.PlanPublic([IO.File]::ReadAllText("$PSScriptRoot\pack.json"), [IO.File]::ReadAllText("$PSScriptRoot\links.json"), $Vodka, $Game, $Originals, $HustleCity, "$PSScriptRoot\ours", $temp, $LeaveOut)
     $b.AddChanges($changes, [string[]]@("$temp\patches", "$PSScriptRoot\patches"))      # made just now, else the one kept in the repo
+    $b.AddGone([IO.File]::ReadAllText("$PSScriptRoot\gone.json"))
     Show-Plan $b
 
     Write-Host 'Looking for names, e-mails and logins'

@@ -88,6 +88,21 @@ for n in ('../README.md', 'RELEASE-NOTES.md', 'RELEASE-NOTES-SNOW.md'): check(al
 for n in ('../docs/SETUP.md', '../docs/SETUP-SNOW.md'): check(all(w in out[n] for w in ('## Playing with a controller\n', '## Changing keys\n', 'Sprint Indoors and Hotel Fast Travel is no longer in the download', 'What virus scanners say')), 'the guide, which is SETUP.txt inside the installer, says it too: ' + n)
 mine_v = next(m for m in pack['mods'] if m['id'] == 'hustlecity')['version']
 for n in ('RELEASE-NOTES.md', 'RELEASE-NOTES-SNOW.md'): check('## New in %s\n' % mine_v in out[n] and 'Nobody has tried it with a controller in the game yet' in out[n], 'the release page says what is new in this version, and what nobody tried: ' + n)
+# 1b4. Real Car Logos is out (Dec 30, 2026): with it, two newer Valoria car packs showed wheels and no body in the owner's game, without it both were whole.
+check(not [l for l in links['links'] if 'logos' in l['name'].lower() and 'district' not in l['name'].lower()] and not any('carswap' in s for l in links['links'] for s in l['look']), 'Real Car Logos is not linked any more')
+check(not [m['id'] for m in pack['mods'] if fits(m.get('files', []) + m.get('changed', []) + m.get('ifTheirs', []), 'mods/carswap.dll')] and 'carswap' not in rd('src/Core.cs') + rd('src/Window.cs') + rd('gone.json'), 'and the installer neither puts its file in nor takes it out')
+gone_rows = [l for l in rd('../docs/MODS.md').split('## Not in the game any more')[1].split('\n') if l.startswith('| Real Car Logos')]
+check(len(gone_rows) == 1 and 'wheels and no body' in gone_rows[0] and 'Real Car Logos' not in rd('../docs/MODS.md').split('## Not in the game any more')[0], 'MODS.md tells it where the mods that went are told, with the reason')
+check('Real Car Logos' in link['Valoria Real Vehicles']['note'], 'the Valoria cars say that they do not go together with it')
+for n in ('../README.md', 'RELEASE-NOTES.md', 'RELEASE-NOTES-SNOW.md', '../docs/SETUP.md', '../docs/SETUP-SNOW.md'):
+    check('**Real Car Logos is no longer in the list:**' in out[n] and 'does not take it out' in out[n], 'Real Car Logos: said where people read it: ' + n)
+    check('downloads nothing' not in out[n].replace('**Get the other mods** shows this list, opens the page and looks whether the mod is there. It downloads nothing.', '') and 'sends nothing' not in out[n], 'nobody is told any more that the installer never goes online: ' + n)
+# 1b5. The updater and the cleanup: what the installer asks the internet, and what it does with a HustleCity that is there, said before anybody runs it.
+for n in ('../docs/SETUP.md', '../docs/SETUP-SNOW.md'):
+    check(all(w in out[n] for w in ('**What it asks the internet.**', 'public list of this project\'s releases', 'Nothing about you, your PC or your game is sent', 'Only after your yes', '`SHA256SUMS.txt` of that release', 'It contacts nothing else')), 'the guide says what the installer asks GitHub, and when: ' + n)
+    check(all(w in out[n] for w in ('**If HustleCity is there already,**', 'Nothing is deleted', 'your progress and your settings stay', 'Files of other mods are not touched', 'quick_draw.luau')), 'the guide says what happens to an older HustleCity: ' + n)
+for n in ('RELEASE-NOTES.md', 'RELEASE-NOTES-SNOW.md'): check('asks GitHub whether a newer version is out' in out[n] and 'only after your yes' in out[n], 'the release page says that the installer asks GitHub: ' + n)
+check('asks GitHub whether a newer version is out' in out['../README.md'], 'and the front page')
 check('Download %s:' % mine_v in out['../README.md'] and out['../README.md'].count('releases/tag/v%s-' % mine_v) == 2, 'the front page links the two downloads of the version in the list')
 
 # 1c. everybody in the pack is named where people see it before they download
@@ -186,6 +201,24 @@ mine = '[foot]\n# a note\nC = SHOULDER\nX = A\nBackslash = CAM\n[car]\n'
 want = [('foot', 'C = LOOK', 'C = SHOULDER'), ('foot', '', 'Backslash = CAM'), ('car', 'G = HORN', '')]
 check(sorted((c['section'], c['was'], c['becomes']) for c in name_changes.draft(theirs, mine)) == sorted(want), 'keys: the draft names what differs')
 check(all(c['why'] == '' for c in name_changes.draft(theirs, mine)), 'keys: every reason still has to be written')
+
+# 4c. the old HustleCity files that the installer moves out of the way: only names of our own, never a file of the pack or of another mod
+gone = json.loads(rd('gone.json'))['gone']
+ours_rx = re.search(r'OursByName\(string path\)\s*\{\s*return System\.Text\.RegularExpressions\.Regex\.IsMatch\(path, "([^"]+)"\)', rd('src/Core.cs')).group(1).replace('\\\\', '\\')
+ours = re.compile(ours_rx)
+check(len(gone) > 30 and gone == sorted(set(gone)), 'old files: %d, each once, in order' % len(gone))
+check(all(ours.match(p) for p in gone), 'old files: every one has a name of HustleCity\'s own %s' % [p for p in gone if not ours.match(p)])
+for p in ['scripts/bhm.luau', 'scripts/lib/bhm_heist.luau', 'scripts/quick_draw.luau', 'scripts/vi_emotes.luau', 'scripts/hcx.luau', 'scripts/HC_trap.luau', 'mods/hc_x.dll', 'plugins/hc_dive.asi', 'scripts/.data/hc_save.json',
+          'scripts/.data/drug_empire.json', 'scripts/hc_config.json', 'scripts/hc_ui/../x.png', 'scripts/lib/sub/hc_x.luau', 'scripts/subwoofer.luau', 'mods/carswap.dll', 'vise.ini', 'scripts/drug_x.luau/y']:
+    check(not ours.match(p), 'old files: cannot name ' + p)
+others = [(m['name'], q) for m in pack['mods'] if m['id'] != 'hustlecity' for q in m.get('files', []) + m.get('changed', []) + m.get('ifTheirs', [])] + [(n['what'], q) for n in pack['notOurs'] for q in n['files']]
+hit = [(p, n) for p in gone for n, q in others if pattern(q).match(p)]
+check(not hit, 'old files: none is a file of another mod in the pack %s' % hit)
+looks = {s.split('/', 1)[1].lower(): l['name'] for l in links['links'] for s in l['look'] if s.startswith('vodka/')}
+check(not [p for p in gone if p.lower() in looks], 'old files: none is the file a linked mod is known by')
+check(not [p for p in gone if fits(pack['never'], p) or any(p.startswith(f) for f in pack['skipFolders'])], 'old files: none is progress or a folder that is never touched')
+check('$b.AddGone(' in rd('build.ps1') and rd('build.ps1').find('$b.AddGone(') > rd('build.ps1').find('$b.PlanPublic('), 'the build reads the list after the plan, so a file the pack carries stops it')
+check(re.match(r'^[0-9]{1,12}$', pack.get('updates', '')) is not None, 'updates: GitHub\'s number of the repo, no name')
 
 # 5. guide, and code nobody can compile here
 check(subprocess.run([sys.executable, '-I', os.path.join(up, 'make_setup.py'), '--check']).returncode == 0, 'the two guides and the two release pages fit the lists')

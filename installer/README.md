@@ -38,7 +38,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File installer\build.ps1 -Vodka <
 
 | File | What it is |
 |---|---|
-| `src/Core.cs` | Install, check, uninstall, changes. Shared with the backup tool |
+| `src/Core.cs` | Install, check, uninstall, changes, and the update check (`Updater`: what it asks GitHub and when). Shared with the backup tool |
+| `gone.json` | Files of older HustleCity versions that the current one no longer has. The installer moves the ones it finds into its backup folder |
 | `src/Build.cs` | Picks, searches for personal things, packs |
 | `src/Window.cs` | The window |
 | `src/SelfTest.cs` | Runs before every build |
@@ -47,5 +48,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -File installer\build.ps1 -Vodka <
 | `make_patch.py` | Makes a patch that holds only our text |
 | `patches/` | The patches as `make_patch.py` made them, for a build without the originals. Make them again when our version changes |
 | `local-backup/` | [A full backup of your own setup](local-backup/README.md), for your own PC |
-| `tests/` | `python3 tests/test_lists.py` and `test_journal.py`, on any system. `selftest.ps1`: the engine, no window. `trial.py <exe> <new folder>`: the built exe in made-up folders, no window |
+| `tests/` | `python3 tests/test_lists.py` and `test_journal.py`, on any system. `selftest.ps1`: the engine, no window. `trial.py <exe> <new folder>`: the built exe in made-up folders, no window. `update_live.ps1`: the updater against the real GitHub, downloads the newest published installer into a temporary folder and compares it, starts nothing |
 | `../.github/workflows/windows.yml` | All of it on a Windows machine of GitHub's at every push, with the window clicked through and pictures of it. A tag `try/<release>` runs the real download of that release there, with a virus scan; `gh workflow run windows.yml -f release=<release>` does it again without a new tag |

@@ -54,4 +54,24 @@ c, t = run('check'); check(c == 1 and 'drug-inv.asi' in t and 'hc_wheel.luau' in
 c, t = run('install'); c, t = run('check'); check(c == 0, 'install again puts it right')
 c, t = run('uninstall', 14); check(c == 0, 'uninstall: good'); after = pic()
 check(after == before, 'uninstall: both folders are what they were before: %s' % [k for k in set(after) ^ set(before)][:6] + str([k for k in before if after.get(k) not in (None, before[k])][:6]))
+# An older HustleCity put in by hand (a release since 0.2.3 carries the list of its old files): cleaned up, nothing else touched, and back with uninstall.
+if m.get('gone'):
+    old = [g for g in m['gone'] if g in ('scripts/drug_trap.luau', 'scripts/drug_phone.luau', 'scripts/lib/hc_m_knife.luau', 'scripts/hc_ui/trap_bg.png')]
+    for g in old: put(V + '/' + g, 'an old file of HustleCity: ' + g)
+    put(V + '/scripts/hc_config.luau', 'local M = { values = C, build = "0.2.0.1" }'); old.append('scripts/hc_config.luau')
+    others = {'scripts/drug_trap_plus.luau': 'another author, a name like ours', 'scripts/quick_draw.luau': 'whose?', 'scripts/.data/drug_empire.json': '{"progress": 1}', 'mods/carswap.dll': 'a mod we no longer list'}
+    for k, v in others.items(): put(V + '/' + k, v)
+    mixed = pic()
+    c, t = run('install', 16); now = pic()
+    check(c == 0 and 'Found: HustleCity 0.2.0.1' in t and 'did not put it there' in t and '%d files of an older HustleCity moved out of the way' % len(old) in t, 'an older HustleCity: found, named, and its %d old files moved away' % len(old))
+    check(len(old) == 5 and not [g for g in old if 'VODKA/' + g in now], 'the old files are out of the VODKA folder')
+    check(all(now.get('VODKA/' + k) == mixed['VODKA/' + k] for k in others), "another mod's files, the progress and Real Car Logos are untouched")
+    kept = pic(skip=()); check(all(any(k.startswith('VODKA/_backups/') and k.endswith('/' + g) and kept[k] == mixed['VODKA/' + g] for k in kept) for g in old), 'the old files are kept in the backup folder')
+    c, t = run('check'); check(c == 0, 'check after the cleanup: good')
+    c, t = run('install'); check(c == 0 and 'Everything is in place already' in t, 'a second install has nothing to do')
+    c, t = run('uninstall', 14); after = pic()
+    check(c == 0 and after == mixed, 'uninstall: the older HustleCity is back as it was: %s' % [k for k in set(after) ^ set(mixed)][:6])
+    c, t = run('check-update')
+    if c == 2 and ('answered 403' in t or 'answered 429' in t): print('  (GitHub did not answer this machine now: %s)' % t.strip()[:120])
+    else: check(c in (0, 1) and 'This is %s.' % m['version'] in t and 'GitHub' in t, 'asks GitHub for a newer version and says what it has (exit %d)' % c)
 print('left:', sorted(os.listdir(V))); print('TRIAL GOOD' if not bad else '%d FAILED: %s' % (len(bad), bad)); sys.exit(1 if bad else 0)

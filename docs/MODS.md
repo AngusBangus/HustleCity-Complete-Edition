@@ -88,7 +88,6 @@ Other words:
 | **Subwoofer++ (MTX)** | 1.5.1 | Azzerrtix | Boxes, bass and rattle in 96 cars, F8 | Changed a lot by us. Our own helper plugin (hc_subwoofer) in place of its own, which Windows Defender flagged. Needs .NET 10 Desktop Runtime | Likely: [LibertyCity](https://libertycity.net/files/gta-6/251014-subwoofer-mtx-subwoofer-for-schafter-s.html) | **Not yet.** We asked on that page, no answer seen on Dec 28 |
 | **Valoria Real Vehicles** | 2.0.0 | [Valoria Mods (BSC)](https://github.com/Biscuitfr/gta6-real-vehicles-pack-valoria). Method: Kagasaki. M4 model: Ricy (@ngon_3d) | BMW M4, Testarossa, GT3 RS and Taycan in place of four game cars | The GT3 RS model is by VTDAT23. The page of the Taycan names Project Cars 3, the page of the Testarossa CSR2 | Sure: its own CREDITS.txt, one for each car | **Only the M4**, CC BY-NC-SA 4.0. The other three say "DO NOT SHARE OR PUBLISH" |
 | **VODKA-CarPacks** | 1.0.0 | comes with Valoria Real Vehicles | Loads the four cars |  | Sure: the loader folder of that pack | Yes, GPL-3.0, with its source |
-| **Vrais Logos (Real Car Logos)** | 1.9 | [robin00795](https://github.com/robin00795/gta6-real-car-logos) | Real badges and names on the cars | Back in since Dec 27. Off for the four Valoria cars | Sure: its project page and [LibertyCity](https://libertycity.net/files/gta-6/250658-real-car-logos-real-brand-badges-and.html) | **No.** No licence, real brands, and parts of GTA V mods by others in it |
 | **Realistic Rain on Glass** | 1.0 | Mixmad | Drops on the glass that move with your speed | Take it out before you update VODKA | Sure: its own readme. There is [a page](https://gta6-mods.fr/en/realistic-rain-on-glass/), closed to machines | Ask first, no licence given |
 | **Tuned Exhaust** | 2.1.1 | KZIOX | Pops, bangs and flames | On the wheel: Mods, Exhaust. Changed by us. Uses parts of Kerosene and Storm Chaser (A Nobody), both MIT | Sure: the header of its file, [LibertyCity](https://libertycity.net/files/gta-6/251323-kziox-tuned-exhaust.html) | **No.** The author: no upload to other sites, changes only with permission |
 | **Flash to Pass** | 6.5 | Nosee (NoseeMods) | High beams move traffic, Mouse 4 |  | Sure: written in its plugin, [LibertyCity](https://libertycity.net/files/gta-6/250649-nosee-flash-to-pass-headlight-flashing.html) | Ask first, no licence given |
@@ -140,7 +139,6 @@ Seen on Dec 28. Nothing of these was updated: our changes and settings fit the v
 | Wear Hat, Mask and Glasses Together | 1.0.0 | 1.3.1 |
 | Subwoofer++ | 1.5.1 | 1.6.3 |
 | Valoria Real Vehicles | 2.0.0 | 2.1.0 |
-| Real Car Logos | 1.9 | 2.2 |
 | Flash to Pass | 6.5 | 6.9 |
 | Garage Lens | 0.5.1 | 0.6.0 |
 | Realistic Trunks | 1.0.0 | 1.0.2 |
@@ -165,6 +163,7 @@ So that nobody tries them again and wonders why they are gone. Where a mod left 
 | No Vacancy | *not known* | A motel stay did not count as sleep |
 | LPD Police Bodycam | *not known* | Not good enough |
 | Exhaust and Backfire | *not known* | Tuned Exhaust took its place |
+| Real Car Logos (Vrais Logos) 1.9 | [robin00795](https://github.com/robin00795/gta6-real-car-logos) | Taken out on Dec 30, 2026. With it installed, two newer car packs of Valoria (the RS 7 in place of the Animus, the 1965 Mustang in place of the Dominator) showed wheels and no body in our game; without it both were whole. Until then it was only switched off for the four older Valoria cars |
 | Volumetric Drift Smoke | [robin00795](https://github.com/robin00795/gta6-volumetric-drift-smoke) | Needs Ray Reconstruction |
 | Gun Locker | shuwarida | Not used any more |
 | GPS Tools | *not known* | Crashed the game |

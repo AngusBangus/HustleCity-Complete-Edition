@@ -66,6 +66,8 @@ namespace CompleteEdition
     public class Manifest
     {
         public string Edition = "", Version = "", Built = "", GameBuild = "", GameExe = "";
+        public string Updates = "";                              // GitHub's number of the repo whose releases are asked for a newer version; "" = never asks
+        public List<string> Gone = new List<string>();           // files of older HustleCity versions that this one no longer has, in the VODKA folder
         public long GameExeTimestamp;
         public bool Local;       // made by the backup tool, for this one PC
         public List<string> Closed = new List<string>();
@@ -108,6 +110,8 @@ namespace CompleteEdition
             GameExe = Str(d, "gameExe");
             GameExeTimestamp = Convert.ToInt64(d["gameExeTimestamp"]);
             foreach (object o in Many(d, "closed")) Closed.Add((string)o);
+            Updates = Str(d, "updates");
+            if (Updates.Length > 0 && !System.Text.RegularExpressions.Regex.IsMatch(Updates, "^[0-9]{1,12}$")) throw new InvalidDataException("Not GitHub's number of a repo: " + Updates);
         }
 
         public static LinkItem ReadLink(Dictionary<string, object> p)
@@ -198,7 +202,28 @@ namespace CompleteEdition
             }
             foreach (object o in Many(d, "links")) m.Links.Add(ReadLink((Dictionary<string, object>)o));
             foreach (object o in Many(d, "changes")) m.Changes.Add(ReadChange((Dictionary<string, object>)o));
+            m.AddGone(Many(d, "gone"));
             return m;
+        }
+
+        // Only names that are ours can be cleaned away: the list is checked again where it is read, so a wrong list cannot reach another mod's file.
+        public static bool OursByName(string path)
+        {
+            return System.Text.RegularExpressions.Regex.IsMatch(path, "^scripts/((lib/)?(hc|drug)_[a-z0-9_]+\\.(luau|png|wav)|(hc_ui|hc_pack|hc_speedo|drug_sounds)/[a-z0-9_]+\\.(png|wav))$");
+        }
+
+        public void AddGone(List<object> paths)
+        {
+            Dictionary<string, bool> have = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+            foreach (FileItem f in Files) if (f.Root == "vodka") have[f.Path] = true;
+            foreach (object o in paths)
+            {
+                string p = (string)o;
+                CheckPath("vodka", p, Local);
+                if (!OursByName(p)) throw new InvalidDataException("Not a name of HustleCity's own, so it cannot be on the list of old files: " + p);
+                if (have.ContainsKey(p)) throw new InvalidDataException("On the list of old files, but this pack has it: " + p);
+                if (!Gone.Contains(p)) Gone.Add(p);
+            }
         }
 
         // A second lock beside the lists: in the public pack saves, progress and game archives cannot even be named.
@@ -258,7 +283,7 @@ namespace CompleteEdition
             b.Append("{\n\"edition\":" + js.Serialize(m.Edition) + ",\"version\":" + js.Serialize(m.Version) + ",\"built\":" + js.Serialize(m.Built));
             b.Append(",\"local\":" + (m.Local ? "true" : "false"));
             b.Append(",\n\"gameBuild\":" + js.Serialize(m.GameBuild) + ",\"gameExe\":" + js.Serialize(m.GameExe) + ",\"gameExeTimestamp\":" + m.GameExeTimestamp);
-            b.Append(",\n\"closed\":" + js.Serialize(m.Closed) + ",\n\"parts\":" + js.Serialize(parts));
+            b.Append(",\n\"closed\":" + js.Serialize(m.Closed) + ",\"updates\":" + js.Serialize(m.Updates) + ",\n\"gone\":" + js.Serialize(m.Gone) + ",\n\"parts\":" + js.Serialize(parts));
             b.Append(",\n\"links\":" + js.Serialize(links) + ",\n\"changes\":" + js.Serialize(changes) + ",\n\"files\":[");
             for (int i = 0; i < m.Files.Count; i++)
             {
@@ -838,7 +863,8 @@ namespace CompleteEdition
                 todo.Add(f);
                 bytes += f.Size;
             }
-            if (todo.Count == 0) { Log("Everything is in place already."); return 0; }
+            List<string> gone = Leftovers();
+            if (todo.Count == 0 && gone.Count == 0) { Log("Everything is in place already."); return 0; }
             CheckLengths(todo);
             long need = bytes + (200L << 20);
             Dictionary<string, long> others = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
@@ -859,8 +885,38 @@ namespace CompleteEdition
             string stage = Path.Combine(run, "new");
             try { Unpack(todo, stage, bytes); }
             catch { Directory.Delete(run, true); throw; }
-            PutAll(todo, run, stage);
-            return todo.Count;
+            PutAll(todo, run, stage, gone);
+            return todo.Count + gone.Count;
+        }
+
+        // Files of an older HustleCity that this version no longer has. Left beside the new ones, the game loads both and the phone apps stop opening.
+        // Only the exact paths of the list, only names of our own, and never a file this pack puts in.
+        public List<string> Leftovers()
+        {
+            List<string> found = new List<string>();
+            foreach (string p in m.Gone)
+                if (Manifest.OursByName(p) && File.Exists(Target("vodka", p))) found.Add(p);
+            return found;
+        }
+
+        // What stands in the VODKA folder before an install, in words for the player. "" = no HustleCity there.
+        public string Found()
+        {
+            string config = Target("vodka", "scripts/lib/hc_config.luau"), old = Target("vodka", "scripts/hc_config.luau");
+            string build = "";
+            foreach (string f in new string[] { config, old })
+                if (build.Length == 0 && File.Exists(f))
+                {
+                    System.Text.RegularExpressions.Match x = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(f), "build\\s*=\\s*\"([0-9][0-9A-Za-z.\\-]*)\"");
+                    if (x.Success) build = x.Groups[1].Value;
+                }
+            int left = Leftovers().Count;
+            bool there = build.Length > 0 || left > 0 || File.Exists(Target("vodka", "scripts/hc_app.luau")) || File.Exists(Target("vodka", "scripts/hc_wheel.luau"));
+            if (!there) return "";
+            bool byUs = Runs().Count > 0;
+            string text = "HustleCity" + (build.Length > 0 ? " " + build : "") + " is in this VODKA folder already" + (byUs ? "." : ", and this installer did not put it there.");
+            if (left > 0) text += " " + left + " of its files are from an older version and this one no longer has them. Left in place they stop the phone apps from opening, so they are moved to " + Own + " in your VODKA folder (nothing is deleted, and Uninstall puts them back).";
+            return text + " Your progress and your own settings stay.";
         }
 
         // Our own small changes to mods that came from their authors. A file that is not the known version stays as it is.
@@ -904,7 +960,7 @@ namespace CompleteEdition
             if (todo.Count == 0) { Directory.Delete(run, true); return 0; }
             try { CheckLengths(todo); }
             catch { Directory.Delete(run, true); throw; }
-            PutAll(todo, run, stage);
+            PutAll(todo, run, stage, new List<string>());
             return todo.Count;
         }
 
@@ -926,17 +982,25 @@ namespace CompleteEdition
             return run;
         }
 
-        void PutAll(List<FileItem> todo, string run, string stage)
+        void PutAll(List<FileItem> todo, string run, string stage, List<string> gone)
         {
             string journal = Path.Combine(run, "journal.txt");
             try
             {
-                bool[] had = WriteJournal(todo, journal);
+                bool[] had = WriteJournal(todo, journal, gone);
                 for (int i = 0; i < todo.Count; i++)
                 {
                     if (i % 20 == 0) Progress(75 + i * 25 / todo.Count, "Putting in " + todo[i].Path);
                     PutIn(todo[i], had[i], run, stage);
                 }
+                foreach (string p in gone)
+                {
+                    string t = Target("vodka", p);
+                    Step("gone");
+                    File.SetAttributes(t, FileAttributes.Normal);
+                    Files.Move(t, BackupOf(run, "vodka", p));
+                }
+                if (gone.Count > 0) Log(gone.Count + " files of an older HustleCity moved out of the way, to " + Path.Combine(run, "before"));
                 using (StreamWriter j = new StreamWriter(new FileStream(journal, FileMode.Append, FileAccess.Write), new UTF8Encoding(false)))
                     j.WriteLine("DONE\t\t\t");
             }
@@ -989,7 +1053,7 @@ namespace CompleteEdition
         }
 
         // The whole journal is on the disk before the first file moves, so a power cut can always be undone.
-        bool[] WriteJournal(List<FileItem> todo, string journal)
+        bool[] WriteJournal(List<FileItem> todo, string journal, List<string> gone)
         {
             bool[] had = new bool[todo.Count];
             Dictionary<string, bool> planned = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
@@ -1016,6 +1080,7 @@ namespace CompleteEdition
                     bool kept = Kept(f, had[i]) != null;
                     j.WriteLine((kept ? "KEPT" : had[i] ? "OLD" : "NEW") + "\t" + f.Root + "\t" + f.Path + "\t" + f.Sha + (kept ? "\t" + f.KeepAs : f.Progress ? "\tP" : ""));
                 }
+                foreach (string p in gone) j.WriteLine("GONE\tvodka\t" + p + "\t" + Files.Sha(Target("vodka", p)));
                 j.Flush();
                 s.Flush(true);
             }
@@ -1146,6 +1211,14 @@ namespace CompleteEdition
             Step("undo");
             if (File.Exists(t + Files.Half)) File.Delete(t + Files.Half);
             string b = c[0] == "KEPT" ? Target(c[1], c[4]) : BackupOf(run, c[1], c[2]);
+            if (c[0] == "GONE")
+            {
+                // an old file that was moved out of the way: it goes back where it was, unless something stands there now
+                if (!File.Exists(b)) return false;
+                if (File.Exists(t)) { Log("Something new stands at " + c[2] + ", so the old one stays in " + b); return false; }
+                Files.Move(b, t);
+                return true;
+            }
             if (c[0] == "OLD" && !File.Exists(b)) return false;     // had not moved yet, or is back already
             if (c[0] == "KEPT" && !File.Exists(b))
             {
@@ -1190,6 +1263,226 @@ namespace CompleteEdition
             }
             Progress(100, "Done");
             return r;
+        }
+    }
+
+    public class Release
+    {
+        public string Tag = "", Version = "", Page = "";
+        public Dictionary<string, string> Assets = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);   // file name -> where it is downloaded
+    }
+
+    // How the updater reaches the net. The self test puts made-up answers here, so every rule below is tested without a connection.
+    public interface INet
+    {
+        string Text(string url);                 // a small text
+        void File(string url, string file);      // a download, written to this new file
+    }
+
+    // The update check. It asks GitHub's public list of this repo's releases and nothing else, sends nothing about the player or the PC,
+    // and downloads only after a yes. What it downloads is compared with the release's SHA256SUMS.txt before it is started.
+    public static class Updater
+    {
+        public const string Api = "https://api.github.com/repositories/";
+
+        // "0.2.3-no-snow" -> "no-snow". A version without a kind never updates: we would not know which one to offer.
+        public static string Kind(string version)
+        {
+            if (version.EndsWith("-no-snow", StringComparison.Ordinal)) return "no-snow";
+            if (version.EndsWith("-snow", StringComparison.Ordinal)) return "snow";
+            return "";
+        }
+
+        public static string Number(string version)
+        {
+            string k = Kind(version);
+            return k.Length > 0 ? version.Substring(0, version.Length - k.Length - 1) : version;
+        }
+
+        // Numbers between dots, compared as numbers: 0.2.10 is newer than 0.2.9, 0.2.1.1 newer than 0.2.1. Not a number: an InvalidDataException.
+        public static int Compare(string a, string b)
+        {
+            string[] x = a.Split('.'), y = b.Split('.');
+            for (int i = 0; i < Math.Max(x.Length, y.Length); i++)
+            {
+                long p = i < x.Length ? Part(x[i], a) : 0, q = i < y.Length ? Part(y[i], b) : 0;
+                if (p != q) return p < q ? -1 : 1;
+            }
+            return 0;
+        }
+
+        static long Part(string s, string whole)
+        {
+            if (!Regex.IsMatch(s, "^[0-9]{1,9}$")) throw new InvalidDataException("Not a version number: " + whole);
+            return long.Parse(s);
+        }
+
+        // Only github.com and GitHub's own download hosts, only https. A redirect anywhere else is refused.
+        public static bool Allowed(string url)
+        {
+            Uri u;
+            if (!Uri.TryCreate(url, UriKind.Absolute, out u) || u.Scheme != "https" || u.UserInfo.Length > 0 || !u.IsDefaultPort) return false;
+            string h = u.Host.ToLowerInvariant();
+            return h == "github.com" || h == "api.github.com" || h.EndsWith(".githubusercontent.com", StringComparison.Ordinal);
+        }
+
+        // The newest published release of this kind in GitHub's answer. Drafts, pre-releases and tags of another form are not looked at.
+        public static Release Newest(string json, string repo, string kind)
+        {
+            JavaScriptSerializer js = new JavaScriptSerializer();
+            js.MaxJsonLength = 1 << 26;
+            object[] all = js.DeserializeObject(json) as object[];
+            if (all == null) throw new InvalidDataException("GitHub's answer is not a list of releases.");
+            Release best = null;
+            foreach (object o in all)
+            {
+                Dictionary<string, object> d = o as Dictionary<string, object>;
+                if (d == null || Flag(d, "draft") || Flag(d, "prerelease")) continue;
+                string tag = d.ContainsKey("tag_name") ? d["tag_name"] as string : null;
+                if (tag == null) continue;
+                Match x = Regex.Match(tag, "^v([0-9]{1,9}(\\.[0-9]{1,9}){1,4})-(no-snow|snow)$");
+                if (!x.Success || x.Groups[3].Value != kind) continue;
+                if (best != null && Compare(x.Groups[1].Value, best.Version) <= 0) continue;
+                Release r = new Release();
+                r.Tag = tag;
+                r.Version = x.Groups[1].Value;
+                string page = d.ContainsKey("html_url") ? d["html_url"] as string : null;
+                if (page != null && page.StartsWith("https://github.com/", StringComparison.Ordinal) && Allowed(page)) r.Page = page;      // only shown to the player, never opened by us
+                // the addresses are built here from the repo's number and the file's number: nothing in GitHub's answer can point the download elsewhere
+                object[] assets = d.ContainsKey("assets") ? d["assets"] as object[] : null;
+                if (assets != null)
+                    foreach (object a in assets)
+                    {
+                        Dictionary<string, object> ad = a as Dictionary<string, object>;
+                        string name = ad != null && ad.ContainsKey("name") ? ad["name"] as string : null;
+                        string id = ad != null && ad.ContainsKey("id") && (ad["id"] is int || ad["id"] is long) ? Convert.ToInt64(ad["id"]).ToString() : "";
+                        if (name != null && Regex.IsMatch(id, "^[0-9]{1,18}$") && Regex.IsMatch(name, "^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$")) r.Assets[name] = Api + repo + "/releases/assets/" + id;
+                    }
+                best = r;
+            }
+            return best;
+        }
+
+        static bool Flag(Dictionary<string, object> d, string key) { return d.ContainsKey(key) && d[key] is bool && (bool)d[key]; }
+
+        // null = nothing newer. Throws when GitHub cannot be reached or answers something else: the caller says so in plain words and goes on.
+        public static Release Newer(Manifest m, INet net)
+        {
+            string kind = Kind(m.Version);
+            if (m.Updates.Length == 0 || kind.Length == 0) return null;
+            Release r = Newest(net.Text(Api + m.Updates + "/releases?per_page=30"), m.Updates, kind);
+            return r != null && Compare(r.Version, Number(m.Version)) > 0 ? r : null;
+        }
+
+        // Downloads the new installer and its parts into a new folder and compares every file with the release's SHA256SUMS.txt.
+        // Returns the new exe. One file wrong: everything downloaded is taken away again and nothing is started.
+        public static string Download(Release r, string kind, string into, INet net, Action<int, string> progress)
+        {
+            if (!r.Assets.ContainsKey("SHA256SUMS.txt")) throw new InvalidDataException("The release " + r.Tag + " has no SHA256SUMS.txt, so its files cannot be checked. Nothing was downloaded.");
+            Dictionary<string, string> sums = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string line in net.Text(r.Assets["SHA256SUMS.txt"]).Split('\n'))
+            {
+                Match x = Regex.Match(line.Trim(), "^([0-9a-fA-F]{64})\\s+\\*?(\\S+)$");
+                if (x.Success) sums[x.Groups[2].Value] = x.Groups[1].Value.ToLowerInvariant();
+            }
+            string exe = "HustleCity-Complete-Edition-" + kind + ".exe";
+            List<string> want = new List<string>();
+            want.Add(exe);
+            foreach (string name in r.Assets.Keys)
+                if (Regex.IsMatch(name, "^HustleCity-Complete-Edition-" + kind + "\\.part[0-9]{1,2}\\.zip$", RegexOptions.IgnoreCase)) want.Add(name);
+            if (want.Count < 2) throw new InvalidDataException("The release " + r.Tag + " has no part file beside the installer. Nothing was downloaded.");
+            foreach (string name in want)
+                if (!r.Assets.ContainsKey(name) || !sums.ContainsKey(name)) throw new InvalidDataException(name + " is not in the release " + r.Tag + " or not in its SHA256SUMS.txt. Nothing was downloaded.");
+            if (Directory.Exists(into) && Directory.GetFileSystemEntries(into).Length > 0) throw new IOException("There is a folder with this name already: " + into + ". Move it away or start the installer that is in it.");
+            Directory.CreateDirectory(into);
+            try
+            {
+                for (int i = 0; i < want.Count; i++)
+                {
+                    string file = Path.Combine(into, want[i]);
+                    if (progress != null) progress(i * 100 / want.Count, "Downloading " + want[i]);
+                    net.File(r.Assets[want[i]], file);
+                    if (progress != null) progress((i + 1) * 100 / want.Count, "Checking " + want[i]);
+                    if (Files.Sha(file) != sums[want[i]]) throw new InvalidDataException(want[i] + " is not the file that SHA256SUMS.txt of " + r.Tag + " names. It was not started and is deleted again.");
+                }
+            }
+            catch
+            {
+                foreach (string name in want)
+                    if (System.IO.File.Exists(Path.Combine(into, name))) System.IO.File.Delete(Path.Combine(into, name));
+                if (Directory.GetFileSystemEntries(into).Length == 0) Directory.Delete(into);
+                throw;
+            }
+            return Path.Combine(into, exe);
+        }
+    }
+
+    // The real net: plain HTTPS requests with Windows' own classes. Every address, and every redirect, must pass Updater.Allowed.
+    public class GitHubNet : INet
+    {
+        System.Net.HttpWebResponse Open(string url)
+        {
+            System.Net.ServicePointManager.SecurityProtocol |= (System.Net.SecurityProtocolType)3072;      // TLS 1.2, which .NET 4 does not switch on by itself
+            for (int hop = 0; hop < 6; hop++)
+            {
+                if (!Updater.Allowed(url)) throw new IOException("Not an address of GitHub, so it is not opened: " + url);
+                System.Net.HttpWebRequest q = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(url);
+                q.Method = "GET";
+                q.AllowAutoRedirect = false;
+                q.UserAgent = "HustleCity-Complete-Edition-installer";
+                q.Accept = url.IndexOf("/releases/assets/", StringComparison.Ordinal) > 0 ? "application/octet-stream" : url.StartsWith(Updater.Api, StringComparison.Ordinal) ? "application/vnd.github+json" : "*/*";
+                q.Timeout = 15000;
+                q.ReadWriteTimeout = 30000;
+                System.Net.HttpWebResponse a;
+                try { a = (System.Net.HttpWebResponse)q.GetResponse(); }
+                catch (System.Net.WebException e)
+                {
+                    System.Net.HttpWebResponse bad = e.Response as System.Net.HttpWebResponse;
+                    string told = bad != null ? "GitHub answered " + (int)bad.StatusCode + "." : "GitHub could not be reached (" + e.Status + ").";
+                    if (bad != null) bad.Close();
+                    throw new IOException(told);
+                }
+                int code = (int)a.StatusCode;
+                if (code == 200) return a;
+                string next = a.Headers["Location"];
+                a.Close();
+                if ((code == 301 || code == 302 || code == 303 || code == 307 || code == 308) && !string.IsNullOrEmpty(next)) { url = new Uri(new Uri(url), next).AbsoluteUri; continue; }
+                throw new IOException("GitHub answered " + code + ".");
+            }
+            throw new IOException("Too many redirects.");
+        }
+
+        public string Text(string url)
+        {
+            using (System.Net.HttpWebResponse a = Open(url))
+            using (Stream s = a.GetResponseStream())
+            using (MemoryStream to = new MemoryStream())
+            {
+                byte[] buffer = new byte[65536];
+                int n;
+                while ((n = s.Read(buffer, 0, buffer.Length)) > 0)
+                {
+                    to.Write(buffer, 0, n);
+                    if (to.Length > (8 << 20)) throw new IOException("GitHub's answer is too long.");
+                }
+                return new UTF8Encoding(false).GetString(to.ToArray());
+            }
+        }
+
+        public void File(string url, string file)
+        {
+            using (System.Net.HttpWebResponse a = Open(url))
+            using (Stream s = a.GetResponseStream())
+            using (FileStream to = new FileStream(file, FileMode.CreateNew, FileAccess.Write))
+            {
+                byte[] buffer = new byte[1 << 20];
+                int n;
+                while ((n = s.Read(buffer, 0, buffer.Length)) > 0)
+                {
+                    to.Write(buffer, 0, n);
+                    if (to.Length > (4L << 30)) throw new IOException("The download is larger than any file of ours.");
+                }
+            }
         }
     }
 }

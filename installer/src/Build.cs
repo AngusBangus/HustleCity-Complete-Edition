@@ -379,6 +379,12 @@ namespace CompleteEdition
         }
 
         // What we change in mods that are only linked. A patch file that is not there is left out, and said.
+        // The files of older HustleCity versions that the installer moves out of the way (gone.json). After the plan, so that a path the pack carries stops the build.
+        public void AddGone(string goneJson)
+        {
+            M.AddGone(Manifest.Many(Manifest.Json(goneJson), "gone"));
+        }
+
         public void AddChanges(string changesJson, string[] patchFolders)
         {
             foreach (object o in Manifest.Many(Manifest.Json(changesJson), "changes"))

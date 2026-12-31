@@ -1,21 +1,21 @@
-# HustleCity Complete Edition 0.2.2: NO SNOW
+# HustleCity Complete Edition 0.2.3: NO SNOW
 
 **This is the version WITHOUT snow.** The same edition with snow has `snow` in its file names instead of `no-snow`. The snow is one mod, [Valoria Weather, Noel](https://github.com/Biscuitfr/Valoria-Weather) by BSC (Valoria), from Dynamic Weather and Seasons by lagman (kGierek). If you want it later, get it from its author's page, or take the snow version. Everything else is the same. To change from one version to the other, press **Uninstall** with the one you have, then install the other.
 
-## New in 0.2.2
+## New in 0.2.3
 
-- A thrown cup or bottle no longer counts as a gun shot.
-- A rival who starts out of your sight keeps coming, and you do not lose him just by standing behind a wall.
-- Your files open in a car no longer stop you driving.
-- Selling to a customer who sits in your car leaves the car drivable while you hold the key.
-- BuckMe: the account takes up to 2 billion dollars.
-- The bank: no card can be taken through glass or a wall, and the first stack in a new loot bag is counted in that bag.
-- Shop lists, as in the bank mod's shop: the row that is lit is the one you buy, with W and S and with a stick too. This one comes with **Add our small changes**.
-- Controller: the wheel opens with RB held and D-pad down, and the D-pad, A and B work in the pack and your files. Nobody has tried it with a controller in the game yet.
+- **Dealing at night draws much less heat.** From 8 in the evening to 7 in the morning a sale, a sample and your corners selling give less heat and are called in less often.
+- **Gang blocks by day.** On a block of the turf map a sale or a sample of your own draws less heat than elsewhere. Everywhere else the day is as hard as before.
+- **The installer finds a HustleCity that is there already and cleans it up.** Files of older HustleCity versions that this one no longer has stopped the phone apps from opening when they were left beside the new ones. The installer names them, asks, and moves them into its backup folder. Nothing is deleted, **Uninstall** puts them back, and your progress and settings stay. If TRAP or another phone app stopped opening after you installed 0.2.2 over an older HustleCity, install this one over it.
+- **The installer can update itself.** When it starts, it asks GitHub whether a newer version is out, and downloads it only after your yes. **Check for updates** asks again.
+- **Real Car Logos is no longer part of the collection.** See below.
+- The controller support is that of 0.2.2. Nobody has tried it with a controller in the game yet.
 
 **Sprint Indoors and Hotel Fast Travel is no longer in the download:** 20 of 52 virus scanners flag version 1.0.0 and 21 of 63 flag 1.1.0, Microsoft among them. We do not know whether they are right. It is linked instead.
 
-**What virus scanners say.** On December 30, 2026 we looked up every program file of the mods in the download of 0.2.1.1 on VirusTotal. Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false. In 0.2.2 one of those files is new, HustleCity's own `drug-inv.asi`, and has not been looked up; the others are the same files, byte for byte. The installer's own `.exe` is new with every build and was not looked up. Leave your protection on; if it names a file, stop and tell us.
+**Real Car Logos is no longer in the list:** with it installed, two newer car packs of Valoria (the RS 7 and the 1965 Mustang) showed wheels and no body in our game, and without it both were whole. The installer never put it in and does not take it out. If you have it and want those cars, take it out the way its own page says.
+
+**What virus scanners say.** On December 30, 2026 we looked up every program file of the mods in the download of 0.2.1.1 on VirusTotal. Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false. Since 0.2.2 one of those files is new, HustleCity's own `drug-inv.asi`, and has not been looked up; the others are the same files, byte for byte, in 0.2.3 too. The installer's own `.exe` is new with every build and was not looked up. Leave your protection on; if it names a file, stop and tell us.
 
 For GTA VI on PC, build 1.0.2.1, with your own copy of the game. Single player only, free. Nothing of the game is in here, and nobody's saves.
 
@@ -43,7 +43,9 @@ A fresh start in one go: HustleCity and the mods whose authors allow passing the
 
 ## What it changes, and how to go back
 
-- It puts files into your VODKA folder and into the game folder. It changes nothing else in Windows, downloads nothing and sends nothing.
+- It puts files into your VODKA folder and into the game folder, and changes nothing else in Windows.
+- When it starts, it asks GitHub whether a newer version is out. Nothing about you or your PC is sent, and a newer version is downloaded only after your yes. `SETUP.txt` says exactly what it asks.
+- A HustleCity that is there already is updated: its old files go into the backup folder, your progress and settings stay.
 - It keeps every file it replaces. One file of the game itself is swapped, the one Truekeys needs; the game's own stays beside it under another name.
 - **Uninstall** in the same window puts everything back.
 - The exe is not signed, so Windows may warn about it. Compare your download with `SHA256SUMS.txt`. Leave your protection on; if it names a file, stop and tell us.
@@ -69,7 +71,7 @@ Truekeys sets the keys of this edition. It lets a controller through only while 
 
 **The installer afterwards:** **Verify** names that one file as changed. **Install** puts Truekeys back. **Uninstall** works as before.
 
-HustleCity itself works with a controller only in part: the controller map in `docs/KEYS.md` shows what. New in 0.2.2: the wheel opens with RB held and D-pad down, and the D-pad, A and B work in the pack and your files. We are working on the rest. Nobody here has tried this with a controller in the game yet: it is read from our own code, and from Truekeys' source and its README.
+HustleCity itself works with a controller only in part: the controller map in `docs/KEYS.md` shows what. Since 0.2.2 the wheel opens with RB held and D-pad down, and the D-pad, A and B work in the pack and your files. We are working on the rest. Nobody here has tried this with a controller in the game yet: it is read from our own code, and from Truekeys' source and its README.
 
 ## Changing keys
 
@@ -87,7 +89,7 @@ Every key is set in a text file that you can open with Notepad. Keep a copy of a
 | [ViceHook](https://github.com/0x000NULL/vicehook) | 0.37.0 | Ethan Aldrich (0x000NULL) | MIT |
 | [Truekeys](https://github.com/FiveNine/truekeys) | 0.6.3+hc1 | FiveNine | GPL-3.0 |
 | [Kerosene](https://github.com/ACDevkit/Kerosene) | 0.15.0-alpha | ACDevkit and contributors | MIT |
-| HustleCity | 0.2.2 | built on VICEHUSTLING by sylvester; CREDITS.txt names everybody | CC-BY-NC-4.0; the traffic stops in it GPL-3.0 |
+| HustleCity | 0.2.3 | built on VICEHUSTLING by sylvester; CREDITS.txt names everybody | CC-BY-NC-4.0; the traffic stops in it GPL-3.0 |
 | [Outfit-Bag, the bags and charms](https://github.com/1FalseMemory/Outfit-Bag) | 2.0.0 | 1FalseMemory | MIT |
 | [Fire Rate Fix](https://github.com/kGierek/fire-rate-fix) | 1.0.0 | kGierek (lagman) | GPL-3.0 |
 | [Slide](https://github.com/undefined20m/slide-mod-vi) | 0.36.0 | undefined20m | MIT |
@@ -104,6 +106,6 @@ Every key is set in a text file that you can open with Notepad. Keep a copy of a
 
 HustleCity is built on **VICEHUSTLING by sylvester** (CC BY-NC 4.0) and has been changed a great deal: never sell it. Everybody else whose work is in it: `licenses\HustleCity\CREDITS.txt`. Each mod's licence is in the folder `licenses`, the source of the GPL mods in the sources zip, and the files we changed are named in `SETUP.txt`.
 
-About 36 more mods come from their authors' own pages, because they may not be passed on or we could not find out. The installer lists them under **Get the other mods**. All of those are optional.
+About 35 more mods come from their authors' own pages, because they may not be passed on or we could not find out. The installer lists them under **Get the other mods**. All of those are optional.
 
 Fan-made. Not made or endorsed by Rockstar Games or Take-Two Interactive.

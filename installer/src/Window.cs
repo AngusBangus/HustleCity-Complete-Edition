@@ -38,7 +38,7 @@ namespace CompleteEdition
             for (int i = 0; i < args.Length; i++)
             {
                 string a = args[i].ToLowerInvariant();
-                if (a == "/install" || a == "/changes" || a == "/check" || a == "/uninstall") what = a;
+                if (a == "/install" || a == "/changes" || a == "/check" || a == "/uninstall" || a == "/check-update") what = a;
                 else if (i + 1 < args.Length) o[a] = args[++i];
             }
             if (what != null) return Quiet(what, o);
@@ -55,10 +55,19 @@ namespace CompleteEdition
             int code = 0;
             try
             {
+                if (what == "/check-update")
+                {
+                    // asks GitHub and says what it has; downloads nothing. 0: nothing newer, 1: a newer one is out, 2: could not ask
+                    Manifest mine = Manifest.Read(Resource("manifest.json"));
+                    Release r = Updater.Newer(mine, new GitHubNet());
+                    log.AppendLine("This is " + mine.Version + ". " + (r == null ? "GitHub has nothing newer." : "On GitHub: " + r.Tag + ", " + r.Page));
+                    if (o.ContainsKey("/log")) File.WriteAllText(o["/log"], log.ToString());
+                    return r == null ? 0 : 1;
+                }
                 Setup s = new Setup(Manifest.Read(Resource("manifest.json")), AppDomain.CurrentDomain.BaseDirectory, o["/vodka"], o["/game"]);
                 s.Log = delegate(string t) { log.AppendLine(t); };
                 s.OverNewer = o.ContainsKey("/older-over-newer") && o["/older-over-newer"] == "yes";
-                if (what == "/install") { foreach (string n in s.Notes()) log.AppendLine("Note: " + n); s.WithProgress = o.ContainsKey("/progress") && o["/progress"] == "yes"; log.AppendLine("Put in: " + s.Install()); }
+                if (what == "/install") { foreach (string n in s.Notes()) log.AppendLine("Note: " + n); if (s.Problems().Count == 0 && s.Found().Length > 0) log.AppendLine("Found: " + s.Found()); s.WithProgress = o.ContainsKey("/progress") && o["/progress"] == "yes"; log.AppendLine("Put in: " + s.Install()); }
                 if (what == "/changes") log.AppendLine("Changed: " + s.AddChanges());
                 if (what == "/uninstall") log.AppendLine("Taken out: " + s.Uninstall());
                 if (what == "/check") { CheckResult r = s.Check(); log.Append(Tell(r)); foreach (string n in s.Needs()) log.AppendLine("Note: " + n); if (r.Missing.Count + r.Changed.Count > 0 || !s.Playable()) code = 1; }
@@ -360,6 +369,10 @@ namespace CompleteEdition
         readonly FlatButton install = new FlatButton(), check = new FlatButton(), repair = new FlatButton(), remove = new FlatButton();
         readonly FlatButton steps = new FlatButton(), links = new FlatButton(), changes = new FlatButton();
         readonly FlatButton play = new FlatButton(), finish = new FlatButton(), more = new FlatButton();
+        readonly FlatButton update = new FlatButton();
+        readonly BackgroundWorker net = new BackgroundWorker();     // the update check and the download, beside the window
+        string netDoing;         // "check", "download" or null
+        bool netAsked;           // the player clicked Check for updates: then the answer is always said
         readonly FlatButton yes = new FlatButton(), no = new FlatButton(), cancel = new FlatButton();
         readonly CheckBox progress = new CheckBox();
         bool overNewer;      // only the question below sets it, for one run
@@ -456,6 +469,7 @@ namespace CompleteEdition
                 Put(links, "Get the other mods", x - 12, y, 0, 32, false, true, actions);
                 Put(changes, "Add our small changes", links.Right + 4, y, 0, 32, false, true, actions);
                 Put(steps, "Setup guide", changes.Right + 4, y, 0, 32, false, true, actions);
+                if (CanUpdate) Put(update, "Check for updates", steps.Right + 4, y, 0, 32, false, true, actions);
                 y += 32;
             }
             y += 14;
@@ -493,6 +507,16 @@ namespace CompleteEdition
             play.Click += delegate { Play(); };
             finish.Click += delegate { Close(); };
             more.Click += delegate { Mode(actions); Overview(); Status(); };
+            update.Click += delegate { CheckUpdate(true); };
+            net.WorkerReportsProgress = true;
+            net.DoWork += NetWork;
+            net.ProgressChanged += delegate(object s, ProgressChangedEventArgs e)
+            {
+                bar.Value = Math.Max(0, Math.Min(100, e.ProgressPercentage));
+                percent.Text = bar.Value + "%";
+                now.Text = (string)e.UserState;
+            };
+            net.RunWorkerCompleted += NetDone;
             yes.Click += delegate { Answer(DialogResult.Yes); };
             no.Click += delegate { Answer(DialogResult.No); };
             cancel.Click += delegate { Answer(DialogResult.Cancel); };
@@ -511,12 +535,90 @@ namespace CompleteEdition
             work.RunWorkerCompleted += Finished;
             FormClosing += delegate(object s, FormClosingEventArgs e)
             {
-                if (work.IsBusy) { e.Cancel = true; Say("Still working. The window closes when this is done."); }
+                if (work.IsBusy || netDoing == "download") { e.Cancel = true; Say("Still working. The window closes when this is done."); }
             };
             Mode(actions);
             Overview();
             Status();
-            Shown += delegate { install.Focus(); };
+            Shown += delegate { install.Focus(); if (CanUpdate) CheckUpdate(false); };
+        }
+
+        // Only the installer that people download: it knows its repo and whether it is the snow version or the other.
+        bool CanUpdate { get { return !m.Local && m.Updates.Length > 0 && Updater.Kind(m.Version).Length > 0; } }
+
+        // Asks GitHub's public list of releases whether a newer version of the same kind is out. Nothing is downloaded here.
+        void CheckUpdate(bool asked)
+        {
+            if (net.IsBusy || work.IsBusy || answer != null) return;
+            netAsked = asked;
+            netDoing = "check";
+            if (asked) Tell("Asking GitHub for the newest version.");
+            net.RunWorkerAsync(null);
+        }
+
+        void NetWork(object sender, DoWorkEventArgs e)
+        {
+            Release r = e.Argument as Release;
+            if (r == null) { e.Result = Updater.Newer(m, new GitHubNet()); return; }
+            string kind = Updater.Kind(m.Version);
+            string into = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "HustleCity-Complete-Edition-" + r.Version + "-" + kind);
+            e.Result = Updater.Download(r, kind, into, new GitHubNet(), delegate(int p, string t) { net.ReportProgress(p, t); });
+        }
+
+        void NetDone(object sender, RunWorkerCompletedEventArgs e)
+        {
+            string did = netDoing;
+            netDoing = null;
+            if (did == "download")
+            {
+                Buttons(true);
+                if (e.Error != null)
+                {
+                    now.Text = "Stopped";
+                    Say("Stopped: " + e.Error.Message);
+                    Say("This version works on as it is. The new one is also on the release page, to download by hand.");
+                    Tell("The update was not downloaded: " + FirstLine(e.Error.Message));
+                    return;
+                }
+                string exe = (string)e.Result;
+                Say("Downloaded and checked against SHA256SUMS.txt: " + exe);
+                try
+                {
+                    ProcessStartInfo i = new ProcessStartInfo(exe);
+                    i.WorkingDirectory = Path.GetDirectoryName(exe);
+                    i.UseShellExecute = true;
+                    using (Process p = Process.Start(i)) { }
+                    Close();
+                }
+                catch (Exception x) { Say(x.Message); Tell("The new installer is downloaded but did not start. Start it yourself: " + exe); }
+                return;
+            }
+            if (e.Error != null)
+            {
+                // by itself at the start: no connection is nobody's problem, the installer works without one
+                if (netAsked) Tell("GitHub could not be asked: " + FirstLine(e.Error.Message) + " Nothing was changed; this version works as it is.");
+                return;
+            }
+            Release r = (Release)e.Result;
+            if (r == null) { if (netAsked) Tell("This is the newest version (" + m.Version + ")."); return; }
+            if (work.IsBusy || answer != null || !install.Visible) return;      // in the middle of something else: Check for updates asks again
+            log.Clear();
+            Say("You have " + m.Version + ". On GitHub: " + r.Version + (r.Page.Length > 0 ? "  (" + r.Page + ")" : ""));
+            Say("");
+            Say("Yes: the new installer and its part file are downloaded from GitHub into a new folder beside this program, compared with the SHA256SUMS.txt of that release, and started. Nothing about you or your PC is sent. Your game folders are not touched before you click Install in the new one.");
+            Say("");
+            Say("Not now: this version works on as it is. Check for updates under the buttons asks again.");
+            Ask("Version " + r.Version + " is out. Download it from GitHub and start it?", "Yes, download", "Not now", delegate(DialogResult a)
+            {
+                if (a != DialogResult.Yes) { Overview(); return; }
+                log.Clear();
+                bar.Value = 0;
+                percent.Text = "";
+                Buttons(false);
+                netDoing = "download";
+                Tell("Downloading version " + r.Version + ". Leave the window open.");
+                net.RunWorkerAsync(r);
+            });
         }
 
         string SubLine()
@@ -664,7 +766,8 @@ namespace CompleteEdition
                 b.AppendLine("  3. Get the other mods you want.");
                 b.AppendLine("  4. Add our small changes.");
                 b.AppendLine();
-                b.AppendLine("What it changes: it puts " + m.Files.Count + " files into the two folders above, nothing anywhere else. Nothing is downloaded, and nothing in Windows is changed.");
+                b.AppendLine("What it changes: it puts " + m.Files.Count + " files into the two folders above, nothing anywhere else. The files come from the part file beside this program, and nothing in Windows is changed.");
+                if (CanUpdate) b.AppendLine("When it starts, it asks GitHub once whether a newer version is out: the public list of this project's releases, and nothing about you or your PC is sent. A newer one is downloaded only after your yes.");
                 foreach (FileItem f in m.Files) if (f.KeepAs.Length > 0) b.AppendLine("One file of the game is swapped: " + f.Path + " (" + f.Mod + "). The game's own is kept beside it as " + f.KeepAs + ".");
                 b.AppendLine("Your saves and progress are not touched. Settings files you already have stay yours.");
             }
@@ -750,7 +853,12 @@ namespace CompleteEdition
                 Say("Into: " + vodka.Text.Trim());
                 Say("And:  " + game.Text.Trim());
                 if (notes.Count > 0) { Say(""); Say("Good to know:"); foreach (string n in notes) Say("  - " + n); }
-                string q = again ? "Put back every file of the pack that is missing or changed? Your settings, saves and progress stay."
+                string found = m.Local ? "" : s.Found();
+                int old = m.Local ? 0 : s.Leftovers().Count;
+                if (found.Length > 0) { Say(""); Say("Found: " + found); }
+                if (old > 0) { Say("The old files:"); foreach (string p in s.Leftovers()) Say("  " + p); }
+                string q = old > 0 ? "An older HustleCity is in this folder. Update it: move its " + old + " old files to the backup folder and put in what is missing or changed? Your progress and settings stay."
+                    : again ? "Put back every file of the pack that is missing or changed? Your settings, saves and progress stay."
                     : m.Local ? "Put this backup back into the two folders above? Everything that gets replaced is kept."
                     : "Put " + m.Files.Count + " files into the two folders above? Everything that gets replaced is kept, and settings files that are there stay.";
                 Ask(q, again ? "Yes, repair" : m.Local ? "Yes, put it back" : "Yes, install", null, delegate(DialogResult r)

@@ -20,7 +20,7 @@ def picture(top):
 
 class Setup:
     locked = ()
-    def __init__(s, top, files, step=lambda w: None): s.top, s.files, s.step = top, files, step
+    def __init__(s, top, files, step=lambda w: None, gone=()): s.top, s.files, s.step, s.gone = top, files, step, gone      # gone: files of an older version that the new one no longer has
     def runs(s):
         b = os.path.join(s.top, '_b')
         return sorted((os.path.join(b, r) for r in (os.listdir(b) if os.path.isdir(b) else ()) if os.path.exists(os.path.join(b, r, 'journal'))), reverse=True)
@@ -28,7 +28,8 @@ class Setup:
         for r in s.runs():
             if not rd(r + '/journal').endswith(b'DONE\n'): s.undo(r)
         todo = [(p, c) for p, c in s.files if not (os.path.exists(os.path.join(s.top, p)) and rd(os.path.join(s.top, p)) == c)]
-        if not todo: return 0
+        gone = [p for p in s.gone if os.path.exists(os.path.join(s.top, p))]
+        if not todo and not gone: return 0
         base = os.path.join(s.top, '_b'); os.makedirs(base, exist_ok=True)
         run = os.path.join(base, '%06d' % len(os.listdir(base)))
         for p, c in todo: wr(os.path.join(run, 'new', p), c)
@@ -39,6 +40,7 @@ class Setup:
             for d in reversed(make): planned.add(d); lines.append('DIR\t%s\t' % d)
             had.append(os.path.exists(os.path.join(s.top, p)))
             lines.append('%s\t%s\t%s' % ('OLD' if had[-1] else 'NEW', p, c.hex()))
+        for p in gone: lines.append('GONE\t%s\t%s' % (p, rd(os.path.join(s.top, p)).hex()))
         wr(run + '/journal', ('\n'.join(lines) + '\n').encode())
         try:
             for (p, c), h in zip(todo, had):
@@ -46,10 +48,12 @@ class Setup:
                 if h:
                     b = os.path.join(run, 'before', p); os.makedirs(os.path.dirname(b), exist_ok=True); os.rename(t, b); s.step('between')
                 os.rename(os.path.join(run, 'new', p), t); s.step('after')
+            for p in gone:
+                b = os.path.join(run, 'before', p); os.makedirs(os.path.dirname(b), exist_ok=True); s.step('gone'); os.rename(os.path.join(s.top, p), b)
             open(run + '/journal', 'ab').write(b'DONE\n')
         except Cut:
             s.undo(run); raise
-        return len(todo)
+        return len(todo) + len(gone)
     def undo(s, run):
         stuck = False
         for line in reversed(rd(run + '/journal').decode().split('\n')):
@@ -62,6 +66,9 @@ class Setup:
             if c[1] in s.locked: stuck = True; continue
             s.step('undo')
             b = os.path.join(run, 'before', c[1])
+            if c[0] == 'GONE':      # moved out of the way: back to where it was, unless something stands there now
+                if os.path.exists(b) and not os.path.exists(t): os.rename(b, t)
+                continue
             if c[0] == 'OLD' and not os.path.exists(b): continue
             if os.path.exists(t):
                 if rd(t).hex() == c[2]: os.remove(t)
@@ -72,13 +79,14 @@ class Setup:
     def uninstall(s):
         for r in s.runs(): s.undo(r)
 
+gone = ('old/trap', 'old/never-there')
 files = [('mods/a.dll', b'new'), ('mods/deep/er/b', b'b'), ('mods/deep/c', b'c'), ('x.ini', b'1'), ('p/same', b'same')]
 bad = 0
 def check(g, w):
     global bad; print(('ok    ' if g else 'FAIL  ') + w); bad += not g
 
 def fresh():
-    top = tempfile.mkdtemp(); wr(top + '/mods/a.dll', b'old'); wr(top + '/mods/his', b'his'); wr(top + '/x.ini', b'0'); wr(top + '/p/same', b'same'); return top
+    top = tempfile.mkdtemp(); wr(top + '/mods/a.dll', b'old'); wr(top + '/mods/his', b'his'); wr(top + '/x.ini', b'0'); wr(top + '/p/same', b'same'); wr(top + '/old/trap', b'an older version'); wr(top + '/old/theirs', b'another mod'); return top
 
 for name, dead_after in (('an error', False), ('a power cut', True)):
     good, at = True, 0
@@ -91,17 +99,18 @@ for name, dead_after in (('an error', False), ('a power cut', True)):
             if w == 'undo': return
             st['n'] += 1
             if st['n'] == at: st['hit'] = True; raise Cut()
-        try: Setup(top, files, step).install()
+        try: Setup(top, files, step, gone).install()
         except Cut: pass
         if not dead_after and st['hit'] and picture(top) != was: good = False
-        s = Setup(top, files)
-        if st['hit'] and s.install() != 4: good = False
+        s = Setup(top, files, gone=gone)
+        if st['hit'] and s.install() != 5: good = False
+        if os.path.exists(top + '/old/trap') or rd(top + '/old/theirs') != b'another mod': good = False
         if any(rd(os.path.join(top, p)) != c for p, c in files): good = False
         s.uninstall()
         if picture(top) != was: good = False
         shutil.rmtree(top)
         if not st['hit']: break
-    check(good and at > 8, '%s at any of %d steps: as before, then a clean install, then clean out' % (name, at - 1))
+    check(good and at > 9, '%s at any of %d steps: as before, then a clean install, then clean out' % (name, at - 1))
 top = fresh(); was = picture(top); s = Setup(top, files); s.install(); wr(top + '/x.ini', b'his change')
 Setup(top, [('mods/a.dll', b'newer'), ('x.ini', b'2')]).install(); s.uninstall()
 check(picture(top) == was, 'two versions over each other and a changed setting: out again as before')
@@ -113,5 +122,13 @@ except Cut: told = True
 check(told and rd(top + '/x.ini') == b'0' and rd(top + '/mods/a.dll') == b'new', 'a locked file: said, the others are back')
 s.locked = (); s.uninstall()
 check(picture(top) == was, 'run again: as before')
+shutil.rmtree(top)
+top = fresh(); was = picture(top); s = Setup(top, files, gone=gone); n = s.install()
+check(n == 5 and not os.path.exists(top + '/old/trap') and rd(top + '/old/theirs') == b'another mod', 'an older version in the folder: its old file is out of the way, another mod\'s stays')
+check(any(rd(os.path.join(d, f)) == b'an older version' for d, _, fs in os.walk(top + '/_b') for f in fs), 'and is kept, not deleted')
+check(s.install() == 0, 'a second time there is nothing to clean')
+wr(top + '/old/trap', b'an older version'); check(s.install() == 1 and not os.path.exists(top + '/old/trap'), 'only an old file left: cleaned without any new file')
+wr(top + '/old/trap', b'an older version'); s.uninstall()
+check(picture(top) == was, 'out again: the older version is back as it was')
 shutil.rmtree(top)
 sys.exit(1 if bad else 0)

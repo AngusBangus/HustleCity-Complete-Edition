@@ -62,6 +62,8 @@ namespace CompleteEdition
                 Edition();
                 Scanning();
                 Installing(m);
+                Cleaning(m);
+                Updating();
                 Changing();
                 Needing();
                 Launching();
@@ -336,6 +338,149 @@ namespace CompleteEdition
             Put(v1 + "\\_backups\\Complete-Edition\\000099-x\\journal.txt", "NEW\tvodka\tmods/ViceHook.dll\t0\nDONE\t\t\t\n");
             Put(v1 + "\\mods\\WardrobeStudio.asi", "x");
             Is(new Setup(m, o, v1, g1).UninstallProblems().Count == 1, "will not take the loader away under Leonida Outfitters");
+        }
+
+        // An older HustleCity in the folder, put there by hand: its files that this version no longer has go to our backup folder, and come back with Uninstall.
+        static void Cleaning(Manifest m)
+        {
+            string o = top + "\\out", v = top + "\\clean\\vodka", g = top + "\\clean\\game";
+            List<object> gone = new List<object>(new object[] { "scripts/drug_trap.luau", "scripts/lib/hc_m_knife.luau", "scripts/hc_ui/trap_bg.png", "scripts/hc_config.luau", "scripts/hc_never_there.luau" });
+            foreach (string bad in new string[] { "scripts/quick_draw.luau", "mods/a.dll", "scripts/drug_trap.asi", "scripts/../mods/hc_x.luau", "scripts/other/hc_x.luau", "scripts/.data/hc_x.luau", "mods/a.ini" })
+                Is(Throws(delegate { Manifest.Read("{" + Head + ",\"files\":[],\"parts\":[],\"gone\":[\"" + bad + "\"]}"); }) != null, "the list of old files refuses a name that is not ours: " + bad);
+            Is(Throws(delegate { Manifest.Read("{" + Head + ",\"parts\":[],\"gone\":[\"scripts/hc_a.luau\"],\"files\":[{\"root\":\"vodka\",\"path\":\"scripts/hc_a.luau\",\"mod\":\"H\",\"sha256\":\"0\",\"size\":1,\"part\":\"p\"}]}"); }) != null, "and a file that the pack itself puts in");
+            Manifest back = Manifest.Read(Manifest.Write(Manifest.Read("{" + Head + ",\"updates\":\"4711\",\"files\":[],\"parts\":[],\"gone\":[\"scripts/hc_a.luau\"]}")));
+            Is(back.Gone.Count == 1 && back.Gone[0] == "scripts/hc_a.luau" && back.Updates == "4711", "the list and the update address go through the manifest");
+            foreach (string bad in new string[] { "https://evil.example/x", "o/r", "4711/../1", "47 11" })
+                Is(Throws(delegate { Manifest.Read("{" + Head + ",\"updates\":\"" + bad + "\",\"files\":[],\"parts\":[]}"); }) != null, "an update address that is not a repo's number is refused: " + bad);
+
+            Put(v + "\\vodka.exe", "x");
+            Put(g + "\\loader.dll", "the game's loader");
+            Setup s = new Setup(m, o, v, g);
+            Is(s.Found() == "", "an empty VODKA folder: no HustleCity found");
+            Put(v + "\\scripts\\drug_trap.luau", "old trap");
+            Put(v + "\\scripts\\lib\\hc_m_knife.luau", "old knife");
+            Put(v + "\\scripts\\hc_ui\\trap_bg.png", "old picture");
+            Put(v + "\\scripts\\hc_config.luau", "local M = { build = \"0.2.0.1\" }");
+            Put(v + "\\scripts\\drug_trap_plus.luau", "another author's, like ours by name");
+            Put(v + "\\scripts\\quick_draw.luau", "whose?");
+            Put(v + "\\scripts\\lib\\other.luau", "another mod");
+            Put(v + "\\mods\\mine.ini", "not ours");
+            Put(v + "\\scripts\\.data\\hc_save.json", "progress");
+            string was = Picture(v) + Picture(g);
+            m.AddGone(gone);
+            string found = s.Found();
+            Is(found.IndexOf("0.2.0.1") > 0 && found.IndexOf("did not put it there") > 0 && found.IndexOf("4 of its files") > 0, "an older HustleCity put in by hand is found and named");
+            List<string> log = new List<string>();
+            s.Log = delegate(string line) { log.Add(line); };
+            int count = s.Install();
+            Is(count == 9 + 4 && !File.Exists(v + "\\scripts\\drug_trap.luau") && !File.Exists(v + "\\scripts\\lib\\hc_m_knife.luau") && !File.Exists(v + "\\scripts\\hc_ui\\trap_bg.png") && !File.Exists(v + "\\scripts\\hc_config.luau"), "old and new mixed: the four old files are out of the way");
+            Is(string.Join("\n", log.ToArray()).IndexOf("4 files of an older HustleCity moved out of the way") >= 0, "and the log says so");
+            Is(Directory.GetFiles(v + "\\_backups", "drug_trap.luau", SearchOption.AllDirectories).Length == 1 && File.ReadAllText(Directory.GetFiles(v + "\\_backups", "hc_config.luau", SearchOption.AllDirectories)[0]).IndexOf("0.2.0.1") > 0, "they are in the backup folder, not deleted");
+            Is(File.ReadAllText(v + "\\scripts\\drug_trap_plus.luau") == "another author's, like ours by name" && File.ReadAllText(v + "\\scripts\\quick_draw.luau") == "whose?" && File.ReadAllText(v + "\\scripts\\lib\\other.luau") == "another mod" && File.ReadAllText(v + "\\mods\\mine.ini") == "not ours", "other mods' files are not touched");
+            Is(File.ReadAllText(v + "\\scripts\\.data\\hc_save.json") == "progress", "progress stays");
+            Is(s.Install() == 0 && s.Found().IndexOf("of its files") < 0, "a second time there is nothing to clean");
+            Put(v + "\\scripts\\drug_trap.luau", "old trap again");
+            Is(s.Install() == 1 && !File.Exists(v + "\\scripts\\drug_trap.luau"), "an old file that comes back later is cleaned by a repair");
+            Put(v + "\\scripts\\drug_trap.luau", "old trap");
+            s.Uninstall();
+            Is(Picture(v) + Picture(g) == was, "uninstall puts the old HustleCity back byte for byte");
+
+            int broke = 0;
+            bool same = true;
+            for (int at = 1; at < 200; at++)
+            {
+                int n = 0;
+                bool hit = false;
+                Setup t = new Setup(m, o, v, g);
+                t.Step = delegate(string where) { if (where != "undo" && !hit && ++n == at) { hit = true; throw new IOException("made up"); } };
+                string e = Throws(delegate { t.Install(); });
+                t.Step = delegate(string where) { };
+                if (!hit) { t.Uninstall(); break; }
+                broke++;
+                if (e == null || Picture(v) + Picture(g) != was) same = false;
+            }
+            Is(broke > 12 && same && Picture(v) + Picture(g) == was, "an error at any of " + broke + " steps of the cleanup: everything as before");
+            m.Gone.Clear();
+        }
+
+        class FakeNet : INet
+        {
+            public Dictionary<string, string> Texts = new Dictionary<string, string>();
+            public Dictionary<string, string> Downloads = new Dictionary<string, string>();
+            public List<string> Asked = new List<string>();
+            public bool Offline;
+            public string Text(string url)
+            {
+                Asked.Add(url);
+                if (Offline || !Texts.ContainsKey(url)) throw new IOException("GitHub could not be reached (made up).");
+                return Texts[url];
+            }
+            public void File(string url, string file)
+            {
+                Asked.Add(url);
+                if (Offline || !Downloads.ContainsKey(url)) throw new IOException("GitHub could not be reached (made up).");
+                System.IO.File.WriteAllText(file, Downloads[url]);
+            }
+        }
+
+        static string Rel(string tag, bool draft, bool pre, params string[] assets)
+        {
+            List<string> a = new List<string>();
+            foreach (string name in assets) a.Add("{\"name\":\"" + name + "\",\"id\":" + (7000 + a.Count) + ",\"url\":\"https://evil.example/a\",\"browser_download_url\":\"https://evil.example/" + name + "\"}");
+            return "{\"tag_name\":\"" + tag + "\",\"html_url\":\"" + (tag.IndexOf("0.2.9") > 0 ? "https://evil.example/page" : "https://github.com/o/r/releases/tag/" + tag) + "\",\"draft\":" + (draft ? "true" : "false") + ",\"prerelease\":" + (pre ? "true" : "false") + ",\"assets\":[" + string.Join(",", a.ToArray()) + "]}";
+        }
+
+        static void Updating()
+        {
+            Is(Updater.Compare("0.2.10", "0.2.9") > 0 && Updater.Compare("0.2.1.1", "0.2.1") > 0 && Updater.Compare("0.2.3", "0.2.3.0") == 0 && Updater.Compare("0.2.2", "0.2.3") < 0, "versions are compared as numbers");
+            Is(Throws(delegate { Updater.Compare("0.2.x", "0.2.3"); }) != null, "what is not a number is not a version");
+            Is(Updater.Kind("0.2.3-no-snow") == "no-snow" && Updater.Kind("0.2.3-snow") == "snow" && Updater.Kind("0.2.3") == "" && Updater.Number("0.2.3-no-snow") == "0.2.3", "the kind comes from the version");
+            Is(Updater.Allowed("https://github.com/o/r/releases/download/v1/x.exe") && Updater.Allowed("https://api.github.com/repositories/4711/releases") && Updater.Allowed("https://release-assets.githubusercontent.com/x"), "GitHub's own hosts are opened");
+            foreach (string bad in new string[] { "http://github.com/o/r", "https://github.com.evil.example/x", "https://evil.example/github.com", "https://user@github.com/x", "https://github.com:8443/x", "https://githubusercontent.com.evil.example/x", "file:///c:/x", "https://notgithub.com/x" })
+                Is(!Updater.Allowed(bad), "not opened: " + bad);
+
+            string api = "https://api.github.com/repositories/4711/releases?per_page=30", exe = "HustleCity-Complete-Edition-no-snow.exe", part = "HustleCity-Complete-Edition-no-snow.part1.zip";
+            string head = "\"edition\":\"T\",\"gameBuild\":\"1\",\"gameExe\":\"g.exe\",\"gameExeTimestamp\":1,\"closed\":[],\"updates\":\"4711\",\"files\":[],\"parts\":[]";
+            Manifest mine = Manifest.Read("{" + head + "}");
+            mine.Version = "0.2.3-no-snow";
+            FakeNet net = new FakeNet();
+            net.Texts[api] = "[" + Rel("v0.2.2-no-snow", false, false) + "," + Rel("v0.2.4-no-snow", false, false, exe, part, "SHA256SUMS.txt", "../evil.exe") + "," + Rel("v0.2.9-snow", false, false) + "," + Rel("v0.3.0-no-snow", true, false) + "," + Rel("v0.2.10-no-snow", false, true) + "," + Rel("try/v9.9.9-no-snow", false, false) + "," + Rel("v9.9.9-no-snow-evil", false, false) + "]";
+            Release r = Updater.Newer(mine, net);
+            Is(r != null && r.Version == "0.2.4" && r.Tag == "v0.2.4-no-snow", "a newer release of the same kind is found; drafts, pre-releases, the other kind and odd tags are not");
+            Is(r != null && r.Assets.Count == 3 && r.Assets[exe] == "https://api.github.com/repositories/4711/releases/assets/7000" && r.Page == "https://github.com/o/r/releases/tag/v0.2.4-no-snow", "the download address is built from the numbers of repo and file, not taken from the answer");
+            Is(net.Asked.Count == 1 && net.Asked[0] == api, "one question, to GitHub's list of releases, and nothing about the player in it");
+            mine.Version = "0.2.4-no-snow";
+            Is(Updater.Newer(mine, net) == null, "the same version: nothing to do");
+            mine.Version = "0.2.5-no-snow";
+            Is(Updater.Newer(mine, net) == null, "GitHub has an older one: nothing to do");
+            mine.Version = "0.2.3-snow";
+            Release snow = Updater.Newer(mine, net);
+            Is(snow != null && snow.Tag == "v0.2.9-snow" && snow.Page == "", "the snow version is offered the snow release; a page that is not on github.com is not shown");
+            mine.Version = "0.2.3-no-snow";
+            net.Offline = true;
+            string told = Throws(delegate { Updater.Newer(mine, net); });
+            Is(told != null && told.IndexOf("could not be reached") >= 0, "offline: a plain sentence, nothing else happens");
+            net.Offline = false;
+            int before = net.Asked.Count;
+            Manifest none = Manifest.Read("{" + Head + ",\"files\":[],\"parts\":[]}");
+            none.Version = "0.2.3-no-snow";
+            mine.Version = "0.2.3";
+            Is(Updater.Newer(none, net) == null && Updater.Newer(mine, net) == null && net.Asked.Count == before, "no update address, or no kind: the net is not asked at all");
+
+            string site = "https://api.github.com/repositories/4711/releases/assets/", into = top + "\\update\\new", sums = site + "7002";
+            net.Downloads[site + "7000"] = "the new installer";
+            net.Downloads[site + "7001"] = "the new part";
+            net.Texts[sums] = Files.ShaText("the new installer") + "  " + exe + "\n" + Files.ShaText("something else") + "  " + part + "\n";
+            told = Throws(delegate { Updater.Download(r, "no-snow", into, net, null); });
+            Is(told != null && told.IndexOf("SHA256SUMS.txt") > 0 && !Directory.Exists(into), "a download with a wrong checksum is refused, and nothing of it is left");
+            net.Texts[sums] = Files.ShaText("the new installer") + "  " + exe + "\n";
+            Is(Throws(delegate { Updater.Download(r, "no-snow", into, net, null); }) != null && !Directory.Exists(into), "a file without a checksum is refused before anything is downloaded");
+            net.Texts[sums] = Files.ShaText("the new installer") + "  " + exe + "\r\n" + Files.ShaText("the new part") + " *" + part + "\r\n";
+            string got = Updater.Download(r, "no-snow", into, net, null);
+            Is(got == into + "\\" + exe && File.ReadAllText(got) == "the new installer" && File.ReadAllText(into + "\\" + part) == "the new part", "the right checksums: installer and part are there");
+            Is(Throws(delegate { Updater.Download(r, "no-snow", into, net, null); }) != null && File.Exists(got), "a folder that is there already is not written over");
+            r.Assets.Remove("SHA256SUMS.txt");
+            Is(Throws(delegate { Updater.Download(r, "no-snow", top + "\\update\\other", net, null); }) != null && !Directory.Exists(top + "\\update\\other"), "a release without checksums: nothing is downloaded");
         }
 
         static void Changing()

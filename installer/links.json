@@ -278,24 +278,10 @@
       "version": "2.1.0",
       "where": "The mod's own readme says so.",
       "settings": "",
-      "note": "One of the four may be shared, but the pack belongs together, so it comes from its page.",
+      "note": "One of the four may be shared, but the pack belongs together, so it comes from its page. Valoria's newer car packs (the RS 7, the 1965 Mustang) do not go together with Real Car Logos: in our game both cars showed wheels and no body while it was installed, and were whole without it.",
       "needed": false,
       "look": [
         "vodka/mods/VODKA-CarPacks.dll"
-      ]
-    },
-    {
-      "name": "Real Car Logos",
-      "author": "robin00795",
-      "what": "Real badges and names on the cars",
-      "url": "https://github.com/robin00795/gta6-real-car-logos",
-      "version": "1.9",
-      "where": "The mod's own readme says so.",
-      "settings": "",
-      "note": "Only for game build 1.0.2.1.",
-      "needed": false,
-      "look": [
-        "vodka/mods/carswap.dll"
       ]
     },
     {

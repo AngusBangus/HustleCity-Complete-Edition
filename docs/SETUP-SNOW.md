@@ -62,9 +62,15 @@ Settings files you already have stay yours. That goes for `truekeys.ini` in the 
 
 **Sprint Indoors and Hotel Fast Travel is no longer in the download:** 20 of 52 virus scanners flag version 1.0.0 and 21 of 63 flag 1.1.0, Microsoft among them. We do not know whether they are right. It is linked instead.
 
-**What virus scanners say.** On December 30, 2026 we looked up every program file of the mods in the download of 0.2.1.1 on VirusTotal. Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false. In 0.2.2 one of those files is new, HustleCity's own `drug-inv.asi`, and has not been looked up; the others are the same files, byte for byte. The installer's own `.exe` is new with every build and was not looked up. Leave your protection on; if it names a file, stop and tell us.
+**Real Car Logos is no longer in the list:** with it installed, two newer car packs of Valoria (the RS 7 and the 1965 Mustang) showed wheels and no body in our game, and without it both were whole. The installer never put it in and does not take it out. If you have it and want those cars, take it out the way its own page says.
 
-**What it changes:** files in your VODKA folder and in the game folder, nothing else in Windows. Whatever it replaces, it keeps first, in `_backups\Complete-Edition` in the VODKA folder. One file of the game itself is swapped, the one Truekeys needs: the game's own is kept beside it as `amd_fidelityfx_loader_xbox_original.dll`. It downloads nothing and sends nothing.
+**What virus scanners say.** On December 30, 2026 we looked up every program file of the mods in the download of 0.2.1.1 on VirusTotal. Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false. Since 0.2.2 one of those files is new, HustleCity's own `drug-inv.asi`, and has not been looked up; the others are the same files, byte for byte, in 0.2.3 too. The installer's own `.exe` is new with every build and was not looked up. Leave your protection on; if it names a file, stop and tell us.
+
+**What it changes:** files in your VODKA folder and in the game folder, nothing else in Windows. Whatever it replaces, it keeps first, in `_backups\Complete-Edition` in the VODKA folder. One file of the game itself is swapped, the one Truekeys needs: the game's own is kept beside it as `amd_fidelityfx_loader_xbox_original.dll`.
+
+**What it asks the internet.** When the installer starts, it asks GitHub once for the public list of this project's releases, to see whether a newer version of the same kind (no snow or snow) is out. Nothing about you, your PC or your game is sent. If a newer one is out, it asks you. Only after your yes does it download the new installer and its part file from GitHub into a new folder beside itself, compare both with the `SHA256SUMS.txt` of that release, and start the new one. Without a connection it says nothing and works the same. It contacts nothing else.
+
+**If HustleCity is there already,** put in by hand or by an older Complete Edition: just press **Install**. The installer says what it found. Files of older HustleCity versions that this one no longer has are moved into `_backups\Complete-Edition`, because left beside the new ones they stop the phone apps from opening. Nothing is deleted, **Uninstall** puts them back, and your progress and your settings stay. Files of other mods are not touched. One old file of ours, `scripts\quick_draw.luau`, has a name that could be another mod's, so the installer leaves it: delete it yourself if it is from HustleCity.
 
 **How to go back:** **Uninstall** in the same window takes our files out and puts everything back that was there before. VODKA, VISE and the mods you got from their authors stay: those have their own way out. In the game, take the extra bags out of your trunks first (Realistic Trunks). If the power goes out in the middle, the next Install or Uninstall repairs it.
 
@@ -75,7 +81,7 @@ Settings files you already have stay yours. That goes for `truekeys.ini` in the 
 | [ViceHook](https://github.com/0x000NULL/vicehook) | 0.37.0 | Ethan Aldrich (0x000NULL) | MIT |  |
 | [Truekeys](https://github.com/FiveNine/truekeys) | 0.6.3+hc1 | FiveNine | GPL-3.0 | amd_fidelityfx_loader_xbox.dll: Truekeys 0.6.3 built by us with five patches, marked 0.6.3+hc1 (fast clicks of the attack button all count; our build's mark and the meter; a key that grabs and lets go on its next press; a safer look at a prompt's text; the size of the pressure meter). The source is beside the parts. The game's own file of that name is kept as amd_fidelityfx_loader_xbox_original.dll, as the author's app does. truekeys.ini: our key setup, each change named in installer/ours/truekeys-changes.json. input_icons_truekeys.gfx is the author's own, out of his 0.6.3 app |
 | [Kerosene](https://github.com/ACDevkit/Kerosene) | 0.15.0-alpha | ACDevkit and contributors | MIT |  |
-| HustleCity | 0.2.2 | built on VICEHUSTLING by sylvester; CREDITS.txt names everybody | CC-BY-NC-4.0; the traffic stops in it GPL-3.0 |  |
+| HustleCity | 0.2.3 | built on VICEHUSTLING by sylvester; CREDITS.txt names everybody | CC-BY-NC-4.0; the traffic stops in it GPL-3.0 |  |
 | [Outfit-Bag, the bags and charms](https://github.com/1FalseMemory/Outfit-Bag) | 2.0.0 | 1FalseMemory | MIT |  |
 | [Fire Rate Fix](https://github.com/kGierek/fire-rate-fix) | 1.0.0 | kGierek (lagman) | GPL-3.0 | Settings only |
 | [Slide](https://github.com/undefined20m/slide-mod-vi) | 0.36.0 | undefined20m | MIT | No slide while the phone is out; it tells our roll when a slide begins |
@@ -266,17 +272,7 @@ BMW M4, Testarossa, GT3 RS and Taycan.
 - Page: https://github.com/Biscuitfr/gta6-real-vehicles-pack-valoria
 - Version we use: 2.1.0
 - Where it goes: The mod's own readme says so.
-- One of the four may be shared, but the pack belongs together, so it comes from its page.
-
-### Real Car Logos
-
-Real badges and names on the cars.
-
-- Author: robin00795
-- Page: https://github.com/robin00795/gta6-real-car-logos
-- Version we use: 1.9
-- Where it goes: The mod's own readme says so.
-- Only for game build 1.0.2.1.
+- One of the four may be shared, but the pack belongs together, so it comes from its page. Valoria's newer car packs (the RS 7, the 1965 Mustang) do not go together with Real Car Logos: in our game both cars showed wheels and no body while it was installed, and were whole without it.
 
 ### Flash to Pass
 
@@ -501,7 +497,7 @@ Truekeys sets the keys of this edition. It lets a controller through only while 
 
 **The installer afterwards:** **Verify** names that one file as changed. **Install** puts Truekeys back. **Uninstall** works as before.
 
-HustleCity itself works with a controller only in part: [the controller map](KEYS.md#controller) shows what. New in 0.2.2: the wheel opens with RB held and D-pad down, and the D-pad, A and B work in the pack and your files. We are working on the rest. Nobody here has tried this with a controller in the game yet: it is read from our own code, and from Truekeys' source and its README.
+HustleCity itself works with a controller only in part: [the controller map](KEYS.md#controller) shows what. Since 0.2.2 the wheel opens with RB held and D-pad down, and the D-pad, A and B work in the pack and your files. We are working on the rest. Nobody here has tried this with a controller in the game yet: it is read from our own code, and from Truekeys' source and its README.
 
 ## Changing keys
 

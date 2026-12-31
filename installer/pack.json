@@ -7,6 +7,8 @@
   "gameBuild": "1.0.2.1",
   "gameExe": "game_scarlett_master.exe",
   "gameExeTimestamp": 1794606036,
+  "updatesAbout": "GitHub's number for this repo (gh api repos/<owner>/<name> --jq .id). The installer asks the public list of its published releases whether a newer version is out (Updater in src/Core.cs), sends nothing about the player, and downloads only after a yes. A number, so that no account name is inside the program and a renamed repo is still found.",
+  "updates": "1513538354",
   "closed": [
     "vodka",
     "vodka-launcher",
@@ -189,7 +191,7 @@
       "name": "HustleCity",
       "author": "built on VICEHUSTLING by sylvester; CREDITS.txt names everybody",
       "url": "",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "licence": "CC-BY-NC-4.0; the traffic stops in it GPL-3.0",
       "proof": "LICENSE.txt and licenses in its own release",
       "what": "The drug empire. The speedometer is part of it",

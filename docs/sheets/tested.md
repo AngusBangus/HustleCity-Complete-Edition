@@ -27,4 +27,4 @@
 | **Phone and screens** | TRAP pages, the board, the pack with guns, ammo and outfits, map icons, the wheel, phone in third person, lookout texts |
 | **Cars** | Tuned Exhaust, brake lights, brakes, indicators, Flash to Pass, subwoofer, gas meter, cinematic view, trunk with music on, Realistic Trunks |
 | **Fighting** | Total Pain, shooting in a dive, Selector, Southpaw, Brutal Fistfights, Gore VI, bullet hits, muzzle flash, real gun names, grenades |
-| **Other mods** | Homestead, hotels, Bank Heist, Sit Anywhere, Slide, Back Seat Bags, Outfit Bag, Extended Trunk Outfits, Street Names, District Logos, Vrais Logos, Modmee, Spotify radio, VIbrant, Quit Freaking Out |
+| **Other mods** | Homestead, hotels, Bank Heist, Sit Anywhere, Slide, Back Seat Bags, Outfit Bag, Extended Trunk Outfits, Street Names, District Logos, Modmee, Spotify radio, VIbrant, Quit Freaking Out |

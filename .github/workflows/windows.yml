@@ -68,6 +68,8 @@ jobs:
         run: python installer\tests\trial.py (Resolve-Path pack\HustleCity-Complete-Edition-*.exe).Path trial-continued
       - name: The same with the original VODKA
         run: python installer\tests\trial.py (Resolve-Path pack\HustleCity-Complete-Edition-*.exe).Path trial-original vodka.exe
+      - name: The updater against the real GitHub (downloads the newest published installer, starts nothing)
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File installer\tests\update_live.ps1; exit $LASTEXITCODE
       - name: The program opens its window
         run: |
           $p = Start-Process (Resolve-Path pack\HustleCity-Complete-Edition-*.exe).Path -PassThru
