@@ -1,21 +1,20 @@
-# HustleCity Complete Edition 0.2.3: NO SNOW
+# HustleCity Complete Edition 0.2.4: NO SNOW
 
 **This is the version WITHOUT snow.** The same edition with snow has `snow` in its file names instead of `no-snow`. The snow is one mod, [Valoria Weather, Noel](https://github.com/Biscuitfr/Valoria-Weather) by BSC (Valoria), from Dynamic Weather and Seasons by lagman (kGierek). If you want it later, get it from its author's page, or take the snow version. Everything else is the same. To change from one version to the other, press **Uninstall** with the one you have, then install the other.
 
-## New in 0.2.3
+## New in 0.2.4
 
-- **Dealing at night draws much less heat.** From 8 in the evening to 7 in the morning a sale, a sample and your corners selling give less heat and are called in less often.
-- **Gang blocks by day.** On a block of the turf map a sale or a sample of your own draws less heat than elsewhere. Everywhere else the day is as hard as before.
-- **The installer finds a HustleCity that is there already and cleans it up.** Files of older HustleCity versions that this one no longer has stopped the phone apps from opening when they were left beside the new ones. The installer names them, asks, and moves them into its backup folder. Nothing is deleted, **Uninstall** puts them back, and your progress and settings stay. If TRAP or another phone app stopped opening after you installed 0.2.2 over an older HustleCity, install this one over it.
-- **The installer can update itself.** When it starts, it asks GitHub whether a newer version is out, and downloads it only after your yes. **Check for updates** asks again.
-- **Real Car Logos is no longer part of the collection.** See below.
-- The controller support is that of 0.2.2. Nobody has tried it with a controller in the game yet.
+- **Texts from HustleCity's people show in the phone's Messages again.** The game's own conversations fill all 63 rows that the list can take, so every row of ours was refused and none of our texts showed there. Now, when the list is full, the game's lowest conversation that you have already read gives its row to one of ours, for up to 8 of ours. A conversation with an unread text never gives up its row, the list never has more than 63 rows, and the game's rows are back when ours are gone. We saw it work in our game. What we could not read is what the game's save keeps about texts; when we put the old plugin back, all 63 of the game's rows were there again.
+- **A meal at full health no longer leaves you under full.** A meal raises the game's full health, and HustleCity took that for healing and cut it. Whoever is whole before the meal now stays whole.
+- **HustleCity's doctors and nurses cannot be killed.** Held or knocked down, they get back up, and you can ask them again a few seconds later.
+- **If you have 0.2.3:** its installer asks GitHub when it starts and offers this version. Nothing is downloaded before your yes.
+- The installer is that of 0.2.3, and the controller support is that of 0.2.2. Nobody has tried it with a controller in the game yet.
 
 **Sprint Indoors and Hotel Fast Travel is no longer in the download:** 20 of 52 virus scanners flag version 1.0.0 and 21 of 63 flag 1.1.0, Microsoft among them. We do not know whether they are right. It is linked instead.
 
 **Real Car Logos is no longer in the list:** with it installed, two newer car packs of Valoria (the RS 7 and the 1965 Mustang) showed wheels and no body in our game, and without it both were whole. The installer never put it in and does not take it out. If you have it and want those cars, take it out the way its own page says.
 
-**What virus scanners say.** On December 30, 2026 we looked up every program file of the mods in the download of 0.2.1.1 on VirusTotal. Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false. Since 0.2.2 one of those files is new, HustleCity's own `drug-inv.asi`, and has not been looked up; the others are the same files, byte for byte, in 0.2.3 too. The installer's own `.exe` is new with every build and was not looked up. Leave your protection on; if it names a file, stop and tell us.
+**What virus scanners say.** On December 30, 2026 we looked up every program file of the mods in the download of 0.2.1.1 on VirusTotal. Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false. Two files of HustleCity's own are new since then and have not been looked up: `drug-inv.asi` (since 0.2.2) and the Messages plugin `hc_inbox.asi` (changed in 0.2.4). The others are the same files, byte for byte, in 0.2.4 too. The installer's own `.exe` is new with every build and was not looked up. Leave your protection on; if it names a file, stop and tell us.
 
 For GTA VI on PC, build 1.0.2.1, with your own copy of the game. Single player only, free. Nothing of the game is in here, and nobody's saves.
 
@@ -89,7 +88,7 @@ Every key is set in a text file that you can open with Notepad. Keep a copy of a
 | [ViceHook](https://github.com/0x000NULL/vicehook) | 0.37.0 | Ethan Aldrich (0x000NULL) | MIT |
 | [Truekeys](https://github.com/FiveNine/truekeys) | 0.6.3+hc1 | FiveNine | GPL-3.0 |
 | [Kerosene](https://github.com/ACDevkit/Kerosene) | 0.15.0-alpha | ACDevkit and contributors | MIT |
-| HustleCity | 0.2.3 | built on VICEHUSTLING by sylvester; CREDITS.txt names everybody | CC-BY-NC-4.0; the traffic stops in it GPL-3.0 |
+| HustleCity | 0.2.4 | built on VICEHUSTLING by sylvester; CREDITS.txt names everybody | CC-BY-NC-4.0; the traffic stops in it GPL-3.0 |
 | [Outfit-Bag, the bags and charms](https://github.com/1FalseMemory/Outfit-Bag) | 2.0.0 | 1FalseMemory | MIT |
 | [Fire Rate Fix](https://github.com/kGierek/fire-rate-fix) | 1.0.0 | kGierek (lagman) | GPL-3.0 |
 | [Slide](https://github.com/undefined20m/slide-mod-vi) | 0.36.0 | undefined20m | MIT |

@@ -4,7 +4,7 @@
 
 <p align="center"><b>A mod collection for GTA VI on PC: HustleCity and the mods we play it with</b><br>Single player only. Free.</p>
 
-<p align="center"><b>Download 0.2.3: <a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases/tag/v0.2.3-no-snow">NO SNOW</a> (the usual one) &nbsp;·&nbsp; <a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases/tag/v0.2.3-snow">SNOW</a> (the same, with the winter weather mod)</b></p>
+<p align="center"><b>Download 0.2.4: <a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases/tag/v0.2.4-no-snow">NO SNOW</a> (the usual one) &nbsp;·&nbsp; <a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases/tag/v0.2.4-snow">SNOW</a> (the same, with the winter weather mod)</b></p>
 
 <p align="center"><a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases"><b>Releases</b></a> &nbsp;·&nbsp; <a href="docs/SETUP.md">Set it up</a> &nbsp;·&nbsp; <a href="docs/KEYS.md">Keys</a> &nbsp;·&nbsp; <a href="docs/CREDITS.md">Credits</a> &nbsp;·&nbsp; <a href="docs/MODS.md">All mods</a> &nbsp;·&nbsp; <a href="docs/WHATS-NEXT.md">What comes next</a></p>
 
@@ -15,7 +15,7 @@ HustleCity turns GTA VI into a drug empire you build from a phone and a few gram
 
 **Real Car Logos is no longer in the list:** with it installed, two newer car packs of Valoria (the RS 7 and the 1965 Mustang) showed wheels and no body in our game, and without it both were whole. The installer never put it in and does not take it out. If you have it and want those cars, take it out the way its own page says.
 
-**What virus scanners say.** On December 30, 2026 we looked up every program file of the mods in the download of 0.2.1.1 on VirusTotal. Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false. Since 0.2.2 one of those files is new, HustleCity's own `drug-inv.asi`, and has not been looked up; the others are the same files, byte for byte, in 0.2.3 too. The installer's own `.exe` is new with every build and was not looked up. Leave your protection on; if it names a file, stop and tell us.
+**What virus scanners say.** On December 30, 2026 we looked up every program file of the mods in the download of 0.2.1.1 on VirusTotal. Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false. Two files of HustleCity's own are new since then and have not been looked up: `drug-inv.asi` (since 0.2.2) and the Messages plugin `hc_inbox.asi` (changed in 0.2.4). The others are the same files, byte for byte, in 0.2.4 too. The installer's own `.exe` is new with every build and was not looked up. Leave your protection on; if it names a file, stop and tell us.
 <!-- /scanners -->
 
 ## Two versions
@@ -55,7 +55,7 @@ This collection is only possible because other people made their mods and share 
 | [ViceHook](https://github.com/0x000NULL/vicehook) | 0.37.0 | Ethan Aldrich (0x000NULL) | MIT |
 | [Truekeys](https://github.com/FiveNine/truekeys) | 0.6.3+hc1 | FiveNine | GPL-3.0 |
 | [Kerosene](https://github.com/ACDevkit/Kerosene) | 0.15.0-alpha | ACDevkit and contributors | MIT |
-| **HustleCity** | 0.2.3 | built on VICEHUSTLING by sylvester; CREDITS.txt names everybody | CC-BY-NC-4.0; the traffic stops in it GPL-3.0 |
+| **HustleCity** | 0.2.4 | built on VICEHUSTLING by sylvester; CREDITS.txt names everybody | CC-BY-NC-4.0; the traffic stops in it GPL-3.0 |
 | [Outfit-Bag, the bags and charms](https://github.com/1FalseMemory/Outfit-Bag) | 2.0.0 | 1FalseMemory | MIT |
 | [Fire Rate Fix](https://github.com/kGierek/fire-rate-fix) | 1.0.0 | kGierek (lagman) | GPL-3.0 |
 | [Slide](https://github.com/undefined20m/slide-mod-vi) | 0.36.0 | undefined20m | MIT |
