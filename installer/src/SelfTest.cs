@@ -681,6 +681,40 @@ namespace CompleteEdition
             s.Pick = Only("HustleCity");
             Is(Stops(s).Count == 1 && Stops(s)[0].IndexOf("Outfitters") > 0, "ViceHook is not taken out under Leonida Outfitters");
 
+            // the player updates one of ours by hand: it is theirs from then on
+            string v3 = top + "\\choice3\\vodka", g3 = top + "\\choice3\\game";
+            Put(v3 + "\\vodka.exe", "x"); Directory.CreateDirectory(g3);
+            s = new Setup(c, o, v3, g3);
+            s.Install();
+            Put(v3 + "\\mods\\ViceHook.dll", "newer, from its author");
+            Is(Of(s, "ViceHook").Theirs && !Setup.Usual(c, s.States()).Contains("ViceHook") && Setup.Usual(c, s.States()).Contains("Trunks"), "a mod of ours that the player updated since is the player's: no tick, and what needs it keeps its own");
+            s.Pick = Only("HustleCity");
+            s.Install();
+            Is(File.ReadAllText(v3 + "\\mods\\ViceHook.dll") == "newer, from its author" && !File.Exists(v3 + "\\mods\\trunks.asi"), "and it is not taken out with ours");
+            Put(v3 + "\\mods\\trunks.asi", "trunks, from the author");
+            s.Uninstall();
+            Is(File.ReadAllText(v3 + "\\mods\\trunks.asi") == "trunks, from the author" && !File.Exists(v3 + "\\scripts\\hc_a.luau"), "what the player put in after a mod was taken out stays at uninstall");
+
+            // an install that is cut off: seen, put back first, and the ticks are not made from the half of it
+            string v4 = top + "\\choice4\\vodka", g4 = top + "\\choice4\\game";
+            Put(v4 + "\\vodka.exe", "x"); Directory.CreateDirectory(g4);
+            was = Picture(v4);
+            s = new Setup(c, o, v4, g4);
+            int steps = 0;
+            s.Step = delegate(string where) { if (++steps > 12) throw new IOException("power cut"); };
+            Throws(delegate { s.Install(); });
+            s = new Setup(c, o, v4, g4);
+            Is(s.CutOff() && Picture(v4) != was, "an install that was cut off is seen");
+            s.Mend();
+            Is(!s.CutOff() && Picture(v4) == was && Setup.Usual(c, s.States()).Count == 4, "and put back, so everything is ticked again as at the first time");
+
+            string cpart = o + "\\c.part1.zip";
+            byte[] whole = File.ReadAllBytes(cpart), hurt = (byte[])whole.Clone();
+            hurt[hurt.Length / 2] ^= 1;
+            File.WriteAllBytes(cpart, hurt);
+            Is(s.MakePlan().Missing.Count == 1, "a damaged part file of the right size counts as missing, so it is downloaded again");
+            File.WriteAllBytes(cpart, whole);
+
             // the game's own loader, which ours stands in for
             string v2 = top + "\\choice2\\vodka", g2 = top + "\\choice2\\game", o2 = top + "\\out";
             Put(v2 + "\\vodka.exe", "x"); Put(g2 + "\\loader.dll", "the game's loader");
@@ -692,6 +726,9 @@ namespace CompleteEdition
             full = Picture(v2) + Picture(g2);
             s.Pick = Only("A");
             Is(s.Install() > 0 && File.ReadAllText(g2 + "\\loader.dll") == "the game's loader" && !File.Exists(g2 + "\\loader_original.dll") && File.Exists(g2 + "\\truekeys.ini") && File.Exists(v2 + "\\mods\\a.dll"), "its tick taken off: the game's own loader has its name back, the key settings stay");
+            string[] runs = Directory.GetDirectories(v2 + "\\_backups\\Complete-Edition");
+            Array.Sort(runs, StringComparer.Ordinal);
+            Is(!File.ReadAllText(runs[runs.Length - 1] + "\\journal.txt").StartsWith("TOOL\tedition\t") && File.ReadAllText(runs[runs.Length - 2] + "\\journal.txt").StartsWith("TOOL\tedition\t"), "a run that gave the game its file back has a mark the older installers refuse: they do not know how to undo it");
             string less = Picture(v2) + Picture(g2);
             s.Pick = null;
             s.Install();

@@ -67,6 +67,7 @@ namespace CompleteEdition
                 Setup s = new Setup(Manifest.Read(Resource("manifest.json")), AppDomain.CurrentDomain.BaseDirectory, o["/vodka"], o["/game"]);
                 s.Log = delegate(string t) { log.AppendLine(t); };
                 s.OverNewer = o.ContainsKey("/older-over-newer") && o["/older-over-newer"] == "yes";
+                if (what == "/install" && Directory.Exists(o["/vodka"]) && s.CutOff()) s.Mend();
                 if (o.ContainsKey("/pick")) s.Pick = Picked(Manifest.Read(Resource("manifest.json")), s, o["/pick"]);
                 if (what == "/install") { foreach (string n in s.Notes()) log.AppendLine("Note: " + n); if (s.Problems().Count == 0 && s.Found().Length > 0) log.AppendLine("Found: " + s.Found()); s.WithProgress = o.ContainsKey("/progress") && o["/progress"] == "yes"; log.AppendLine("Put in: " + s.Install()); }
                 if (what == "/changes") log.AppendLine("Changed: " + s.AddChanges());
@@ -99,6 +100,7 @@ namespace CompleteEdition
             b.AppendLine(r.Good + " files are as they should be.");
             Lines(b, "Missing", r.Missing);
             Lines(b, "Changed", r.Changed);
+            Lines(b, "Another version than in this pack, not from us, left as it is", r.Theirs);
             Lines(b, "Settings or progress changed since (normal)", r.Settings);
             return b.ToString();
         }
@@ -458,6 +460,10 @@ namespace CompleteEdition
         readonly BackgroundWorker look = new BackgroundWorker();    // compares the folders with the pack
         List<ModState> states;      // null: not looked yet, or no folders
         bool lookAgain, ticking, locked;     // locked: somebody is working, the ticks stay
+        bool cutOff;                // an earlier install was broken off half way
+        bool chosen;                // the player touched the ticks
+        string lookedAt = "";       // the folders the ticks belong to; "" after an install: then they are made new
+        readonly List<Control> browse = new List<Control>();
         readonly FlatButton play = new FlatButton(), finish = new FlatButton(), more = new FlatButton();
         readonly FlatButton update = new FlatButton();
         readonly BackgroundWorker net = new BackgroundWorker();     // the update check and the download, beside the window
@@ -472,6 +478,7 @@ namespace CompleteEdition
         readonly string where;   // the folder under VODKA\_backups that holds what was replaced
         Action<DialogResult> answer;     // what happens after the question on the page
         string about = "";       // the overview, as it stands in the box
+        bool choosing;           // the buttons of the first page are shown, no question and no end
         bool overview;           // the box shows it now
         string running = "";     // the work going on: plan, install, uninstall, check
         readonly List<Control> actions = new List<Control>(), asking = new List<Control>(), done = new List<Control>();
@@ -488,7 +495,7 @@ namespace CompleteEdition
             float dpi;
             using (Graphics g = CreateGraphics()) dpi = g.DpiY / 96f;
             int height = Math.Max(600, Math.Min(m.Local ? 760 : 860, (int)(Screen.PrimaryScreen.WorkingArea.Height / dpi) - 48));
-            int art = Math.Min(m.Local ? 300 : 190, Math.Max(m.Local ? 150 : 110, height - (m.Local ? 460 : 640)));
+            int art = Math.Min(m.Local ? 300 : 150, Math.Max(m.Local ? 150 : 110, height - (m.Local ? 460 : 640)));
             ClientSize = new Size(900, height);
             MinimumSize = new Size(760, 560);
             StartPosition = FormStartPosition.CenterScreen;
@@ -642,7 +649,8 @@ namespace CompleteEdition
         // Asks GitHub's public list of releases whether a newer version of the same kind is out. Nothing is downloaded here.
         void CheckUpdate(bool asked)
         {
-            if (net.IsBusy || work.IsBusy || answer != null) return;
+            if (work.IsBusy || answer != null) return;
+            if (net.IsBusy) { if (asked && netDoing == "check") { netAsked = true; Tell("Asking GitHub for the newest version."); } return; }
             netAsked = asked;
             netDoing = "check";
             if (asked) Tell("Asking GitHub for the newest version.");
@@ -670,6 +678,7 @@ namespace CompleteEdition
                 if (e.Error == null) { Run("install"); return; }
                 now.Text = "Stopped";
                 Say("Stopped: " + e.Error.Message);
+                if (e.Error is UnauthorizedAccessException) { NoRight(); return; }
                 Say("Nothing was put in. Click Install to try again. The same files are also on the release page, to download by hand and put beside this program.");
                 Tell("The files were not downloaded: " + FirstLine(e.Error.Message));
                 return;
@@ -681,6 +690,7 @@ namespace CompleteEdition
                 {
                     now.Text = "Stopped";
                     Say("Stopped: " + e.Error.Message);
+                    if (e.Error is UnauthorizedAccessException) { NoRight(); return; }
                     Say("This version works on as it is. The new one is also on the release page, to download by hand.");
                     Tell("The update was not downloaded: " + FirstLine(e.Error.Message));
                     return;
@@ -698,6 +708,7 @@ namespace CompleteEdition
                 catch (Exception x) { Say(x.Message); Tell("The new installer is downloaded but did not start. Start it yourself: " + exe); }
                 return;
             }
+            if (work.IsBusy || answer != null || !install.Visible) return;      // in the middle of something else: Check for updates asks again
             if (e.Error != null)
             {
                 // by itself at the start: no connection is nobody's problem, the installer works without one
@@ -706,7 +717,6 @@ namespace CompleteEdition
             }
             Release r = (Release)e.Result;
             if (r == null) { if (netAsked) Tell("This is the newest version (" + m.Version + ")."); return; }
-            if (work.IsBusy || answer != null || !install.Visible) return;      // in the middle of something else: Check for updates asks again
             log.Clear();
             Say("You have " + m.Version + ". On GitHub: " + r.Version + (r.Page.Length > 0 ? "  (" + r.Page + ")" : ""));
             Say("");
@@ -725,6 +735,8 @@ namespace CompleteEdition
                 net.RunWorkerAsync(r);
             });
         }
+
+        void NoRight() { Tell("This program may not write into the folder it is in. Move it into a folder of your own, for example in Downloads, and start it there."); }
 
         string SubLine()
         {
@@ -745,6 +757,7 @@ namespace CompleteEdition
             b.Text = "Browse";
             b.SetBounds(right - bw, y, bw, 32);
             b.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            browse.Add(b);
             b.Click += delegate
             {
                 using (FolderBrowserDialog d = new FolderBrowserDialog())
@@ -775,6 +788,7 @@ namespace CompleteEdition
         {
             foreach (List<Control> g in new List<Control>[] { actions, asking, done })
                 foreach (Control c in g) c.Visible = g == shown;
+            choosing = shown == actions;
             ListButtons();
         }
 
@@ -784,8 +798,8 @@ namespace CompleteEdition
             if (m.Local) return;
             pick.Visible = overview;
             logFrame.Visible = !overview;
-            all.Visible = only.Visible = steps.Visible && overview;
-            back.Visible = steps.Visible && !overview;
+            all.Visible = only.Visible = choosing && overview;
+            back.Visible = choosing && !overview;
         }
 
         // The buttons of a group that are shown, one beside the other: no hole where a hidden one would be.
@@ -827,6 +841,7 @@ namespace CompleteEdition
             else if (Files.Running(m.Closed).Count > 0) Tell("The game is running. Close it, then click " + go + ".");
             else if (Missing().Length > 0) Tell(Missing() + " not in that folder yet. Click Get the other mods, get " + (Missing().EndsWith("are") ? "them from their authors" : "it from its author") + ", then click Install.");
             else if (m.Local) Tell(Installed(v) ? "This backup is in place. Verify checks it; Undo that goes back to before it." : "Ready. Click Put it back to go back to this backup.");
+            else if (states != null && cutOff) Tell("An earlier install was cut off. Click Install: it puts that back first.");
             else if (states == null) Tell("Looking at what is in your folders.");
             else
             {
@@ -866,7 +881,7 @@ namespace CompleteEdition
             pick.Bounds = place.Bounds;
             pick.Anchor = place.Anchor;
             pick.BackColor = Theme.Back;
-            int below = Math.Min(104, pick.Height / 3);
+            int below = Math.Min(80, pick.Height / 3);
             mods.CheckBoxes = true;
             mods.SetBounds(0, 0, pick.Width, pick.Height - below - 8);
             mods.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
@@ -887,7 +902,9 @@ namespace CompleteEdition
             Dictionary<string, long> size = new Dictionary<string, long>();
             foreach (FileItem f in m.Files) { long n; size.TryGetValue(f.Mod, out n); size[f.Mod] = n + f.Size; }
             ticking = true;
-            foreach (ModInfo i in m.Mods)
+            List<ModInfo> order = m.Mods.FindAll(delegate(ModInfo i) { return i.Id == "hustlecity"; });
+            order.AddRange(m.Mods.FindAll(delegate(ModInfo i) { return i.Id != "hustlecity"; }));
+            foreach (ModInfo i in order)
             {
                 long n;
                 size.TryGetValue(i.Name, out n);
@@ -903,8 +920,8 @@ namespace CompleteEdition
             mods.SelectedIndexChanged += delegate { ShowMod(); };
             look.DoWork += delegate(object s, DoWorkEventArgs e)
             {
-                Setup t = (Setup)e.Argument;
-                e.Result = new object[] { t, t.States() };
+                Setup t = (Setup)((object[])e.Argument)[0];
+                e.Result = new object[] { ((object[])e.Argument)[1], t.States(), t.CutOff() };
             };
             look.RunWorkerCompleted += Looked;
         }
@@ -923,22 +940,25 @@ namespace CompleteEdition
             bool can = v.Length > 0 && g.Length > 0 && Directory.Exists(v) && Directory.Exists(g);
             Setup s = null;
             try { if (can) s = Make(); } catch (Exception e) { Tell(FirstLine(e.Message)); }
-            locked = s != null;
-            install.Enabled = s == null;
+            if (!work.IsBusy) Looking(s != null);
             Words();
             if (s == null) return;
             s.Pick = null;
-            look.RunWorkerAsync(s);
+            look.RunWorkerAsync(new object[] { s, v + "|" + g });
         }
 
         void Looked(object sender, RunWorkerCompletedEventArgs e)
         {
             if (lookAgain) { lookAgain = false; Look(); return; }
-            install.Enabled = !work.IsBusy && netDoing != "download" && netDoing != "parts";
-            locked = !install.Enabled;
-            if (e.Error != null) { Tell(FirstLine(e.Error.Message)); return; }
-            states = (List<ModState>)((object[])e.Result)[1];
-            SetTicks(Setup.Usual(m, states));
+            if (!work.IsBusy && netDoing != "download" && netDoing != "parts") Looking(false);
+            if (e.Error != null) { Tell("Your folders could not be looked at: " + FirstLine(e.Error.Message) + " Click Install to try again."); return; }
+            object[] r = (object[])e.Result;
+            cutOff = (bool)r[2];
+            states = (List<ModState>)r[1];
+            bool none = !states.Exists(delegate(ModState x) { return x.There; });
+            if (lookedAt == (string)r[0] || chosen && none && lookedAt.Length == 0) SetTicks(Ticks());      // his own ticks stay
+            else SetTicks(Setup.Usual(m, states));
+            lookedAt = (string)r[0];
             Status();
         }
 
@@ -962,6 +982,8 @@ namespace CompleteEdition
         {
             List<string> on = new List<string>();
             foreach (ModInfo i in m.Mods) if (id == null || i.Id == id) on.Add(i.Name);
+            if (locked) return;
+            chosen = true;
             if (!overview) Overview();
             SetTicks(Setup.With(m, states, on));
         }
@@ -970,6 +992,7 @@ namespace CompleteEdition
         void Ticked(ListViewItem item)
         {
             if (ticking) return;
+            chosen = true;
             HashSet<string> on = Ticks();
             if (item.Checked) on = Setup.With(m, states, on);
             else
@@ -987,7 +1010,7 @@ namespace CompleteEdition
             {
                 ModState s = states == null ? null : states.Find(delegate(ModState x) { return x.Mod == i.Tag; });
                 i.SubItems[2].Text = s == null ? "" : !s.There ? "not there" : s.Same ? "up to date" : s.Theirs ? "another version" : s.Other > 0 ? "older version" : "not complete";
-                i.SubItems[4].Text = i.Checked ? (s != null && s.Same ? Stays : s != null && s.Theirs ? "replaced by ours" : s != null && s.There ? "updated" : "put in") : s != null && s.There && s.ByUs ? "taken out" : Stays;
+                i.SubItems[4].Text = i.Checked ? (s != null && s.Same ? Stays : s != null && s.Theirs ? "replaced by ours" : s != null && s.There ? "updated" : "put in") : s != null && s.There && s.ByUs && !s.Theirs ? "taken out" : Stays;
             }
             mods.Invalidate();
         }
@@ -1003,7 +1026,7 @@ namespace CompleteEdition
             foreach (ModInfo x in m.Mods) if (x.Needs.Contains(i.Name)) by.Add(x.Name);
             if (by.Count > 0) b.AppendLine("Needed by: " + string.Join(", ", by.ToArray()) + ".");
             ModState s = states == null ? null : states.Find(delegate(ModState x) { return x.Mod == i; });
-            if (s != null && s.Theirs) b.AppendLine("Yours is another version, and it did not come with this pack, so it may be newer. It stays unless you tick it.");
+            if (s != null && s.Theirs) b.AppendLine("Yours is another version than any of ours, so it may be newer. It stays as it is unless you tick it; then it becomes the version of this pack, and yours is kept in the backup folder.");
             else if (s != null && s.There && !s.ByUs) b.AppendLine("This installer did not put it there. Without the tick it stays as it is; with it, it becomes the version of this pack, and the old files are kept.");
             detail.Text = b.ToString();
             detail.Select(0, 0);
@@ -1078,7 +1101,7 @@ namespace CompleteEdition
         {
             Setup s = new Setup(m, AppDomain.CurrentDomain.BaseDirectory, vodka.Text.Trim(), game.Text.Trim());
             s.WithProgress = progress.Checked;
-            if (!m.Local && states != null) s.Pick = Ticks();
+            if (!m.Local) s.Pick = Ticks();
             s.OverNewer = overNewer;
             return s;
         }
@@ -1118,7 +1141,7 @@ namespace CompleteEdition
             Mode(asking);
             no.Visible = noText != null;
             Line(asking);
-            vodka.Enabled = game.Enabled = false;
+            Folders(false);
             yes.Focus();
         }
 
@@ -1126,7 +1149,7 @@ namespace CompleteEdition
         {
             Action<DialogResult> then = answer;
             answer = null;
-            vodka.Enabled = game.Enabled = true;
+            Folders(true);
             Mode(actions);
             Status();
             if (then != null) then(r);
@@ -1140,7 +1163,13 @@ namespace CompleteEdition
             {
                 overNewer = false;
                 List<string> bad = Make().Problems();
-                if (bad.Count > 0) InTheWay(bad); else Run("plan");
+                if (bad.Count > 0) { InTheWay(bad); return; }
+                if (m.Local) { Run("plan"); return; }
+                if (states == null) { Look(); return; }      // the look failed: once more
+                if (!cutOff) { Run("plan"); return; }
+                log.Clear();
+                Say("An earlier install did not get to its end, so your folders hold half of it. That is put back first, to how it was before. Then the list is made new and you can install.");
+                Ask("An earlier install was cut off. Put that back first?", "Yes, put it back", null, delegate(DialogResult r) { if (r == DialogResult.Yes) Run("mend"); else Overview(); });
             }
             catch (Exception e) { Say(e.Message); Tell(FirstLine(e.Message)); }
         }
@@ -1160,7 +1189,7 @@ namespace CompleteEdition
             }
             if (p.New.Count > 0) Say("Put in: " + string.Join(", ", p.New.ToArray()));
             if (p.Update.Count > 0) Say("Updated: " + string.Join(", ", p.Update.ToArray()));
-            if (p.Away.Count > 0) Say("Taken out: " + string.Join(", ", p.Away.ToArray()) + ". The files go to the backup folder, their settings stay.");
+            if (p.Away.Count > 0) Say("Taken out: " + string.Join(", ", p.Away.ToArray()) + ". The files go to the backup folder, their settings stay. If you had another version of it before our install, that one comes back with Uninstall all.");
             ModInfo trunks = m.Mods.Find(delegate(ModInfo i) { return i.Id == "realistictrunks"; });
             if (trunks != null && p.Away.Contains(trunks.Name)) Say(Trunks);
             if (p.NewMaxScripts > 0) Say("vise.ini: VISE is set to take " + p.MaxScripts + " scripts, and there would be " + p.Scripts + ". Above its number it loads none at all, so it is set to " + p.NewMaxScripts + ".");
@@ -1257,7 +1286,7 @@ namespace CompleteEdition
             percent.Text = "";
             running = what;
             Buttons(false);
-            Tell(what == "plan" ? "Looking at what is there and what has to be done." : what == "install" ? "Installing. This takes a few minutes; leave the window open." : what == "uninstall" ? "Taking the files out. Leave the window open." : "Checking every file against the pack.");
+            Tell(what == "mend" ? "Putting back what was cut off." : what == "plan" ? "Looking at what is there and what has to be done." : what == "install" ? "Installing. This takes a few minutes; leave the window open." : what == "uninstall" ? "Taking the files out. Leave the window open." : "Checking every file against the pack.");
             now.Text = Phase(what, 0, "");
             try
             {
@@ -1271,8 +1300,22 @@ namespace CompleteEdition
         void Buttons(bool on)
         {
             foreach (Control c in actions) c.Enabled = on;
-            locked = !on;
+            Folders(on);
+            if (on && look.IsBusy) Looking(true); else locked = !on;
+        }
+
+        // During a question and during work the folders stay what they were when it began.
+        void Folders(bool on)
+        {
             vodka.Enabled = game.Enabled = on;
+            foreach (Control b in browse) b.Enabled = on;
+        }
+
+        // While the folders are compared nothing starts: it would work from a list that is not made yet, or find our own hands on a file.
+        void Looking(bool on)
+        {
+            locked = on;
+            foreach (Control b in new Control[] { install, check, remove, all, only }) b.Enabled = !on;
         }
 
         // What the bar is doing, in words a player understands. The detail from the engine follows in the same line.
@@ -1282,6 +1325,7 @@ namespace CompleteEdition
             if (p >= 100) phase = "Done";
             else if (what == "check") phase = "Verifying the installed files";
             else if (what == "uninstall") phase = "Taking the files out and putting the old ones back";
+            else if (what == "mend") phase = "Putting back what was cut off";
             else if (what == "plan") phase = "Looking at what is there already";
             else if (p < 30) phase = "Looking at what is there already";
             else if (p < 75) phase = "Unpacking the files";
@@ -1305,6 +1349,7 @@ namespace CompleteEdition
                 if (!m.Local) foreach (ChangeItem c in s.Changes().Keys) changes.Add(c.Mod + ": " + c.What);
                 e.Result = new object[] { plan, s.Notes(), m.Local ? "" : s.Found(), changes };
             }
+            else if (what == "mend") s.Mend();
             else if (what == "install")
             {
                 int put = s.Install();
@@ -1320,7 +1365,7 @@ namespace CompleteEdition
                 CheckResult r = s.Check();
                 int off = r.Missing.Count + r.Changed.Count;
                 List<string> needs = s.Needs();
-                e.Result = new object[] { (needs.Count > 0 ? string.Join("\r\n\r\n", needs.ToArray()) + "\r\n\r\n" : "") + Program.Tell(r), off == 0 && !s.Playable() ? "Our " + r.Good + " files are in place, but something from another author is missing. It is named in the box below." : off == 0 ? "All " + r.Good + " files are in place and as they should be." : off + " files are missing or changed; the list is below. Click " + (m.Local ? "Put it back" : "Install") + " to put them right.", false };
+                e.Result = new object[] { (needs.Count > 0 ? string.Join("\r\n\r\n", needs.ToArray()) + "\r\n\r\n" : "") + Program.Tell(r), off == 0 && !s.Playable() ? "Our " + r.Good + " files are in place, but something from another author is missing. It is named in the box below." : off == 0 ? "All " + r.Good + " files of ours are in place and as they should be." + (r.Theirs.Count > 0 ? " " + Mods(r.Theirs.Count) + " in another version, not from us: see below." : "") : off + " files are missing or changed; the list is below. " + (m.Local ? "Click Put it back" : "Tick their mods and click Install") + " to put them right.", false };
             }
         }
 
@@ -1335,6 +1380,8 @@ namespace CompleteEdition
                 Tell("Stopped: " + FirstLine(e.Error.Message));
                 return;
             }
+            if (running == "mend") { lookedAt = ""; Overview(); Look(); return; }
+            if (running != "check" && running != "plan") { lookedAt = ""; chosen = false; }      // the ticks follow what is there now
             object[] r = (object[])e.Result;
             if (running == "plan")
             {

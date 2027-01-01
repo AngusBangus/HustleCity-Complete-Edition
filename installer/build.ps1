@@ -90,6 +90,8 @@ try {
         Write-Host 'The same files without the exe'
         & $Python -I "$PSScriptRoot\make_files_zip.py" $folder | Out-Host
         if ($LASTEXITCODE -ne 0) { throw 'make_files_zip.py stopped' }
+        & $Python -I "$PSScriptRoot\make_installer_zip.py" $folder | Out-Host
+        if ($LASTEXITCODE -ne 0) { throw 'make_installer_zip.py stopped' }
         Write-Host 'Looking for anything personal in all that is handed out'
         & $Python -I "$PSScriptRoot\..\tools\pii_check.py" --patterns $private $folder $notes | Out-Host
         if ($LASTEXITCODE -ne 0) { throw "Something personal is in it, or it could not be looked through (above). It stays unfinished: $folder" }

@@ -49,10 +49,10 @@ namespace CompleteEdition
         public ModInfo Mod;
         public int Good, Other, Gone;                    // its files: the same, another version, not there. Settings files and licence texts do not count
         public int Own;                                  // of the other versions: those that are not from a pack of ours
-        public bool ByUs;                                // this installer put it in
+        public bool ByUs;                                // this installer put it in, and it is still what we put in
         public bool There { get { return Good + Other > 0; } }
         public bool Same { get { return There && Other + Gone == 0; } }
-        public bool Theirs { get { return Own > 0 && !ByUs; } }     // the player got it somewhere else, maybe a newer one: it stays unless it is ticked by hand
+        public bool Theirs { get { return Own > 0; } }     // the player got it somewhere else, maybe a newer one: all of it stays unless it is ticked by hand
     }
 
     // What comes out of a folder: an old or unticked file of ours. KeepAs: the game's own file goes back to its name.
@@ -77,7 +77,7 @@ namespace CompleteEdition
         public List<string> PartProblems()
         {
             List<string> l = new List<string>();
-            foreach (PartInfo x in Missing) l.Add("Not beside the installer, or not complete: " + x.Name);
+            foreach (PartInfo x in Missing) l.Add("Not beside the installer, or damaged: " + x.Name + ". Download it again.");
             return l;
         }
     }
@@ -688,6 +688,7 @@ namespace CompleteEdition
         public int Good;
         public List<string> Missing = new List<string>();
         public List<string> Changed = new List<string>();
+        public List<string> Theirs = new List<string>();      // mods in another version that is not from us
         public List<string> Settings = new List<string>();
     }
 
@@ -735,6 +736,8 @@ namespace CompleteEdition
 
         // The installer and the backup tool each have a folder and a mark of their own, and never undo what the other did.
         string Tool { get { return m.Local ? "backup" : "edition"; } }
+        // Behind the mark of a run with a BACK line. The installers before 0.2.5 do not know that line and would leave the game without its own file: they refuse a mark they do not know.
+        const string Since025 = "-0.2.5";
         string Own { get { return m.Local ? "_backups/Backup-Restore" : "_backups/Complete-Edition"; } }
         string OwnFolder { get { return Path.Combine(roots["vodka"], Own.Replace('/', Path.DirectorySeparatorChar)); } }
         string OtherFolder { get { return Path.Combine(roots["vodka"], "_backups", m.Local ? "Complete-Edition" : "Backup-Restore"); } }
@@ -782,10 +785,10 @@ namespace CompleteEdition
         // Is it there? Where the game has a file of the same name, only if that one is kept beside it: else what stands there is the game's.
         bool IsIn(FileItem f) { return File.Exists(Target(f.Root, f.Path)) && (f.KeepAs.Length == 0 || File.Exists(Target(f.Root, f.KeepAs))); }
 
-        // What this installer put in and did not take out again: root/path.
-        HashSet<string> Ours()
+        // What this installer put in and did not take out again: root/path, and the sum it had.
+        Dictionary<string, string> Ours()
         {
-            HashSet<string> l = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, string> l = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             List<string> runs = Runs();
             for (int i = runs.Count - 1; i >= 0; i--)      // the oldest first
             {
@@ -793,7 +796,7 @@ namespace CompleteEdition
                 foreach (string s in File.ReadAllLines(Path.Combine(runs[i], "journal.txt")))
                 {
                     string[] c = s.Split('\t');
-                    if (c[0] == "NEW" || c[0] == "OLD" || c[0] == "KEPT") l.Add(c[1] + "/" + c[2]);
+                    if (c[0] == "NEW" || c[0] == "OLD" || c[0] == "KEPT") l[c[1] + "/" + c[2]] = c[3];
                     else if (c[0] == "GONE" || c[0] == "BACK") l.Remove(c[1] + "/" + c[2]);
                 }
             }
@@ -806,7 +809,7 @@ namespace CompleteEdition
             Dictionary<string, ModState> by = new Dictionary<string, ModState>();
             List<ModState> all = new List<ModState>();
             foreach (ModInfo i in m.Mods) { ModState s = new ModState(); s.Mod = i; by[i.Name] = s; all.Add(s); }
-            HashSet<string> ours = Ours();
+            Dictionary<string, string> ours = Ours();
             for (int i = 0; i < m.Files.Count; i++)
             {
                 FileItem f = m.Files[i];
@@ -814,16 +817,13 @@ namespace CompleteEdition
                 ModState s;
                 if (!Counts(f) || !by.TryGetValue(f.Mod, out s)) continue;
                 string t = Target(f.Root, f.Path);
-                bool there = IsIn(f);
-                if (there && ours.Contains(f.Entry)) s.ByUs = true;
-                if (!there) s.Gone++;
-                else
-                {
-                    string sum = Files.Sha(t);
-                    if (sum == f.Sha) { s.Good++; continue; }
-                    s.Other++;
-                    if (s.Mod.Id != "hustlecity" && !s.Mod.Was.Contains(sum)) s.Own++;
-                }
+                if (!IsIn(f)) { s.Gone++; continue; }
+                string sum = Files.Sha(t), put;
+                if (!ours.TryGetValue(f.Entry, out put)) put = "";
+                if (put == sum || put.Length > 0 && s.Mod.Id == "hustlecity") s.ByUs = true;
+                if (sum == f.Sha) { s.Good++; continue; }
+                s.Other++;
+                if (s.Mod.Id != "hustlecity" && put != sum && !s.Mod.Was.Contains(sum)) s.Own++;
             }
             return all;
         }
@@ -875,7 +875,7 @@ namespace CompleteEdition
             {
                 if (!p.Put.Exists(delegate(FileItem f) { return f.Part == x.Name; })) continue;
                 FileInfo f2 = new FileInfo(Path.Combine(parts, x.Name));
-                if (!f2.Exists || f2.Length != x.Size) p.Missing.Add(x);
+                if (!f2.Exists || f2.Length != x.Size || Files.Sha(f2.FullName) != x.Sha) p.Missing.Add(x);
             }
             foreach (FileItem f in p.Put)
             {
@@ -892,14 +892,16 @@ namespace CompleteEdition
             return p;
         }
 
-        // A mod that is not ticked comes out if this installer put it in. One from somewhere else is not ours to move. Its settings stay for the next time.
+        // A mod that is not ticked comes out if this installer put it in. One from somewhere else, or updated by the player since, is not ours to move. Its settings stay for the next time.
         void TakeOut(Plan p)
         {
             if (Pick == null) return;
-            HashSet<string> ours = Ours();
+            Dictionary<string, string> ours = Ours();
+            HashSet<string> stay = new HashSet<string>();
+            foreach (ModState s in States()) if (s.Theirs) stay.Add(s.Mod.Name);
             foreach (FileItem f in m.Files)
             {
-                if (Ticked(f.Mod) || f.Keep || !ours.Contains(f.Entry) || !File.Exists(Target(f.Root, f.Path))) continue;
+                if (Ticked(f.Mod) || stay.Contains(f.Mod) || f.Keep || !ours.ContainsKey(f.Entry) || !File.Exists(Target(f.Root, f.Path))) continue;
                 if (f.KeepAs.Length > 0 && !File.Exists(Target(f.Root, f.KeepAs)))
                 {
                     Log("The game's own " + f.Path + " is not here as " + f.KeepAs + ", so ours stays. Verify the game's files in its launcher to get the game's back.");
@@ -991,7 +993,7 @@ namespace CompleteEdition
                 foreach (string s in File.ReadAllLines(Path.Combine(run, "journal.txt")))
                 {
                     string[] c = s.Split('\t');
-                    if (c[0] == "TOOL" && c.Length > 1 && c[1] != Tool) l.Add("This was put in by " + OtherName + ", not by this program: " + run);
+                    if (c[0] == "TOOL" && c.Length > 1 && c[1] != Tool && c[1] != Tool + Since025) l.Add("This was put in by " + OtherName + ", not by this program: " + run);
                     if (c.Length < 3 || c[0] != "ROOT") continue;
                     if (!roots.ContainsKey(c[1]) || Same(roots[c[1]], c[2])) continue;
                     string t = "What is in this VODKA folder was put in together with another folder. Pick that one: " + c[2];
@@ -1185,12 +1187,6 @@ namespace CompleteEdition
             Stop(plan.PartProblems());
             List<FileItem> todo = plan.Put;
             if (plan.Nothing) { Log("Everything is in place already."); return 0; }
-            foreach (PartInfo p in m.Parts)
-            {
-                if (!todo.Exists(delegate(FileItem f) { return f.Part == p.Name; })) continue;
-                Progress(30, "Checking " + p.Name);
-                if (Files.Sha(Path.Combine(parts, p.Name)) != p.Sha) throw new InvalidDataException(p.Name + " is damaged. Download it again.");
-            }
             CheckLengths(todo);
             long need = plan.Bytes + (200L << 20);
             Dictionary<string, long> others = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
@@ -1421,7 +1417,7 @@ namespace CompleteEdition
             using (FileStream s = new FileStream(journal, FileMode.CreateNew, FileAccess.Write))
             using (StreamWriter j = new StreamWriter(s, new UTF8Encoding(false)))
             {
-                j.WriteLine("TOOL\t" + Tool + "\t\t");
+                j.WriteLine("TOOL\t" + Tool + (gone.Exists(delegate(OutItem o) { return o.KeepAs.Length > 0; }) ? Since025 : "") + "\t\t");
                 foreach (string k in new string[] { "vodka", "game", "saves", "launcher" })
                     if (roots.ContainsKey(k) && (m.Local || k == "vodka" || k == "game")) j.WriteLine("ROOT\t" + k + "\t" + roots[k] + "\t");
                 for (int i = 0; i < todo.Count; i++)
@@ -1496,6 +1492,18 @@ namespace CompleteEdition
             }
         }
 
+        // An install was broken off: what is in the folders now is half of it, so no list and no plan is made from that.
+        public bool CutOff() { return Runs().Exists(delegate(string run) { return !Finished(run); }); }
+
+        public void Mend()
+        {
+            List<string> l = new List<string>();
+            foreach (string r in Files.Running(m.Closed)) l.Add("Still running, close it first: " + r);
+            l.AddRange(OtherFolders());
+            Stop(l);
+            FinishBroken();
+        }
+
         public List<string> UninstallProblems()
         {
             List<string> l = new List<string>();
@@ -1518,6 +1526,7 @@ namespace CompleteEdition
             int n = 0;
             List<string> runs = Runs();
             List<string> theirs = RunsIn(OtherFolder);
+            HashSet<string> leave = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             for (int i = 0; i < runs.Count; i++)
             {
                 if (theirs.Count > 0 && Number(theirs[0]) > Number(runs[i]))
@@ -1526,14 +1535,17 @@ namespace CompleteEdition
                     break;
                 }
                 Progress(i * 100 / runs.Count, "Taking out " + Path.GetFileName(runs[i]));
-                n += Undo(runs[i]);     // stops here when a file is locked: an older install must not be undone over a newer one
+                n += Undo(runs[i], leave);     // stops here when a file is locked: an older install must not be undone over a newer one
             }
             Progress(100, "Done");
             return n;
         }
 
         // Backwards through one journal. A file that cannot be moved is left for the next time; all the others go on.
-        int Undo(string run)
+        int Undo(string run) { return Undo(run, new HashSet<string>()); }
+
+        // leave: what the player put where a file of ours had been taken out. No older run touches it.
+        int Undo(string run, HashSet<string> leave)
         {
             string journal = Path.Combine(run, "journal.txt");
             string[] lines = File.ReadAllLines(journal);
@@ -1545,7 +1557,7 @@ namespace CompleteEdition
                 if (c.Length < 4 || c[0] == "DONE" || c[0] == "ROOT" || c[0] == "TOOL") continue;
                 try
                 {
-                    if (UndoLine(run, c)) n++;
+                    if (UndoLine(run, c, leave)) n++;
                 }
                 catch (IOException e) { stuck.Add(c[2] + ": " + e.Message); }
                 catch (UnauthorizedAccessException e) { stuck.Add(c[2] + ": " + e.Message); }
@@ -1560,9 +1572,10 @@ namespace CompleteEdition
             return n;
         }
 
-        bool UndoLine(string run, string[] c)
+        bool UndoLine(string run, string[] c, HashSet<string> leave)
         {
-            string t = Target(c[1], c[2]);
+            string t = Target(c[1], c[2]), entry = c[1] + "/" + c[2];
+            if (leave.Contains(entry)) return false;
             if (c[0] == "DIR")
             {
                 if (Directory.Exists(t) && Directory.GetFileSystemEntries(t).Length == 0) Directory.Delete(t);
@@ -1577,7 +1590,7 @@ namespace CompleteEdition
                 string kept = Target(c[1], c[4]);
                 if (File.Exists(kept + Files.Half)) File.Delete(kept + Files.Half);
                 if (!File.Exists(b)) return false;
-                if (File.Exists(t) && File.Exists(kept)) { Log("Something new stands at " + c[2] + ", so ours stays in " + b); return false; }
+                if (File.Exists(t) && File.Exists(kept)) { Log("Something new stands at " + c[2] + ", so ours stays in " + b); leave.Add(entry); return false; }
                 if (File.Exists(t)) Files.Move(t, kept);
                 Step("undo");
                 Files.Move(b, t);
@@ -1587,7 +1600,7 @@ namespace CompleteEdition
             {
                 // an old file that was moved out of the way: it goes back where it was, unless something stands there now
                 if (!File.Exists(b)) return false;
-                if (File.Exists(t)) { Log("Something new stands at " + c[2] + ", so the old one stays in " + b); return false; }
+                if (File.Exists(t)) { Log("Something new stands at " + c[2] + ", so the old one stays in " + b); leave.Add(entry); return false; }
                 Files.Move(b, t);
                 return true;
             }
@@ -1625,12 +1638,18 @@ namespace CompleteEdition
         {
             CheckResult r = new CheckResult();
             HashSet<string> mods = Pick;
-            if (mods == null && m.Mods.Count > 0)
+            if (m.Mods.Count > 0)
             {
-                HashSet<string> ours = Ours();
-                mods = new HashSet<string>();
-                foreach (FileItem f in m.Files) if (Counts(f) && (ours.Contains(f.Entry) || IsIn(f))) mods.Add(f.Mod);
-                if (mods.Count == 0) mods = null;
+                HashSet<string> there = new HashSet<string>(), theirs = new HashSet<string>();
+                Dictionary<string, string> ours = Ours();
+                foreach (ModState s in States())
+                {
+                    bool put = m.Files.Exists(delegate(FileItem f) { return f.Mod == s.Mod.Name && Counts(f) && ours.ContainsKey(f.Entry); });
+                    if (s.Theirs && !put) { theirs.Add(s.Mod.Name); if (mods == null || mods.Contains(s.Mod.Name)) r.Theirs.Add(s.Mod.Name); }
+                    else if (s.There || put) there.Add(s.Mod.Name);
+                }
+                if (mods == null) mods = there.Count + theirs.Count > 0 ? there : m.WithNeeds(m.Mods.ConvertAll(delegate(ModInfo x) { return x.Name; }));
+                else { mods = new HashSet<string>(mods); mods.ExceptWith(theirs); }
             }
             for (int i = 0; i < m.Files.Count; i++)
             {

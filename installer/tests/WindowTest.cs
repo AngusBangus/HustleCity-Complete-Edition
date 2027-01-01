@@ -132,6 +132,7 @@ namespace CompleteEdition
             w = new Window(m, "# Setting it up\nThe guide.\n");
             w.Show();
             Pump(300);
+            Is(Get<Button>(w, "all").Visible && Get<Button>(w, "only").Visible && !Get<Button>(w, "back").Visible, "the list and its two buttons are there from the start");
             Folder("vodka", ""); Folder("game", "");
             Is(Sentence.StartsWith("Pick the VODKA folder and the game folder"), "no folders yet: says to pick both");
             Layout(w, "no folders");
@@ -158,6 +159,7 @@ namespace CompleteEdition
             Click("install");
             Is(Get<Button>(w, "yes").Visible && !Get<Button>(w, "install").Visible, "Install asks first");
             Layout(w, "the question");
+            foreach (Control b in Get<List<Control>>(w, "browse")) Is(!b.Enabled, "the folders cannot be changed during a question");
             Click("cancel");
             Is(!File.Exists(v + "\\mods\\a.dll") && Get<Button>(w, "install").Visible, "Cancel: nothing goes in");
             Click("install"); Click("yes");
@@ -171,13 +173,17 @@ namespace CompleteEdition
             Click("back");
             Is(Get<Panel>(w, "pick").Visible, "Back to the list");
             Click("check");
-            Is(Sentence.StartsWith("All 9 files are in place"), "Verify: all good");
+            Is(Sentence.StartsWith("All 9 files of ours are in place"), "Verify: all good");
             File.WriteAllText(v + "\\mods\\a.dll", "broken");
             Click("check");
             Is(Sentence.StartsWith("1 files are missing or changed"), "Verify: a broken file is seen");
             Layout(w, "one file broken");
             Click("back");
-            Is(Row("A").SubItems[2].Text == "older version" && Row("A").SubItems[4].Text == "updated" && Sentence.StartsWith("1 mod in your folder is older"), "the list sees it too");
+            Is(Row("A").SubItems[2].Text == "another version" && Row("A").Checked, "the list sees it too, and looking again leaves the ticks alone");
+            Folder("vodka", top + "\\player"); Folder("vodka", v);
+            Is(!Row("A").Checked && Row("A").SubItems[4].Text == "stays as it is", "asked afresh, a version that is not from us has no tick");
+            Tick("A", true);
+            Is(Row("A").SubItems[4].Text == "replaced by ours", "ticked by hand it is replaced");
             Row("A").Selected = true; Pump(50);
             Is(Get<RichTextBox>(w, "detail").Text.StartsWith("A "), "a mod that is selected: what it is");
             Layout(w, "the list with one to update");
@@ -197,9 +203,11 @@ namespace CompleteEdition
             Is(!Row("K").Checked && Row("A").Checked, "and the ticks are what is in the folder");
             Click("all");
             Is(Row("K").Checked, "Tick everything");
+            Tick("K", false);
             Click("steps");
             Is(Box.StartsWith("How it goes:") && Box.IndexOf("# Setting it up") > 0, "Setup guide shows the guide");
             Click("back");
+            Is(!Row("K").Checked, "back from the guide the ticks are as they were");
 
             using (LinkWindow l = new LinkWindow(m, new Setup(m, AppDomain.CurrentDomain.BaseDirectory, v, g)))
             {
