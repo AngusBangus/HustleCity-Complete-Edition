@@ -163,7 +163,7 @@
       ]
     },
     {
-      "id": "kerosene",
+      "id": "kerosene", "needs": ["vicehook"],
       "name": "Kerosene",
       "author": "ACDevkit and contributors",
       "url": "https://github.com/ACDevkit/Kerosene",
@@ -388,7 +388,7 @@
       ]
     },
     {
-      "id": "realistictrunks",
+      "id": "realistictrunks", "needs": ["vicehook"],
       "name": "Realistic Trunks",
       "author": "Tokochev23",
       "url": "https://github.com/Tokochev23/realistic-trunks",
@@ -490,7 +490,7 @@
       ]
     },
     {
-      "id": "streetnames",
+      "id": "streetnames", "needs": ["vicehook"],
       "name": "Street Names",
       "author": "DarthPotato",
       "url": "https://github.com/DarthPotato/street-names",

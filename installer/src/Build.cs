@@ -175,6 +175,15 @@ namespace CompleteEdition
                     Told.Add(name + ": not packed this time, linked instead");
                     continue;
                 }
+                ModInfo info = new ModInfo();
+                info.Id = id; info.Name = name; info.What = Manifest.Str(mod, "what"); info.Version = Manifest.Str(mod, "version");
+                foreach (object x in Manifest.Many(mod, "needs"))
+                {
+                    string other = null;
+                    foreach (object y in Manifest.Many(pack, "mods")) if (Manifest.Str((Dictionary<string, object>)y, "id") == (string)x && Array.IndexOf(leaveOut, (string)x) < 0) other = Manifest.Str((Dictionary<string, object>)y, "name");
+                    if (other == null) Problems.Add(name + " needs " + x + ", and that is not packed"); else info.Needs.Add(other);
+                }
+                M.Mods.Add(info);
                 string home = id == "hustlecity" ? edition : Path.Combine(originals, id);
                 if (!Directory.Exists(home)) { Problems.Add(name + ": its own download is not there: " + home); continue; }
                 // sum and name together: a leftover that a mod wrote on this PC can have the same bytes as a file of its author under another name
@@ -510,12 +519,29 @@ namespace CompleteEdition
 
         // ---- packing ----
 
+        public long Big = 100L << 20;
+        readonly HashSet<string> Apart = new HashSet<string>();
+
+        // A mod this large gets a part file of its own, at the end: who does not tick it does not have to download it.
+        void BigOnesLast()
+        {
+            Dictionary<string, long> size = new Dictionary<string, long>();
+            foreach (FileItem f in M.Files) { long n; size.TryGetValue(f.Mod, out n); size[f.Mod] = n + f.Size; }
+            List<FileItem> small = new List<FileItem>(), big = new List<FileItem>();
+            foreach (ModInfo i in M.Mods) if (size.ContainsKey(i.Name) && size[i.Name] > Big) { Apart.Add(i.Name); big.AddRange(M.Files.FindAll(delegate(FileItem f) { return f.Mod == i.Name; })); }
+            foreach (FileItem f in M.Files) if (!Apart.Contains(f.Mod)) small.Add(f);
+            M.Files.Clear();
+            M.Files.AddRange(small);
+            M.Files.AddRange(big);
+        }
+
         public void Pack(string outFolder, string name, string version, Action<int> progress)
         {
             M.Version = version;
             M.Built = DateTime.Now.ToString("yyyy-MM-dd");      // the day on the clock of the PC that built it
             long all = 1, done = 0;
             foreach (FileItem f in M.Files) all += f.Size;
+            if (!M.Local) BigOnesLast();
             int at = 0;
             while (at < M.Files.Count)
             {
@@ -526,7 +552,7 @@ namespace CompleteEdition
                 {
                     long sum = 0;
                     int count = 0;
-                    while (at < M.Files.Count && (count == 0 || (sum + M.Files[at].Size <= PartLimit && count < 60000)))
+                    while (at < M.Files.Count && !(count > 0 && Apart.Contains(M.Files[at].Mod) && M.Files[at].Mod != M.Files[at - 1].Mod) && (count == 0 || (sum + M.Files[at].Size <= PartLimit && count < 60000)))
                     {
                         FileItem f = M.Files[at];
                         ZipArchiveEntry e = z.CreateEntry(f.Entry, CompressionLevel.Optimal);

@@ -68,6 +68,8 @@ namespace CompleteEdition
                 Needing();
                 Launching();
                 Counting();
+                Picking(m);
+                Setting();
                 Local();
             }
             catch (Exception e) { Console.WriteLine("FAIL  " + e); failed++; }
@@ -222,7 +224,7 @@ namespace CompleteEdition
             Directory.CreateDirectory(g1);
             Is(new Setup(m, o, v1, g1).Problems().Count == 1, "without VODKA it does not start");
             Put(v1 + "\\vodka.exe", "x");
-            Is(new Setup(m, o, v1, g1).Problems().Count == 1, "without the game's own loader it does not start");
+            Is(new Setup(m, o, v1, g1).InstallProblems().Count == 1, "without the game's own loader it does not start");
             Put(g1 + "\\loader.dll", "the game's loader");
             Setup s = new Setup(m, o, v1, g1);
             Is(s.IsThere(m.Links[0]), "sees that a linked mod is there");
@@ -416,11 +418,12 @@ namespace CompleteEdition
                 if (Offline || !Texts.ContainsKey(url)) throw new IOException("GitHub could not be reached (made up).");
                 return Texts[url];
             }
-            public void File(string url, string file)
+            public void File(string url, string file, Action<long> got)
             {
                 Asked.Add(url);
                 if (Offline || !Downloads.ContainsKey(url)) throw new IOException("GitHub could not be reached (made up).");
                 System.IO.File.WriteAllText(file, Downloads[url]);
+                if (got != null) got(Downloads[url].Length);
             }
         }
 
@@ -471,17 +474,34 @@ namespace CompleteEdition
             string site = "https://api.github.com/repositories/4711/releases/assets/", into = top + "\\update\\new", sums = site + "7002";
             net.Downloads[site + "7000"] = "the new installer";
             net.Downloads[site + "7001"] = "the new part";
-            net.Texts[sums] = Files.ShaText("the new installer") + "  " + exe + "\n" + Files.ShaText("something else") + "  " + part + "\n";
+            net.Texts[sums] = Files.ShaText("something else") + "  " + exe + "\n" + Files.ShaText("the new part") + "  " + part + "\n";
             told = Throws(delegate { Updater.Download(r, "no-snow", into, net, null); });
             Is(told != null && told.IndexOf("SHA256SUMS.txt") > 0 && !Directory.Exists(into), "a download with a wrong checksum is refused, and nothing of it is left");
-            net.Texts[sums] = Files.ShaText("the new installer") + "  " + exe + "\n";
-            Is(Throws(delegate { Updater.Download(r, "no-snow", into, net, null); }) != null && !Directory.Exists(into), "a file without a checksum is refused before anything is downloaded");
+            net.Texts[sums] = Files.ShaText("the new part") + "  " + part + "\n";
+            Is(Throws(delegate { Updater.Download(r, "no-snow", into, net, null); }) != null && !Directory.Exists(into), "an installer without a checksum is refused before anything is downloaded");
             net.Texts[sums] = Files.ShaText("the new installer") + "  " + exe + "\r\n" + Files.ShaText("the new part") + " *" + part + "\r\n";
             string got = Updater.Download(r, "no-snow", into, net, null);
-            Is(got == into + "\\" + exe && File.ReadAllText(got) == "the new installer" && File.ReadAllText(into + "\\" + part) == "the new part", "the right checksums: installer and part are there");
+            Is(got == into + "\\" + exe && File.ReadAllText(got) == "the new installer" && Directory.GetFiles(into).Length == 1, "the right checksum: the new installer is there, and nothing else; it gets the parts it needs itself");
             Is(Throws(delegate { Updater.Download(r, "no-snow", into, net, null); }) != null && File.Exists(got), "a folder that is there already is not written over");
             r.Assets.Remove("SHA256SUMS.txt");
             Is(Throws(delegate { Updater.Download(r, "no-snow", top + "\\update\\other", net, null); }) != null && !Directory.Exists(top + "\\update\\other"), "a release without checksums: nothing is downloaded");
+
+            // the exe alone: it gets its own part files, by the sums that are built into it
+            string beside = top + "\\update\\alone", p1 = beside + "\\" + part;
+            Directory.CreateDirectory(beside);
+            mine.Version = "0.2.4-no-snow";
+            List<PartInfo> want = new List<PartInfo>();
+            want.Add(new PartInfo { Name = part, Size = "the new part".Length, Sha = Files.ShaText("the new part") });
+            net.Downloads[site + "7001"] = "the bad part";
+            told = Throws(delegate { Updater.GetParts(mine, want, beside, net, null); });
+            Is(told != null && told.IndexOf(part) >= 0 && Directory.GetFiles(beside).Length == 0, "a part that is not the one this installer was built with is refused, and nothing of it is left");
+            net.Downloads[site + "7001"] = "the new part";
+            Put(p1, "half of i"); Put(p1 + Files.Half, "cut off");
+            int percent = 0;
+            Updater.GetParts(mine, want, beside, net, delegate(int n, string t) { percent = n; });
+            Is(File.ReadAllText(p1) == "the new part" && Directory.GetFiles(beside).Length == 1 && percent > 50, "the right one takes the place of one that was not complete, and the bar moves");
+            mine.Version = "0.2.1-no-snow";
+            Is(Throws(delegate { Updater.GetParts(mine, want, beside, net, null); }) != null, "a version that is not on GitHub any more: said");
         }
 
         static void Changing()
@@ -539,23 +559,172 @@ namespace CompleteEdition
             foreach (string p in new string[] { "scripts/two.luau", "scripts/three.luau", "scripts/four.luau", "scripts/lib/more.luau", "mods/no.luau" })
                 m.Files.Add(new FileItem { Root = "vodka", Path = p, Mod = "P", Sha = "", Size = 1, Part = "" });
             Setup s = new Setup(m, top, v, g);
-            string before = Picture(v), said = string.Join("\n", s.InstallProblems().ToArray());
-            Is(s.InstallProblems().Count == 1 && said.IndexOf(" 4 ") >= 0 && said.IndexOf(" 3") >= 0 && said.IndexOf(ini) >= 0 && said.IndexOf("max_scripts") >= 0, "too many scripts: both numbers and the file to change are named; one there already counts once, parts, disabled and too large ones do not");
-            Is(Throws(delegate { s.Install(); }) == said && Picture(v) == before, "and nothing goes in, vise.ini stays as it is");
-            Is(s.Problems().Count == 0, "our small changes add no script, so they are not held up");
+            Plan p1 = s.MakePlan();
+            Is(p1.Scripts == 4 && p1.MaxScripts == 3 && p1.NewMaxScripts == 128 && p1.Problems.Count == 0, "too many scripts for vise.ini: its number goes up; one there already counts once, parts, disabled and too large ones do not");
             Put(ini, "[luau]\r\nmax_scripts = 4\r\n");
-            Is(s.InstallProblems().Count == 0, "exactly as many as allowed: go");
+            Is(s.MakePlan().NewMaxScripts == 0, "exactly as many as allowed: vise.ini stays as it is");
             Put(ini, "[luau]\r\nmax_scripts = 3\r\nmax_source_bytes = 1048576\r\n");
-            Is(string.Join("\n", s.InstallProblems().ToArray()).IndexOf(" 5 ") >= 0, "a larger size allowed in vise.ini: the large one counts too");
+            Is(s.MakePlan().Scripts == 5, "a larger size allowed in vise.ini: the large one counts too");
             File.Delete(ini);
-            Is(s.InstallProblems().Count == 0, "without a vise.ini VISE takes 64");
+            Is(s.MakePlan().NewMaxScripts == 0, "without a vise.ini VISE takes 64");
             Put(v + "\\scripts\\vise.ini", "[luau]\r\nmax_scripts = 3\r\n");
-            Is(s.InstallProblems().Count == 1, "a vise.ini in the scripts folder counts when there is none above it");
+            Is(s.MakePlan().NewMaxScripts == 128, "a vise.ini in the scripts folder counts when there is none above it");
+            string said;
             for (int i = 0; i < 260; i++) Put(v + "\\scripts\\n" + i + ".luau", "x");
             said = string.Join("\n", s.InstallProblems().ToArray());
             Is(said.IndexOf(" 264 ") >= 0 && said.IndexOf("at least 8") >= 0, "more than VISE can ever load: says how many have to go");
             m.Local = true;
             Is(new Setup(m, top, v, g).InstallProblems().Count == 0, "a backup is put back whole, with its own vise.ini");
+        }
+
+        // A pack with scripts, a loader, a mod that needs it and a large one, packed by the real code.
+        static Manifest Choice(string o)
+        {
+            string from = top + "\\choice-from\\";
+            Builder b = new Builder();
+            b.Big = 50000;
+            string[][] files = { new string[] { "HustleCity", "scripts/hc_a.luau" }, new string[] { "HustleCity", "scripts/hc_b.luau" }, new string[] { "Large", "mods/large.bin" }, new string[] { "ViceHook", "mods/ViceHook.dll" }, new string[] { "Trunks", "mods/trunks.asi" }, new string[] { "Trunks", "mods/trunks.ini" } };
+            foreach (string[] f in files)
+            {
+                Put(from + f[1], f[0] == "Large" ? new string('L', 60000) : "new " + f[1]);
+                FileItem i = new FileItem { Root = "vodka", Path = f[1], Mod = f[0], Size = new FileInfo(from + f[1]).Length, Keep = f[1].EndsWith(".ini") };
+                b.M.Files.Add(i);
+                b.Source[i.Entry] = from + f[1];
+            }
+            b.M.ReadHead(Manifest.Json("{" + Head + "}"));
+            b.M.Mods.Add(new ModInfo { Id = "hustlecity", Name = "HustleCity", What = "w", Version = "1" });
+            b.M.Mods.Add(new ModInfo { Id = "large", Name = "Large", What = "w", Version = "1" });
+            b.M.Mods.Add(new ModInfo { Id = "vicehook", Name = "ViceHook", What = "w", Version = "1" });
+            b.M.Mods.Add(new ModInfo { Id = "trunks", Name = "Trunks", What = "w", Version = "1", Needs = new List<string>(new string[] { "ViceHook" }) });
+            Directory.CreateDirectory(o);
+            b.Pack(o, "c", "1", Nothing);
+            b.Verify(o);
+            return Manifest.Read(Manifest.Write(b.M));
+        }
+
+        static HashSet<string> Only(params string[] names) { return new HashSet<string>(names); }
+        static ModState Of(Setup s, string name) { return s.States().Find(delegate(ModState x) { return x.Mod.Name == name; }); }
+
+        // Pick what you want: only ticked mods go in, unticked ones that we put in come out, others' are left alone.
+        static void Picking(Manifest m)
+        {
+            string o = top + "\\choice-out", v = top + "\\choice\\vodka", g = top + "\\choice\\game", ini = v + "\\vise.ini";
+            Manifest c = Choice(o);
+            Is(c.Parts.Count == 2 && c.Files.Find(delegate(FileItem f) { return f.Mod == "Large"; }).Part == "c.part2.zip" && c.Files.FindAll(delegate(FileItem f) { return f.Part == "c.part1.zip"; }).Count == 5, "a large mod has a part file of its own");
+            Is(c.Mods.Count == 4 && c.Mod("Trunks").Needs.Count == 1 && c.WithNeeds(Only("Trunks")).SetEquals(Only("Trunks", "ViceHook")), "the mods and what they need go through the manifest");
+            Is(Throws(delegate { Manifest.Read("{" + Head + ",\"parts\":[],\"files\":[],\"mods\":[{\"id\":\"a\",\"name\":\"A\",\"needs\":[\"B\"]}]}"); }) != null, "a list that needs a mod it does not have is refused");
+
+            Put(v + "\\vodka.exe", "x");
+            Directory.CreateDirectory(g);
+            Put(ini, "; mine\r\n[luau]\r\nmax_scripts = 3 ; few\r\nother = 1\r\n");
+            Put(v + "\\scripts\\x1.luau", "x"); Put(v + "\\scripts\\x2.luau", "x");
+            string was = Picture(v);
+            Setup s = new Setup(c, o, v, g);
+            Is(Setup.Usual(c, s.States()).Count == 4, "a folder with nothing of the pack: everything is ticked");
+            s.Pick = Only("Trunks");
+            Is(s.InstallProblems().Count == 1 && s.InstallProblems()[0].IndexOf("ViceHook") > 0 && Throws(delegate { s.Install(); }) != null && Picture(v) == was, "a mod without the one it needs: said, and nothing goes in");
+            s.Pick = Only("HustleCity");
+            File.Move(o + "\\c.part2.zip", o + "\\away.zip");
+            Is(s.MakePlan().Missing.Count == 0, "the part file of a mod that is not ticked is not needed");
+            Is(s.Install() == 3 && File.Exists(v + "\\scripts\\hc_a.luau") && !File.Exists(v + "\\mods\\ViceHook.dll"), "HustleCity alone goes in");
+            Is(File.ReadAllText(ini) == "; mine\r\n[luau]\r\nmax_scripts = 128 ; few\r\nother = 1\r\n", "4 scripts where vise.ini takes 3: its number goes up, the rest of it stays");
+            Is(s.Install() == 0 && s.Check().Good == 2 && new Setup(c, o, v, g).Check().Missing.Count == 0, "a second time nothing to do, and Verify looks for no mod that was not ticked");
+            Is(Of(s, "HustleCity").Same && Of(s, "HustleCity").ByUs && !Of(s, "Large").There, "the list says what is in");
+            Is(Setup.Usual(c, s.States()).SetEquals(Only("HustleCity")), "and the ticks begin with what is there");
+
+            s.Pick = Only("HustleCity", "Large");
+            Is(s.InstallProblems().Count == 1 && s.MakePlan().Missing[0].Name == "c.part2.zip", "a part file that is needed and not there: named");
+            File.Move(o + "\\away.zip", o + "\\c.part2.zip");
+            s.Pick = Only("HustleCity", "Large", "Trunks", "ViceHook");
+            Is(s.Install() == 4, "three more are ticked: only they go in");
+            File.WriteAllText(v + "\\mods\\trunks.ini", "my setting");
+            File.WriteAllText(v + "\\scripts\\hc_a.luau", "older");
+            Is(Of(s, "HustleCity").Other == 1 && !Of(s, "HustleCity").Same && Of(s, "Trunks").Same, "another version of a file is seen; changed settings are nobody's fault");
+            string full = Picture(v);
+            s.Pick = Only("HustleCity");
+            Is(s.Install() == 1 + 3 && File.ReadAllText(v + "\\scripts\\hc_a.luau") == "new scripts/hc_a.luau" && !File.Exists(v + "\\mods\\large.bin") && !File.Exists(v + "\\mods\\ViceHook.dll") && !File.Exists(v + "\\mods\\trunks.asi"), "the tick taken off: what we put in comes out, the older file is updated");
+            Is(File.ReadAllText(v + "\\mods\\trunks.ini") == "my setting" && !Of(s, "Trunks").There, "the settings of a mod that is taken out stay for the next time");
+            s.Uninstall();
+            File.Delete(Directory.GetFiles(v + "\\_backups", "trunks.ini", SearchOption.AllDirectories)[0]);
+            Is(Picture(v) == was, "uninstall after all that: as it was before the first one, vise.ini too");
+
+            // somebody else's ViceHook: it counts as there, and it is never taken out
+            Put(v + "\\mods\\ViceHook.dll", "another version");
+            s.Pick = Only("Trunks");
+            Is(s.Install() == 2 && File.ReadAllText(v + "\\mods\\ViceHook.dll") == "another version", "a mod from somewhere else that is not ticked stays as it is, and is good enough for what needs it");
+            s.Pick = Only();
+            Is(s.Install() == 1 && File.Exists(v + "\\mods\\ViceHook.dll"), "nothing ticked: ours comes out, theirs stays");
+            s.Uninstall();
+            File.Delete(v + "\\mods\\ViceHook.dll");
+            s.Pick = null;
+            s.Install();
+            Put(v + "\\mods\\WardrobeStudio.asi", "x");
+            s.Pick = Only("HustleCity");
+            Is(s.InstallProblems().Count == 1 && s.InstallProblems()[0].IndexOf("Outfitters") > 0, "ViceHook is not taken out under Leonida Outfitters");
+
+            // the game's own loader, which ours stands in for
+            string v2 = top + "\\choice2\\vodka", g2 = top + "\\choice2\\game", o2 = top + "\\out";
+            Put(v2 + "\\vodka.exe", "x"); Put(g2 + "\\loader.dll", "the game's loader");
+            was = Picture(v2) + Picture(g2);
+            s = new Setup(m, o2, v2, g2);
+            Is(!Of(s, "K").There, "the game's own loader is not taken for ours");
+            s.Install();
+            Is(Of(s, "K").Same, "with ours in its place the mod is there");
+            full = Picture(v2) + Picture(g2);
+            s.Pick = Only("A");
+            Is(s.Install() > 0 && File.ReadAllText(g2 + "\\loader.dll") == "the game's loader" && !File.Exists(g2 + "\\loader_original.dll") && File.Exists(g2 + "\\truekeys.ini") && File.Exists(v2 + "\\mods\\a.dll"), "its tick taken off: the game's own loader has its name back, the key settings stay");
+            string less = Picture(v2) + Picture(g2);
+            s.Pick = null;
+            s.Install();
+            Is(Picture(v2) + Picture(g2) == full, "ticked again: all as it was with it");
+            s.Uninstall();
+            Is(Picture(v2) + Picture(g2) == was, "and uninstall gives the game its own file back");
+
+            // an error, and a power cut, at every step of taking a mod out
+            s.Install();
+            int broke = 0;
+            bool same = true;
+            for (int at = 1; at < 200; at++)
+            {
+                int n = 0;
+                bool hit = false;
+                Setup t = new Setup(m, o2, v2, g2);
+                t.Pick = Only("A");
+                t.Step = delegate(string where) { if (where != "undo" && !hit && ++n == at) { hit = true; throw new IOException("made up"); } };
+                Throws(delegate { t.Install(); });
+                if (!hit) break;
+                broke++;
+                if (Picture(v2) + Picture(g2) != full) same = false;
+            }
+            Is(broke >= 3 && same, "an error at any of " + broke + " steps of taking a mod out: everything as before");
+            s.Uninstall();
+            s.Install();
+            for (int at = 1; at < 200; at++)
+            {
+                int n = 0;
+                bool dead = false;
+                Setup t = new Setup(m, o2, v2, g2);
+                t.Pick = Only("A");
+                t.Step = delegate(string where) { if (dead || ++n == at) { dead = true; throw new IOException("power cut"); } };
+                Throws(delegate { t.Install(); });
+                if (!dead) break;
+                t = new Setup(m, o2, v2, g2);
+                t.Pick = Only("A");
+                t.Install();
+                if (Picture(v2) + Picture(g2) != less) same = false;
+                t.Uninstall();
+                if (Picture(v2) + Picture(g2) != was) same = false;
+                t.Pick = null;
+                t.Install();
+            }
+            Is(same, "a power cut at any of them: the next install puts it right");
+        }
+
+        static void Setting()
+        {
+            Is(Vise.WithMaxScripts("max_scripts=5\n[vise]\nmax_scripts = 9\n[other]\nmax_scripts = 7", 128) == "max_scripts=128\n[vise]\nmax_scripts = 128\n[other]\nmax_scripts = 7", "every place VISE reads it from is changed, no other");
+            foreach (string ini in new string[] { "", "[luau]\r\nx = 1\r\n", "[vise]\na = 1", "; max_scripts = 3\n[luau]\nmax_scripts = many", "[LUAU]\nx=1\n" })
+                Is(Vise.MaxScripts(Vise.WithMaxScripts(ini, 128)) == 128, "and VISE reads the new number: " + ini.Replace("\r", "").Replace("\n", " | "));
         }
 
         // A mod everything needs, from its author: missing, not whole, another version, something in the way.

@@ -35,6 +35,42 @@ namespace CompleteEdition
         public string Entry { get { return Root + "/" + Path; } }
     }
 
+    // One mod of the pack, as the player picks it.
+    public class ModInfo
+    {
+        public string Id, Name, What, Version;
+        public List<string> Needs = new List<string>();  // names of other mods of this pack it does not run without
+    }
+
+    // A mod of the pack beside what is in the player's folders.
+    public class ModState
+    {
+        public ModInfo Mod;
+        public int Good, Other, Gone;                    // its files: the same, another version, not there. Settings files and licence texts do not count
+        public bool ByUs;                                // this installer put it in
+        public bool There { get { return Good + Other > 0; } }
+        public bool Same { get { return There && Other + Gone == 0; } }
+    }
+
+    // What comes out of a folder: an old or unticked file of ours. KeepAs: the game's own file goes back to its name.
+    public class OutItem
+    {
+        public string Root, Path, Mod = "", KeepAs = "";
+    }
+
+    // All that one Install would do. Made before anything moves, so the player reads it first.
+    public class Plan
+    {
+        public List<FileItem> Put = new List<FileItem>();
+        public List<OutItem> Out = new List<OutItem>();      // of mods that are not ticked
+        public List<OutItem> Old = new List<OutItem>();      // of an older HustleCity
+        public List<PartInfo> Missing = new List<PartInfo>();    // part files it needs that are not beside the installer, or not whole
+        public List<string> Problems = new List<string>();
+        public long Bytes;
+        public int Scripts, MaxScripts, NewMaxScripts;       // NewMaxScripts 0: vise.ini stays as it is
+        public bool Nothing { get { return Put.Count + Out.Count + Old.Count + NewMaxScripts == 0; } }
+    }
+
     // A mod that has to come from its author.
     public class LinkItem
     {
@@ -73,6 +109,7 @@ namespace CompleteEdition
         public List<string> Closed = new List<string>();
         public List<PartInfo> Parts = new List<PartInfo>();
         public List<FileItem> Files = new List<FileItem>();
+        public List<ModInfo> Mods = new List<ModInfo>();
         public List<LinkItem> Links = new List<LinkItem>();
         public List<ChangeItem> Changes = new List<ChangeItem>();
 
@@ -112,6 +149,34 @@ namespace CompleteEdition
             foreach (object o in Many(d, "closed")) Closed.Add((string)o);
             Updates = Str(d, "updates");
             if (Updates.Length > 0 && !System.Text.RegularExpressions.Regex.IsMatch(Updates, "^[0-9]{1,12}$")) throw new InvalidDataException("Not GitHub's number of a repo: " + Updates);
+        }
+
+        static ModInfo ReadMod(Dictionary<string, object> p)
+        {
+            ModInfo i = new ModInfo();
+            i.Id = Str(p, "id");
+            i.Name = Str(p, "name");
+            i.What = Str(p, "what");
+            i.Version = Str(p, "version");
+            foreach (object o in Many(p, "needs")) i.Needs.Add((string)o);
+            return i;
+        }
+
+        public ModInfo Mod(string name) { return Mods.Find(delegate(ModInfo i) { return i.Name == name; }); }
+
+        // These mods and all they do not run without.
+        public HashSet<string> WithNeeds(IEnumerable<string> names)
+        {
+            HashSet<string> all = new HashSet<string>();
+            Queue<string> todo = new Queue<string>(names);
+            while (todo.Count > 0)
+            {
+                string n = todo.Dequeue();
+                ModInfo i = Mod(n);
+                if (i == null) throw new InvalidDataException("Not a mod of this pack: " + n);
+                if (all.Add(n)) foreach (string x in i.Needs) todo.Enqueue(x);
+            }
+            return all;
         }
 
         public static LinkItem ReadLink(Dictionary<string, object> p)
@@ -200,6 +265,11 @@ namespace CompleteEdition
                 seen[f.Entry] = true;
                 m.Files.Add(f);
             }
+            foreach (object o in Many(d, "mods")) m.Mods.Add(ReadMod((Dictionary<string, object>)o));
+            foreach (ModInfo i in m.Mods)
+                foreach (string n in i.Needs) if (m.Mod(n) == null) throw new InvalidDataException(i.Name + " needs " + n + ", which is not in this pack.");
+            if (m.Mods.Count > 0)
+                foreach (FileItem f in m.Files) if (m.Mod(f.Mod) == null) throw new InvalidDataException("A file of a mod that is not on the list: " + f.Entry);
             foreach (object o in Many(d, "links")) m.Links.Add(ReadLink((Dictionary<string, object>)o));
             foreach (object o in Many(d, "changes")) m.Changes.Add(ReadChange((Dictionary<string, object>)o));
             m.AddGone(Many(d, "gone"));
@@ -279,12 +349,20 @@ namespace CompleteEdition
                 if (c.Add) d["add"] = true;
                 changes.Add(d);
             }
+            List<object> mods = new List<object>();
+            foreach (ModInfo i in m.Mods)
+            {
+                Dictionary<string, object> d = new Dictionary<string, object>();
+                d["id"] = i.Id; d["name"] = i.Name; d["what"] = i.What; d["version"] = i.Version;
+                if (i.Needs.Count > 0) d["needs"] = i.Needs;
+                mods.Add(d);
+            }
             StringBuilder b = new StringBuilder();
             b.Append("{\n\"edition\":" + js.Serialize(m.Edition) + ",\"version\":" + js.Serialize(m.Version) + ",\"built\":" + js.Serialize(m.Built));
             b.Append(",\"local\":" + (m.Local ? "true" : "false"));
             b.Append(",\n\"gameBuild\":" + js.Serialize(m.GameBuild) + ",\"gameExe\":" + js.Serialize(m.GameExe) + ",\"gameExeTimestamp\":" + m.GameExeTimestamp);
             b.Append(",\n\"closed\":" + js.Serialize(m.Closed) + ",\"updates\":" + js.Serialize(m.Updates) + ",\n\"gone\":" + js.Serialize(m.Gone) + ",\n\"parts\":" + js.Serialize(parts));
-            b.Append(",\n\"links\":" + js.Serialize(links) + ",\n\"changes\":" + js.Serialize(changes) + ",\n\"files\":[");
+            b.Append(",\n\"mods\":" + js.Serialize(mods) + ",\n\"links\":" + js.Serialize(links) + ",\n\"changes\":" + js.Serialize(changes) + ",\n\"files\":[");
             for (int i = 0; i < m.Files.Count; i++)
             {
                 FileItem f = m.Files[i];
@@ -417,6 +495,7 @@ namespace CompleteEdition
     public static class Vise
     {
         public const int MostScripts = 256;
+        public const int RoomFor = 128;      // what we set when the player's number is too low: room for more mods later
 
         public static int MaxScripts(string ini) { return Number(ini, "max_scripts", 64, 1, MostScripts); }
         public static int MaxSource(string ini) { return Number(ini, "max_source_bytes", 256 << 10, 4 << 10, 1024 << 10); }
@@ -425,11 +504,21 @@ namespace CompleteEdition
         static int Number(string ini, string key, int usual, int least, int most)
         {
             int n = usual;
-            bool ours = true;
-            foreach (string raw in ini.Split('\n'))
+            Each(ini.Split('\n'), key, delegate(int i, string value)
             {
-                int note = raw.IndexOfAny(new char[] { '#', ';' });
-                string line = (note < 0 ? raw : raw.Substring(0, note)).Trim();
+                long big;
+                n = !long.TryParse(value, out big) || big > most ? most : big < least ? least : (int)big;
+            });
+            return n;
+        }
+
+        static void Each(string[] lines, string key, Action<int, string> found)
+        {
+            bool ours = true;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                int note = lines[i].IndexOfAny(new char[] { '#', ';' });
+                string line = (note < 0 ? lines[i] : lines[i].Substring(0, note)).Trim();
                 if (line.StartsWith("["))
                 {
                     string section = line.EndsWith("]") ? line.Substring(1, line.Length - 2).Trim().ToLowerInvariant() : "";
@@ -439,11 +528,26 @@ namespace CompleteEdition
                 int eq = line.IndexOf('=');
                 if (!ours || eq < 0 || line.Substring(0, eq).Trim().ToLowerInvariant() != key) continue;
                 string value = line.Substring(eq + 1).Trim();
-                if (!Regex.IsMatch(value, "^[0-9]+$")) continue;
-                long big;
-                n = !long.TryParse(value, out big) || big > most ? most : big < least ? least : (int)big;
+                if (Regex.IsMatch(value, "^[0-9]+$")) found(i, value);
             }
-            return n;
+        }
+
+        // The same text with room for this many scripts: the number is changed where it stands, or put in under [luau]. Nothing else changes.
+        public static string WithMaxScripts(string ini, int most)
+        {
+            string[] lines = ini.Split('\n');
+            bool there = false;
+            Each(lines, "max_scripts", delegate(int i, string value)
+            {
+                int at = lines[i].IndexOf('=') + 1;
+                while (!char.IsDigit(lines[i][at])) at++;
+                lines[i] = lines[i].Substring(0, at) + most + lines[i].Substring(at + value.Length);
+                there = true;
+            });
+            if (there) return string.Join("\n", lines);
+            Dictionary<string, object> set = new Dictionary<string, object>();
+            set["[luau] max_scripts"] = most.ToString();
+            return Change.Set(ini, set, new List<string>(), true);
         }
     }
 
@@ -582,6 +686,7 @@ namespace CompleteEdition
         readonly string parts;
         readonly Dictionary<string, string> roots = new Dictionary<string, string>();
         public bool WithProgress;                                      // backup tool: also saves and progress
+        public HashSet<string> Pick;                                   // names of the mods that are ticked; null = all of them
         public bool OverNewer;                                         // ... also over ones that are newer. Only after a plain yes
         public Action<string> Log = delegate(string s) { };
         public Action<int, string> Progress = delegate(int percent, string what) { };
@@ -647,48 +752,191 @@ namespace CompleteEdition
                 if (x.Needed && x.Look.Count > 0 && !IsThere(x)) l.Add(x.Name + " " + x.Version + " is not in that folder yet. Get it from its author first: \"Get the other mods\" opens the page.");
             if (!Directory.Exists(roots["game"])) l.Add("The game folder does not exist: " + roots["game"]);
             if (Same(roots["vodka"], roots["game"])) l.Add("VODKA and the game cannot be the same folder.");
-            foreach (PartInfo p in m.Parts)
-            {
-                FileInfo f = new FileInfo(Path.Combine(parts, p.Name));
-                if (!f.Exists) l.Add("Missing beside the installer: " + p.Name);
-                else if (f.Length != p.Size) l.Add("Not complete, download it again: " + p.Name);
-            }
             if (l.Count == 0) { l.AddRange(OtherFolders()); l.AddRange(OtherTool(false)); }
-            if (l.Count == 0) l.AddRange(MissingOriginals());
             return l;
         }
 
-        // Before files go in, also: would VISE still load the scripts? Our small changes add none, so they are not held up by this.
+        // Before files go in, also what the plan itself runs into.
         public List<string> InstallProblems()
         {
             List<string> l = Problems();
-            if (l.Count == 0 && !m.Local) l.AddRange(TooManyScripts());      // a backup is put back whole, with its own vise.ini
+            if (l.Count == 0) l.AddRange(MissingOriginals());
+            if (l.Count == 0) { Plan p = MakePlan(); l.AddRange(p.Problems); l.AddRange(PartProblems(p)); }
             return l;
         }
 
-        // Above max_scripts VISE loads none of the scripts at its start, the player's own included.
-        // It counts the .luau files right in the scripts folder, without links and without files over its size limit.
-        List<string> TooManyScripts()
+        static List<string> PartProblems(Plan p)
         {
             List<string> l = new List<string>();
-            string folder = Path.Combine(roots["vodka"], "scripts"), ini = Path.Combine(roots["vodka"], "vise.ini");
-            if (!File.Exists(ini) && File.Exists(Path.Combine(folder, "vise.ini"))) ini = Path.Combine(folder, "vise.ini");
+            foreach (PartInfo x in p.Missing) l.Add("Not beside the installer, or not complete: " + x.Name);
+            return l;
+        }
+
+        bool Ticked(string mod) { return Pick == null || Pick.Contains(mod); }
+        bool TickedId(string id)
+        {
+            ModInfo i = m.Mods.Find(delegate(ModInfo x) { return x.Id == id; });
+            return i == null || Ticked(i.Name);
+        }
+
+        // Does this file say whether its mod is there? Settings stay behind when a mod goes, and licence texts do nothing.
+        static bool Counts(FileItem f) { return f.Root != "extra" && !f.Keep && !f.Progress; }
+
+        // What this installer put in and did not take out again: root/path.
+        HashSet<string> Ours()
+        {
+            HashSet<string> l = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            List<string> runs = Runs();
+            for (int i = runs.Count - 1; i >= 0; i--)      // the oldest first
+            {
+                if (!Finished(runs[i])) continue;
+                foreach (string s in File.ReadAllLines(Path.Combine(runs[i], "journal.txt")))
+                {
+                    string[] c = s.Split('\t');
+                    if (c[0] == "NEW" || c[0] == "OLD" || c[0] == "KEPT") l.Add(c[1] + "/" + c[2]);
+                    else if (c[0] == "GONE" || c[0] == "BACK") l.Remove(c[1] + "/" + c[2]);
+                }
+            }
+            return l;
+        }
+
+        // Every mod of the pack beside what is in the folders now.
+        public List<ModState> States()
+        {
+            Dictionary<string, ModState> by = new Dictionary<string, ModState>();
+            List<ModState> all = new List<ModState>();
+            foreach (ModInfo i in m.Mods) { ModState s = new ModState(); s.Mod = i; by[i.Name] = s; all.Add(s); }
+            HashSet<string> ours = Ours();
+            for (int i = 0; i < m.Files.Count; i++)
+            {
+                FileItem f = m.Files[i];
+                if (i % 50 == 0) Progress(i * 100 / m.Files.Count, "Looking at " + f.Mod);
+                ModState s;
+                if (!Counts(f) || !by.TryGetValue(f.Mod, out s)) continue;
+                string t = Target(f.Root, f.Path);
+                bool there = File.Exists(t);
+                if (there && ours.Contains(f.Entry)) s.ByUs = true;
+                if (!there || f.KeepAs.Length > 0 && !File.Exists(Target(f.Root, f.KeepAs))) s.Gone++;      // the game's own file stands there, not ours
+                else if (new FileInfo(t).Length == f.Size && Files.Sha(t) == f.Sha) s.Good++;
+                else s.Other++;
+            }
+            return all;
+        }
+
+        // The ticks to begin with: what is there already, or everything in a folder with nothing of the pack in it.
+        public static HashSet<string> Usual(Manifest m, List<ModState> states)
+        {
+            List<string> there = new List<string>(), all = new List<string>();
+            foreach (ModState s in states) { all.Add(s.Mod.Name); if (s.There) there.Add(s.Mod.Name); }
+            return m.WithNeeds(there.Count > 0 ? there : all);
+        }
+
+        public Plan MakePlan()
+        {
+            Plan p = new Plan();
+            for (int i = 0; i < m.Files.Count; i++)
+            {
+                FileItem f = m.Files[i];
+                if (i % 50 == 0) Progress(i * 30 / m.Files.Count, "Looking at what is there");
+                if (!Ticked(f.Mod) || f.Progress && !WithProgress) continue;
+                string t = Target(f.Root, f.Path);
+                if (Directory.Exists(t)) throw new IOException("A folder stands where a file has to go: " + t);
+                if (File.Exists(t))
+                {
+                    if (new FileInfo(t).Length == f.Size && Files.Sha(t) == f.Sha) continue;
+                    if (f.Keep && !m.Local) { Log("Your own settings stay: " + f.Path); continue; }
+                    if (f.Progress && !OverNewer && IsNewer(f, t)) { Log("Newer than the backup, so it stays: " + f.Entry); continue; }
+                }
+                p.Put.Add(f);
+                p.Bytes += f.Size;
+            }
+            foreach (PartInfo x in m.Parts)
+            {
+                if (!p.Put.Exists(delegate(FileItem f) { return f.Part == x.Name; })) continue;
+                FileInfo f2 = new FileInfo(Path.Combine(parts, x.Name));
+                if (!f2.Exists || f2.Length != x.Size) p.Missing.Add(x);
+            }
+            if (m.Local) return p;      // a backup is put back whole, with its own vise.ini
+            if (TickedId("hustlecity"))
+                foreach (string old in Leftovers()) { OutItem o = new OutItem(); o.Root = "vodka"; o.Path = old; o.Mod = "HustleCity"; p.Old.Add(o); }
+            TakeOut(p);
+            CheckNeeds(p);
+            CountScripts(p);
+            return p;
+        }
+
+        // A mod that is not ticked comes out if this installer put it in. One from somewhere else is not ours to move. Its settings stay for the next time.
+        void TakeOut(Plan p)
+        {
+            if (Pick == null) return;
+            HashSet<string> ours = Ours();
+            foreach (FileItem f in m.Files)
+            {
+                if (Ticked(f.Mod) || f.Keep || !ours.Contains(f.Entry) || !File.Exists(Target(f.Root, f.Path))) continue;
+                if (f.KeepAs.Length > 0 && !File.Exists(Target(f.Root, f.KeepAs)))
+                {
+                    Log("The game's own " + f.Path + " is not here as " + f.KeepAs + ", so ours stays. Verify the game's files in its launcher to get the game's back.");
+                    continue;
+                }
+                OutItem o = new OutItem();
+                o.Root = f.Root; o.Path = f.Path; o.Mod = f.Mod; o.KeepAs = f.KeepAs;
+                p.Out.Add(o);
+            }
+            if (Outfitters() && p.Out.Exists(delegate(OutItem o) { return Same(o.Path, "mods/ViceHook.dll"); })) p.Problems.Add("Leonida Outfitters is still in and needs ViceHook. Tick ViceHook, or run Outfitters' own Uninstall.bat first, or car sales and payouts in the save pay far too much.");
+        }
+
+        bool Outfitters() { return File.Exists(Path.Combine(roots["vodka"], "mods", "WardrobeStudio.asi")) || Directory.Exists(Path.Combine(roots["game"], "pack", "wardrobe000")); }
+
+        void CheckNeeds(Plan p)
+        {
+            if (Pick == null) return;
+            foreach (ModInfo i in m.Mods)
+                if (Ticked(i.Name))
+                    foreach (string n in i.Needs)
+                        if (!Ticked(n) && !StaysThere(n, p)) p.Problems.Add(i.Name + " does not run without " + n + ". Tick " + n + " too, or take the tick off " + i.Name + ".");
+        }
+
+        // Not ticked, but all of it is in the folder from somewhere else and stays.
+        bool StaysThere(string mod, Plan p)
+        {
+            bool any = false;
+            foreach (FileItem f in m.Files)
+            {
+                if (f.Mod != mod || !Counts(f)) continue;
+                if (!File.Exists(Target(f.Root, f.Path)) || p.Out.Exists(delegate(OutItem o) { return o.Root == f.Root && o.Path == f.Path; })) return false;
+                any = true;
+            }
+            return any;
+        }
+
+        string ViseIni()
+        {
+            return !File.Exists(Target("vodka", "vise.ini")) && File.Exists(Target("vodka", "scripts/vise.ini")) ? "scripts/vise.ini" : "vise.ini";
+        }
+
+        // Above max_scripts VISE loads none of the scripts at its start, the player's own included. So the number goes up with the scripts.
+        // It counts the .luau files right in the scripts folder, without links and without files over its size limit.
+        void CountScripts(Plan p)
+        {
+            string folder = Target("vodka", "scripts"), ini = Target("vodka", ViseIni());
             string settings = File.Exists(ini) ? File.ReadAllText(ini) : "";
-            int most = Vise.MaxScripts(settings), size = Vise.MaxSource(settings);
+            int size = Vise.MaxSource(settings);
+            p.MaxScripts = Vise.MaxScripts(settings);
 
             HashSet<string> names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if (Directory.Exists(folder))
                 foreach (FileInfo f in new DirectoryInfo(folder).GetFiles())
                     if (f.Extension == ".luau" && f.Length <= size && (f.Attributes & FileAttributes.ReparsePoint) == 0) names.Add(f.Name);
+            foreach (List<OutItem> l in new List<OutItem>[] { p.Out, p.Old })
+                foreach (OutItem o in l) if (o.Root == "vodka" && Same(Path.GetDirectoryName(o.Path), "scripts")) names.Remove(Path.GetFileName(o.Path));
+            bool more = false;
             foreach (FileItem f in m.Files)
-                if (f.Root == "vodka" && Same(Path.GetDirectoryName(f.Path), "scripts") && Path.GetExtension(f.Path) == ".luau" && f.Size <= size) names.Add(Path.GetFileName(f.Path));
-            if (names.Count <= most) return l;
-
-            string todo = names.Count > Vise.MostScripts
-                ? "VISE never takes more than " + Vise.MostScripts + ": move at least " + (names.Count - Vise.MostScripts) + " scripts you do not need out of " + folder + "."
-                : "In " + ini + ", under [luau], set max_scripts to " + names.Count + " or more (" + Vise.MostScripts + " at most).";
-            l.Add("Nothing was put in: with this pack there would be " + names.Count + " scripts, and VISE is set to take " + most + ". Above that it loads none of them at the start, yours included. " + todo + " Then click Install again.");
-            return l;
+                if (Ticked(f.Mod) && f.Root == "vodka" && Same(Path.GetDirectoryName(f.Path), "scripts") && Path.GetExtension(f.Path) == ".luau" && f.Size <= size) { names.Add(Path.GetFileName(f.Path)); more = true; }
+            p.Scripts = names.Count;
+            if (!more || p.Scripts <= p.MaxScripts) return;
+            if (p.Scripts > Vise.MostScripts)
+                p.Problems.Add("Nothing was put in: there would be " + p.Scripts + " scripts, and VISE never takes more than " + Vise.MostScripts + ". Above that it loads none of them, yours included. Move at least " + (p.Scripts - Vise.MostScripts) + " scripts you do not need out of " + folder + ".");
+            else p.NewMaxScripts = Math.Max(Vise.RoomFor, p.Scripts);
         }
 
         // A file of ours that stands in for one of the game's own: the game's must be there, in its place or kept beside it.
@@ -696,7 +944,7 @@ namespace CompleteEdition
         {
             List<string> l = new List<string>();
             foreach (FileItem f in m.Files)
-                if (f.KeepAs.Length > 0 && !File.Exists(Target(f.Root, f.Path)) && !File.Exists(Target(f.Root, f.KeepAs)))
+                if (f.KeepAs.Length > 0 && Ticked(f.Mod) && !File.Exists(Target(f.Root, f.Path)) && !File.Exists(Target(f.Root, f.KeepAs)))
                     l.Add("The game's own " + f.Path + " is missing (not there, not as " + f.KeepAs + "). Verify the game's files in its launcher first.");
             return l;
         }
@@ -903,37 +1151,22 @@ namespace CompleteEdition
         // Returns how many files went in. Everything is unpacked and checked before the first file in the folders moves.
         public int Install()
         {
-            Stop(InstallProblems());
+            Stop(Problems());
             FinishBroken();
-            for (int i = 0; i < m.Parts.Count; i++)
+            Stop(MissingOriginals());
+            Plan plan = MakePlan();
+            Stop(plan.Problems);
+            Stop(PartProblems(plan));
+            List<FileItem> todo = plan.Put;
+            if (plan.Nothing) { Log("Everything is in place already."); return 0; }
+            foreach (PartInfo p in m.Parts)
             {
-                PartInfo p = m.Parts[i];
-                Progress(i * 15 / m.Parts.Count, "Checking " + p.Name);
+                if (!todo.Exists(delegate(FileItem f) { return f.Part == p.Name; })) continue;
+                Progress(30, "Checking " + p.Name);
                 if (Files.Sha(Path.Combine(parts, p.Name)) != p.Sha) throw new InvalidDataException(p.Name + " is damaged. Download it again.");
             }
-
-            List<FileItem> todo = new List<FileItem>();
-            long bytes = 0;
-            for (int i = 0; i < m.Files.Count; i++)
-            {
-                FileItem f = m.Files[i];
-                if (i % 50 == 0) Progress(15 + i * 15 / m.Files.Count, "Looking at what is there");
-                if (f.Progress && !WithProgress) continue;
-                string t = Target(f.Root, f.Path);
-                if (Directory.Exists(t)) throw new IOException("A folder stands where a file has to go: " + t);
-                if (File.Exists(t))
-                {
-                    if (new FileInfo(t).Length == f.Size && Files.Sha(t) == f.Sha) continue;
-                    if (f.Keep && !m.Local) { Log("Your own settings stay: " + f.Path); continue; }
-                    if (f.Progress && !OverNewer && IsNewer(f, t)) { Log("Newer than the backup, so it stays: " + f.Entry); continue; }
-                }
-                todo.Add(f);
-                bytes += f.Size;
-            }
-            List<string> gone = Leftovers();
-            if (todo.Count == 0 && gone.Count == 0) { Log("Everything is in place already."); return 0; }
             CheckLengths(todo);
-            long need = bytes + (200L << 20);
+            long need = plan.Bytes + (200L << 20);
             Dictionary<string, long> others = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
             foreach (FileItem f in todo)
             {
@@ -950,10 +1183,32 @@ namespace CompleteEdition
 
             string run = NewRun();
             string stage = Path.Combine(run, "new");
-            try { Unpack(todo, stage, bytes); }
+            try
+            {
+                Unpack(todo, stage, plan.Bytes);
+                if (plan.NewMaxScripts > 0) todo.Add(MoreScripts(plan, stage));
+            }
             catch { Directory.Delete(run, true); throw; }
+            List<OutItem> gone = new List<OutItem>(plan.Old);
+            gone.AddRange(plan.Out);
             PutAll(todo, run, stage, gone);
+            if (plan.Old.Count > 0) Log(plan.Old.Count + " files of an older HustleCity moved out of the way, to " + Path.Combine(run, "before"));
+            if (plan.Out.Count > 0) Log(plan.Out.Count + " files of mods that are not ticked taken out, to " + Path.Combine(run, "before"));
             return todo.Count + gone.Count;
+        }
+
+        // vise.ini with room for all the scripts. It goes in like every other file: the old one is kept, Uninstall puts it back.
+        FileItem MoreScripts(Plan plan, string stage)
+        {
+            FileItem f = new FileItem();
+            f.Root = "vodka"; f.Path = ViseIni(); f.Mod = "VISE";
+            string t = Target(f.Root, f.Path), s = Path.Combine(stage, f.Entry.Replace('/', Path.DirectorySeparatorChar));
+            bool there = File.Exists(t);
+            Directory.CreateDirectory(Path.GetDirectoryName(s));
+            File.WriteAllText(s, Vise.WithMaxScripts(there ? File.ReadAllText(t) : "", plan.NewMaxScripts), new UTF8Encoding(there && HasMark(t)));
+            f.Sha = Files.Sha(s);
+            Log("VISE was set to take " + plan.MaxScripts + " scripts, and there are " + plan.Scripts + " now. Above its number it loads none at all, so max_scripts in " + f.Path + " is " + plan.NewMaxScripts + " now.");
+            return f;
         }
 
         // Files of an older HustleCity that this version no longer has. Left beside the new ones, the game loads both and the phone apps stop opening.
@@ -1027,7 +1282,7 @@ namespace CompleteEdition
             if (todo.Count == 0) { Directory.Delete(run, true); return 0; }
             try { CheckLengths(todo); }
             catch { Directory.Delete(run, true); throw; }
-            PutAll(todo, run, stage, new List<string>());
+            PutAll(todo, run, stage, new List<OutItem>());
             return todo.Count;
         }
 
@@ -1049,7 +1304,7 @@ namespace CompleteEdition
             return run;
         }
 
-        void PutAll(List<FileItem> todo, string run, string stage, List<string> gone)
+        void PutAll(List<FileItem> todo, string run, string stage, List<OutItem> gone)
         {
             string journal = Path.Combine(run, "journal.txt");
             try
@@ -1060,14 +1315,16 @@ namespace CompleteEdition
                     if (i % 20 == 0) Progress(75 + i * 25 / todo.Count, "Putting in " + todo[i].Path);
                     PutIn(todo[i], had[i], run, stage);
                 }
-                foreach (string p in gone)
+                foreach (OutItem o in gone)
                 {
-                    string t = Target("vodka", p);
+                    string t = Target(o.Root, o.Path);
                     Step("gone");
                     File.SetAttributes(t, FileAttributes.Normal);
-                    Files.Move(t, BackupOf(run, "vodka", p));
+                    Files.Move(t, BackupOf(run, o.Root, o.Path));
+                    if (o.KeepAs.Length == 0) continue;
+                    Step("back");
+                    Files.Move(Target(o.Root, o.KeepAs), t);      // the game's own file gets its name back
                 }
-                if (gone.Count > 0) Log(gone.Count + " files of an older HustleCity moved out of the way, to " + Path.Combine(run, "before"));
                 using (StreamWriter j = new StreamWriter(new FileStream(journal, FileMode.Append, FileAccess.Write), new UTF8Encoding(false)))
                     j.WriteLine("DONE\t\t\t");
             }
@@ -1120,7 +1377,7 @@ namespace CompleteEdition
         }
 
         // The whole journal is on the disk before the first file moves, so a power cut can always be undone.
-        bool[] WriteJournal(List<FileItem> todo, string journal, List<string> gone)
+        bool[] WriteJournal(List<FileItem> todo, string journal, List<OutItem> gone)
         {
             bool[] had = new bool[todo.Count];
             Dictionary<string, bool> planned = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
@@ -1147,7 +1404,7 @@ namespace CompleteEdition
                     bool kept = Kept(f, had[i]) != null;
                     j.WriteLine((kept ? "KEPT" : had[i] ? "OLD" : "NEW") + "\t" + f.Root + "\t" + f.Path + "\t" + f.Sha + (kept ? "\t" + f.KeepAs : f.Progress ? "\tP" : ""));
                 }
-                foreach (string p in gone) j.WriteLine("GONE\tvodka\t" + p + "\t" + Files.Sha(Target("vodka", p)));
+                foreach (OutItem o in gone) j.WriteLine((o.KeepAs.Length > 0 ? "BACK" : "GONE") + "\t" + o.Root + "\t" + o.Path + "\t" + Files.Sha(Target(o.Root, o.Path)) + (o.KeepAs.Length > 0 ? "\t" + o.KeepAs : ""));
                 j.Flush();
                 s.Flush(true);
             }
@@ -1210,12 +1467,11 @@ namespace CompleteEdition
             if (runs.Count == 0) l.Add("This program has put nothing into that folder.");
             l.AddRange(OtherFolders());
             l.AddRange(OtherTool(true));
-            bool outfitters = File.Exists(Path.Combine(roots["vodka"], "mods", "WardrobeStudio.asi")) || Directory.Exists(Path.Combine(roots["game"], "pack", "wardrobe000"));
             bool loaderGoes = false;
             foreach (string run in runs)
                 foreach (string s in File.ReadAllLines(Path.Combine(run, "journal.txt")))
                     if (s.StartsWith("NEW\tvodka\tmods/ViceHook.dll\t", StringComparison.OrdinalIgnoreCase)) loaderGoes = true;
-            if (outfitters && loaderGoes) l.Add("Leonida Outfitters is still in. Run its own Uninstall.bat first, or car sales and payouts in the save pay far too much.");
+            if (loaderGoes && Outfitters()) l.Add("Leonida Outfitters is still in. Run its own Uninstall.bat first, or car sales and payouts in the save pay far too much.");
             return l;
         }
 
@@ -1278,6 +1534,18 @@ namespace CompleteEdition
             Step("undo");
             if (File.Exists(t + Files.Half)) File.Delete(t + Files.Half);
             string b = c[0] == "KEPT" ? Target(c[1], c[4]) : BackupOf(run, c[1], c[2]);
+            if (c[0] == "BACK")
+            {
+                // ours was taken out and the game's own file got its name back: the game's is kept under the other name again, ours returns
+                string kept = Target(c[1], c[4]);
+                if (File.Exists(kept + Files.Half)) File.Delete(kept + Files.Half);
+                if (!File.Exists(b)) return false;
+                if (File.Exists(t) && File.Exists(kept)) { Log("Something new stands at " + c[2] + ", so ours stays in " + b); return false; }
+                if (File.Exists(t)) Files.Move(t, kept);
+                Step("undo");
+                Files.Move(b, t);
+                return true;
+            }
             if (c[0] == "GONE")
             {
                 // an old file that was moved out of the way: it goes back where it was, unless something stands there now
@@ -1315,13 +1583,23 @@ namespace CompleteEdition
             return true;
         }
 
+        // Ticked or not is asked of the folders when nobody says: what this installer put in, or the whole pack if it put in nothing.
         public CheckResult Check()
         {
             CheckResult r = new CheckResult();
+            HashSet<string> mods = Pick;
+            if (mods == null && m.Mods.Count > 0)
+            {
+                HashSet<string> ours = Ours();
+                mods = new HashSet<string>();
+                foreach (FileItem f in m.Files) if (Counts(f) && ours.Contains(f.Entry)) mods.Add(f.Mod);
+                if (mods.Count == 0) mods = null;
+            }
             for (int i = 0; i < m.Files.Count; i++)
             {
                 FileItem f = m.Files[i];
                 if (i % 20 == 0) Progress(i * 100 / m.Files.Count, "Checking " + f.Mod);
+                if (mods != null && !mods.Contains(f.Mod)) continue;
                 string t = Target(f.Root, f.Path);
                 if (!File.Exists(t)) r.Missing.Add(f.Entry);
                 else if (new FileInfo(t).Length == f.Size && Files.Sha(t) == f.Sha) r.Good++;
@@ -1343,7 +1621,7 @@ namespace CompleteEdition
     public interface INet
     {
         string Text(string url);                 // a small text
-        void File(string url, string file);      // a download, written to this new file
+        void File(string url, string file, Action<long> got);      // a download, written to this new file; got: bytes so far
     }
 
     // The update check. It asks GitHub's public list of this repo's releases and nothing else, sends nothing about the player or the PC,
@@ -1394,7 +1672,7 @@ namespace CompleteEdition
         }
 
         // The newest published release of this kind in GitHub's answer. Drafts, pre-releases and tags of another form are not looked at.
-        public static Release Newest(string json, string repo, string kind)
+        public static Release Newest(string json, string repo, string kind, string exactly = null)
         {
             JavaScriptSerializer js = new JavaScriptSerializer();
             js.MaxJsonLength = 1 << 26;
@@ -1409,6 +1687,7 @@ namespace CompleteEdition
                 if (tag == null) continue;
                 Match x = Regex.Match(tag, "^v([0-9]{1,9}(\\.[0-9]{1,9}){1,4})-(no-snow|snow)$");
                 if (!x.Success || x.Groups[3].Value != kind) continue;
+                if (exactly != null && x.Groups[1].Value != exactly) continue;
                 if (best != null && Compare(x.Groups[1].Value, best.Version) <= 0) continue;
                 Release r = new Release();
                 r.Tag = tag;
@@ -1441,46 +1720,60 @@ namespace CompleteEdition
             return r != null && Compare(r.Version, Number(m.Version)) > 0 ? r : null;
         }
 
-        // Downloads the new installer and its parts into a new folder and compares every file with the release's SHA256SUMS.txt.
-        // Returns the new exe. One file wrong: everything downloaded is taken away again and nothing is started.
+        // Downloads the new installer into a new folder and compares it with the release's SHA256SUMS.txt. Returns the new exe.
+        // Its parts it gets itself, and only those it needs. Not the file it should be: it is taken away again and nothing is started.
         public static string Download(Release r, string kind, string into, INet net, Action<int, string> progress)
         {
+            string exe = "HustleCity-Complete-Edition-" + kind + ".exe", sum = null;
             if (!r.Assets.ContainsKey("SHA256SUMS.txt")) throw new InvalidDataException("The release " + r.Tag + " has no SHA256SUMS.txt, so its files cannot be checked. Nothing was downloaded.");
-            Dictionary<string, string> sums = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (string line in net.Text(r.Assets["SHA256SUMS.txt"]).Split('\n'))
             {
                 Match x = Regex.Match(line.Trim(), "^([0-9a-fA-F]{64})\\s+\\*?(\\S+)$");
-                if (x.Success) sums[x.Groups[2].Value] = x.Groups[1].Value.ToLowerInvariant();
+                if (x.Success && string.Equals(x.Groups[2].Value, exe, StringComparison.OrdinalIgnoreCase)) sum = x.Groups[1].Value.ToLowerInvariant();
             }
-            string exe = "HustleCity-Complete-Edition-" + kind + ".exe";
-            List<string> want = new List<string>();
-            want.Add(exe);
-            foreach (string name in r.Assets.Keys)
-                if (Regex.IsMatch(name, "^HustleCity-Complete-Edition-" + kind + "\\.part[0-9]{1,2}\\.zip$", RegexOptions.IgnoreCase)) want.Add(name);
-            if (want.Count < 2) throw new InvalidDataException("The release " + r.Tag + " has no part file beside the installer. Nothing was downloaded.");
-            foreach (string name in want)
-                if (!r.Assets.ContainsKey(name) || !sums.ContainsKey(name)) throw new InvalidDataException(name + " is not in the release " + r.Tag + " or not in its SHA256SUMS.txt. Nothing was downloaded.");
+            if (!r.Assets.ContainsKey(exe) || sum == null) throw new InvalidDataException(exe + " is not in the release " + r.Tag + " or not in its SHA256SUMS.txt. Nothing was downloaded.");
             if (Directory.Exists(into) && Directory.GetFileSystemEntries(into).Length > 0) throw new IOException("There is a folder with this name already: " + into + ". Move it away or start the installer that is in it.");
             Directory.CreateDirectory(into);
+            string file = Path.Combine(into, exe);
             try
             {
-                for (int i = 0; i < want.Count; i++)
-                {
-                    string file = Path.Combine(into, want[i]);
-                    if (progress != null) progress(i * 100 / want.Count, "Downloading " + want[i]);
-                    net.File(r.Assets[want[i]], file);
-                    if (progress != null) progress((i + 1) * 100 / want.Count, "Checking " + want[i]);
-                    if (Files.Sha(file) != sums[want[i]]) throw new InvalidDataException(want[i] + " is not the file that SHA256SUMS.txt of " + r.Tag + " names. It was not started and is deleted again.");
-                }
+                if (progress != null) progress(0, "Downloading " + exe);
+                net.File(r.Assets[exe], file, null);
+                if (Files.Sha(file) != sum) throw new InvalidDataException(exe + " is not the file that SHA256SUMS.txt of " + r.Tag + " names. It was not started and is deleted again.");
             }
             catch
             {
-                foreach (string name in want)
-                    if (System.IO.File.Exists(Path.Combine(into, name))) System.IO.File.Delete(Path.Combine(into, name));
+                if (File.Exists(file)) File.Delete(file);
                 if (Directory.GetFileSystemEntries(into).Length == 0) Directory.Delete(into);
                 throw;
             }
-            return Path.Combine(into, exe);
+            return file;
+        }
+
+        // The part files of this very version that are not beside the installer. What comes must be the file the list built into this program names.
+        public static void GetParts(Manifest m, List<PartInfo> want, string into, INet net, Action<int, string> progress)
+        {
+            string kind = Kind(m.Version);
+            if (m.Updates.Length == 0 || kind.Length == 0) throw new InvalidOperationException("This installer does not know where its part files are. Get them from the page it came from.");
+            Release r = Newest(net.Text(Api + m.Updates + "/releases?per_page=30"), m.Updates, kind, Number(m.Version));
+            if (r == null) throw new InvalidDataException("GitHub has no release " + m.Version + " any more. Get the newest installer: Check for updates.");
+            foreach (PartInfo p in want) if (!r.Assets.ContainsKey(p.Name)) throw new InvalidDataException(p.Name + " is not in the release " + r.Tag + ".");
+            long all = 1, done = 0;
+            foreach (PartInfo p in want) all += p.Size;
+            foreach (PartInfo p in want)
+            {
+                string file = Path.Combine(into, p.Name), half = file + Files.Half;
+                if (File.Exists(half)) File.Delete(half);      // our own, from a download that was cut off
+                try
+                {
+                    net.File(r.Assets[p.Name], half, delegate(long n) { if (progress != null) progress((int)((done + Math.Min(n, p.Size)) * 100 / all), "Downloading " + p.Name + ", " + ((done + n) >> 20) + " of " + (all >> 20) + " MB"); });
+                    if (new FileInfo(half).Length != p.Size || Files.Sha(half) != p.Sha) throw new InvalidDataException(p.Name + " did not arrive as it should. It is deleted again; click Install to try once more.");
+                    if (File.Exists(file)) File.Delete(file);      // the same part, not complete
+                    File.Move(half, file);
+                }
+                catch { if (File.Exists(half)) File.Delete(half); throw; }
+                done += p.Size;
+            }
         }
     }
 
@@ -1536,7 +1829,7 @@ namespace CompleteEdition
             }
         }
 
-        public void File(string url, string file)
+        public void File(string url, string file, Action<long> got)
         {
             using (System.Net.HttpWebResponse a = Open(url))
             using (Stream s = a.GetResponseStream())
@@ -1544,9 +1837,11 @@ namespace CompleteEdition
             {
                 byte[] buffer = new byte[1 << 20];
                 int n;
+                DateTime said = DateTime.MinValue;
                 while ((n = s.Read(buffer, 0, buffer.Length)) > 0)
                 {
                     to.Write(buffer, 0, n);
+                    if (got != null && (DateTime.UtcNow - said).TotalMilliseconds > 200) { said = DateTime.UtcNow; got(to.Length); }
                     if (to.Length > (4L << 30)) throw new IOException("The download is larger than any file of ours.");
                 }
             }
