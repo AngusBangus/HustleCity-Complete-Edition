@@ -24,9 +24,9 @@ Game and launcher closed. Stop at the first surprise.
    $p = Start-Process .\HustleCity-Complete-Edition-no-snow.exe "/check /vodka C:\t\VODKA /game C:\t\game /log C:\t\2.txt" -Wait -PassThru; $p.ExitCode
    ```
    Both 0. Once more without VISE: the second one is 1 and names VISE.
-7. **The window:** Get the other mods (every page opens, "There?" is right), Verify, change an `.ini` and delete a `.dll`, Install again: the `.dll` comes back, the `.ini` stays.
+7. **The window:** ticks (Tick everything, Only HustleCity, one on, one off), Get the other mods (every page opens, "There?" is right), Verify, change an `.ini` and delete a `.dll`, Install again: the `.dll` comes back, the `.ini` stays.
 8. **In the game,** with a spare save: VISE on Home, Kerosene on F4, wheel, phone, slide, sit, sirens, street names, snow (in the snow version; none in the other), and every key in docs/KEYS.md that belongs to a packed mod. No `[ERROR]` in `vise.log`.
-9. **Linked mods:** put in two from their pages, then Add our small changes: only the known version is changed.
+9. **Linked mods:** put in two from their pages, then Install: only the known version is changed.
 10. **Uninstall** while one file is held open: it is named, the rest goes. Close it, once more: only `_backups` and files the game wrote are left.
 11. **Follow docs/SETUP.md** (snow: docs/SETUP-SNOW.md) from the top as if you knew nothing. Every sentence that does not fit gets changed.
 12. Nothing goes online before the owner of this repo says so. Then two draft releases, `v<version>-no-snow` and `v<version>-snow`, each with all the files of its folder: `.exe`, all parts, `sources.zip`, the `-files.zip`, `manifest.json`, `SETUP.txt`, `SHA256SUMS.txt`. The titles end in `: NO SNOW` and `: SNOW`, the texts are `RELEASE-NOTES.md` and `RELEASE-NOTES-SNOW.md`.

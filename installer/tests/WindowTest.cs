@@ -51,9 +51,28 @@ namespace CompleteEdition
             for (int i = 0; work.IsBusy && i < 600; i++) Pump(50);
             Is(!work.IsBusy, "and is done within 30 seconds");
             Pump(100);
+            Looked();
         }
 
-        static void Folder(string box, string path) { Get<TextBox>(w, box).Text = path; Pump(50); }
+        static void Looked()
+        {
+            System.ComponentModel.BackgroundWorker look = Get<System.ComponentModel.BackgroundWorker>(w, "look");
+            for (int i = 0; look.IsBusy && i < 600; i++) Pump(20);
+            Pump(50);
+        }
+
+        static void Folder(string box, string path) { Get<TextBox>(w, box).Text = path; Pump(50); Looked(); }
+
+        static ListViewItem Row(string name)
+        {
+            foreach (ListViewItem i in Get<Table>(w, "mods").Items) if (i.Text == name) return i;
+            throw new Exception("No row: " + name);
+        }
+
+        static void Tick(string name, bool on) { Row(name).Checked = on; Pump(50); }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        static extern bool PrintWindow(IntPtr window, IntPtr dc, int how);
 
         // Every visible button shows its whole text, and nothing lies over another or outside the window.
         static void Layout(Form f, string when)
@@ -70,7 +89,8 @@ namespace CompleteEdition
                     if ((seen[i] is Button || seen[j] is Button) && seen[i].Bounds.IntersectsWith(seen[j].Bounds)) Is(false, when + ": '" + seen[i].Text + "' and '" + seen[j].Text + "' overlap");
             using (Bitmap b = new Bitmap(f.Width, f.Height))
             {
-                f.DrawToBitmap(b, new Rectangle(0, 0, f.Width, f.Height));
+                // as the screen shows it: DrawToBitmap leaves text boxes empty
+                using (Graphics g = Graphics.FromImage(b)) { IntPtr dc = g.GetHdc(); PrintWindow(f.Handle, dc, 2); g.ReleaseHdc(dc); }
                 b.Save(Path.Combine(pictures, (++shot).ToString("00") + "-" + when.Replace(' ', '-') + ".png"), ImageFormat.Png);
             }
             Is(true, "looked at: " + when);
@@ -142,24 +162,50 @@ namespace CompleteEdition
             Is(!File.Exists(v + "\\mods\\a.dll") && Get<Button>(w, "install").Visible, "Cancel: nothing goes in");
             Click("install"); Click("yes");
             Is(File.Exists(v + "\\mods\\a.dll") && File.Exists(g + "\\truekeys.ini") && File.ReadAllText(g + "\\loader_original.dll") == "the game's loader", "Yes: the files are in, the game's own loader is kept");
-            Is(Sentence.StartsWith("Installed.") && Get<Button>(w, "play").Visible, "says so, and offers to play");
+            Is(Sentence.StartsWith("Done. You can play.") && Get<Button>(w, "play").Visible, "says so, and offers to play");
             Layout(w, "installed");
-            Click("more"); Click("check");
+            Click("more");
+            Is(Sentence.StartsWith("2 mods are in, nothing to update") && Row("A").SubItems[2].Text == "up to date" && Row("A").SubItems[4].Text == "stays as it is" && Get<Panel>(w, "pick").Visible, "the list says what is in");
+            Click("install");
+            Is(Sentence.StartsWith("Nothing to do") && Get<Button>(w, "back").Visible && !Get<Button>(w, "all").Visible, "Install with nothing to do: says so, no question");
+            Click("back");
+            Is(Get<Panel>(w, "pick").Visible, "Back to the list");
+            Click("check");
             Is(Sentence.StartsWith("All 9 files are in place"), "Verify: all good");
             File.WriteAllText(v + "\\mods\\a.dll", "broken");
             Click("check");
             Is(Sentence.StartsWith("1 files are missing or changed"), "Verify: a broken file is seen");
             Layout(w, "one file broken");
-            Click("repair"); Click("yes");
-            Is(File.ReadAllText(v + "\\mods\\a.dll") == "new a", "Repair puts it right");
-            Click("more"); Click("steps");
-            Is(Box.StartsWith("# Setting it up"), "Setup guide shows the guide");
+            Click("back");
+            Is(Row("A").SubItems[2].Text == "older version" && Row("A").SubItems[4].Text == "updated" && Sentence.StartsWith("1 mod in your folder is older"), "the list sees it too");
+            Row("A").Selected = true; Pump(50);
+            Is(Get<RichTextBox>(w, "detail").Text.StartsWith("A "), "a mod that is selected: what it is");
+            Layout(w, "the list with one to update");
+            Click("install");
+            Is(Sentence.StartsWith("Update 1 mod?") && Box.StartsWith("Updated: A"), "the question names it");
+            Layout(w, "the question to update");
+            Click("yes");
+            Is(File.ReadAllText(v + "\\mods\\a.dll") == "new a", "and Install puts it right");
+            Click("more");
+            Tick("K", false);
+            Is(Row("K").SubItems[4].Text == "taken out" && Row("A").Checked, "a tick taken off: the list says it is taken out");
+            Click("install");
+            Is(Sentence.StartsWith("Take out 1 mod?"), "the question says so too");
+            Click("yes");
+            Is(File.ReadAllText(g + "\\loader.dll") == "the game's loader" && !File.Exists(g + "\\loader_original.dll") && File.Exists(v + "\\mods\\a.dll"), "it is out, the other one stays");
+            Click("more");
+            Is(!Row("K").Checked && Row("A").Checked, "and the ticks are what is in the folder");
+            Click("all");
+            Is(Row("K").Checked, "Tick everything");
+            Click("steps");
+            Is(Box.StartsWith("How it goes:") && Box.IndexOf("# Setting it up") > 0, "Setup guide shows the guide");
+            Click("back");
 
             using (LinkWindow l = new LinkWindow(m, new Setup(m, AppDomain.CurrentDomain.BaseDirectory, v, g)))
             {
                 l.Show();
                 Pump(200);
-                ListView list = Get<ListView>(l, "list");
+                ListView list = Get<Table>(l, "list");
                 Is(list.Items.Count == m.Links.Count && list.Items[0].SubItems[4].Text == "yes", "Get the other mods: VODKA Continued is there");
                 list.Items[0].Selected = true;
                 Pump(100);
@@ -168,6 +214,7 @@ namespace CompleteEdition
             }
 
             Click("remove"); Click("yes");
+            Layout(w, "uninstall done");
             Is(!File.Exists(v + "\\mods\\a.dll") && File.ReadAllText(g + "\\loader.dll") == "the game's loader" && File.Exists(exe), "Uninstall takes it all out, the game's loader is back");
             Layout(w, "taken out");
             w.Close();

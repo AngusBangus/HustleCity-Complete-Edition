@@ -17,7 +17,7 @@ vodka, vise, net = by.pop('VODKA Continued'), by.pop('VISE'), by.pop('.NET 10 De
 last = by.pop('Leonida Outfitters (Wardrobe Studio)')
 # What the launcher's button takes: its own changelog and texts (1.1.4), and Realistic Rain, which went with it. The script limit: luau_config.hpp and modding-guide.md of VISE 1.2.0.
 shaders = '**Keep your foreign shaders.** The launcher has a button **Remove foreign shaders** in **PC Setup**. It also takes out shader files that a mod put into `shader-replace`: that is how we lost Realistic Rain on Glass. If you use such a mod, do not press it. A whole shader pack from another VODKA fork is different: the launcher warns that it can turn the world black, and then the button is right.'
-scripts = '**Many scripts?** VISE only takes as many `.luau` scripts as `max_scripts` under `[luau]` in `vise.ini` allows. With more than that in the folder `scripts` it loads no new ones, and `vise.log` says so. In the source of VISE 1.2.0 the limit is 64 when the file names none, and it can go up to 256; we have not read that of 1.2.1. A `vise.ini` from an older version may still say 32. Close the game before you change it.'
+scripts = '**Many scripts?** VISE only takes as many `.luau` scripts as `max_scripts` under `[luau]` in `vise.ini` allows, and a `vise.ini` from an older version may still say 32. With more than that in the folder `scripts` it loads none of them when the game starts, not ours and not anybody else\'s: the phone apps do nothing. The installer counts them and raises the number by itself, up to the 256 that VISE can take; the old `vise.ini` is kept. If you copy the files by hand, raise it yourself.'
 
 # Said on the front page, on both release pages and in the guide, in the same words.
 # The scanners: the owner read VirusTotal for every program file of the mods on December 30, 2026.
@@ -31,8 +31,8 @@ new = ['## New in 0.2.4', '',
     '- **If you have 0.2.3:** its installer asks GitHub when it starts and offers this version. Nothing is downloaded before your yes.',
     '- The installer is that of 0.2.3, and the controller support is that of 0.2.2. Nobody has tried it with a controller in the game yet.', '']
 logos = '**Real Car Logos is no longer in the list:** with it installed, two newer car packs of Valoria (the RS 7 and the 1965 Mustang) showed wheels and no body in our game, and without it both were whole. The installer never put it in and does not take it out. If you have it and want those cars, take it out the way its own page says.'
-updates = '**What it asks the internet.** When the installer starts, it asks GitHub once for the public list of this project\'s releases, to see whether a newer version of the same kind (no snow or snow) is out. Nothing about you, your PC or your game is sent. If a newer one is out, it asks you. Only after your yes does it download the new installer and its part file from GitHub into a new folder beside itself, compare both with the `SHA256SUMS.txt` of that release, and start the new one. Without a connection it says nothing and works the same. It contacts nothing else.'
-older = '**If HustleCity is there already,** put in by hand or by an older Complete Edition: just press **Install**. The installer says what it found. Files of older HustleCity versions that this one no longer has are moved into `_backups\\Complete-Edition`, because left beside the new ones they stop the phone apps from opening. Nothing is deleted, **Uninstall** puts them back, and your progress and your settings stay. Files of other mods are not touched. One old file of ours, `scripts\\quick_draw.luau`, has a name that could be another mod\'s, so the installer leaves it: delete it yourself if it is from HustleCity.'
+updates = '**What it asks the internet.** When the installer starts, it asks GitHub once for the public list of this project\'s releases, to see whether a newer version of the same kind (no snow or snow) is out. Nothing about you, your PC or your game is sent. If a newer one is out, it asks you. Only after your yes does it download the new installer from GitHub into a new folder beside itself, compare it with the `SHA256SUMS.txt` of that release, and start it. If a part file it needs is not beside it, it tells you how large the download is, and after your yes gets it from the same release and compares it with the list built into the program. Without a connection it says nothing and works the same with the files that are there. It contacts nothing else.'
+older = '**If HustleCity is there already,** put in by hand or by an older Complete Edition: start the installer and press **Install**. It sees what is there, ticks it, and brings it up to date. A mod that you got from somewhere else in another version, maybe a newer one, has no tick and stays as it is. Files of older HustleCity versions that this one no longer has are moved into `_backups\\Complete-Edition`, because left beside the new ones they can stop the phone apps from opening. Nothing is deleted, **Uninstall** puts them back, and your progress and your settings stay. Files of other mods are not touched. One old file of ours, `scripts\\quick_draw.luau`, has a name that could be another mod\'s, so the installer leaves it: delete it yourself if it is from HustleCity.'
 gone = '**Sprint Indoors and Hotel Fast Travel is no longer in the download:** 20 of 52 virus scanners flag version 1.0.0 and 21 of 63 flag 1.1.0, Microsoft among them. We do not know whether they are right. It is linked instead.' + '\n\n' + logos
 scan = '**What virus scanners say.** On December 30, 2026 we looked up every program file of the mods in the download of 0.2.1.1 on VirusTotal. Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false. Two files of HustleCity\'s own are new since then and have not been looked up: `drug-inv.asi` (since 0.2.2) and the Messages plugin `hc_inbox.asi` (changed in 0.2.4). The others are the same files, byte for byte, in 0.2.4 too. The installer\'s own `.exe` is new with every build and was not looked up. Leave your protection on; if it names a file, stop and tell us.'
 # The controller: Truekeys 0.6.3, crates/controls/src/device.rs and hooks.rs (QUIET_MS 400, HOST_PAD_FAR 0.5), vodka.rs, and its README ("Controller", "VODKA").
@@ -41,7 +41,7 @@ scan = '**What virus scanners say.** On December 30, 2026 we looked up every pro
 pad = lambda keys, map: [l.replace('%(keys)s', keys).replace('%(map)s', map) for l in ['## Playing with a controller', '',
     'Truekeys sets the keys of this edition. It lets a controller through only while keyboard and mouse are left alone and the game is the window in front. Any key, mouse button or move of the mouse gives the game back to the keyboard, and the controller does nothing until you take it up again. That is how Truekeys 0.6.3 works, not a fault of your controller.', '',
     '**To keep Truekeys and use the controller:** keep the game in front, take your hands off keyboard and mouse, press a button or push a stick all the way, and wait half a second.', '',
-    '**To play without Truekeys,** with the game and the launcher closed:', '',
+    '**To play without Truekeys,** take its tick off in the installer and press **Install**: the game\'s own file gets its name back. By hand, with the game and the launcher closed:', '',
     '1. Open the game folder, the one with `%s`.' % pack['gameExe'],
     '2. Delete `amd_fidelityfx_loader_xbox.dll`. That file is Truekeys.',
     '3. Rename `amd_fidelityfx_loader_xbox_original.dll` to `amd_fidelityfx_loader_xbox.dll`. That is the game\'s own file, which the installer kept. Never delete it.',
@@ -49,7 +49,7 @@ pad = lambda keys, map: [l.replace('%(keys)s', keys).replace('%(map)s', map) for
     '`truekeys.ini` has no line that does the same. `host_pad = keep` is no way round: its author says that the buttons then lose actions.', '',
     '**What you lose:** the keyboard keys of this edition are set through Truekeys. Without it the game\'s own controls apply, and keys in %(keys)s that come from `truekeys.ini` no longer fit.', '',
     '**Keyboard and mouse without Truekeys:** our guide had you turn VODKA\'s own keyboard bindings off, and Truekeys does the same by itself: it writes `Enabled = 0  # truekeys; before: ...` into VODKA\'s `bindings.ini`. Taken out this way, it does not put that back. With a controller alone you do not need it. For keyboard and mouse, turn VODKA\'s own keyboard bindings on again in the launcher\'s settings, or set that line back to what stands after `before:`.', '',
-    '**The installer afterwards:** **Verify** names that one file as changed. **Install** puts Truekeys back. **Uninstall** works as before.', '',
+    '**The installer afterwards:** **Verify** names that one file as changed. **Install** puts Truekeys back. **Uninstall all** works as before.', '',
     'HustleCity itself works with a controller only in part: %(map)s shows what. Since 0.2.2 the wheel opens with RB held and D-pad down, and the D-pad, A and B work in the pack and your files. We are working on the rest. Nobody here has tried this with a controller in the game yet: it is read from our own code, and from Truekeys\' source and its README.', '',
     # Changing keys: the head of the pack's truekeys.ini ("Saved changes apply in the running game within a second"), and the key_ lines of scripts/lib/hc_config.luau (Windows key codes).
     '## Changing keys', '',
@@ -67,7 +67,7 @@ def texts(snow):
     left = [dict(m, settings='', note='The snow version of this edition has it in the pack. ' + m['note']) for m in pack['mods'] if m not in mods]
     others = [m for m in links if m['name'] in by] + left
     only = ', '.join('[%s](%s) by %s' % (m['name'], m['url'], m['author']) for m in pack['mods'] if m['id'] in pack['snowOnly'])
-    change = 'To change from one version to the other, press **Uninstall** with the one you have, then install the other.'
+    change = 'To change from one version to the other, press **Uninstall all** with the one you have, then install the other.'
     if snow: which = '**This is the version WITH snow.** It has one mod more than the version without: %s (snow and seasons). `Insert` opens its menu, where the amount of snow is set. The same edition without snow has `no-snow` in its file names. Everything else is the same. %s' % (only, change)
     else: which = '**This is the version WITHOUT snow.** The same edition with snow has `snow` in its file names instead of `no-snow`. The snow is one mod, %s. If you want it later, get it from its author\'s page, or take the snow version. Everything else is the same. %s' % (only, change)
     o = []
@@ -85,14 +85,14 @@ def texts(snow):
     entry(p, vise)
     p('If VISE asks later, at an update, whether it should move the `.asi` files out of `mods`, say **No**: they belong there.', '', scripts, '',
       '## 4. The pack', '',
-      '1. Put `' + name + '.exe` and all `.partN.zip` files from the release into one folder.',
-      '2. Close the game and the launcher. Start the `.exe`, check the two folders, **Install**. If VODKA or VISE is missing or not whole, it says so.',
+      '1. Put `' + name + '.exe` and all `.partN.zip` files from the release into one folder. The `.exe` alone is enough too: it offers to download what it needs.',
+      '2. Close the game and the launcher. Start the `.exe`, check the two folders, tick what you want (**Tick everything**, or **Only HustleCity**) and press **Install**. If VODKA or VISE is missing or not whole, it says so.',
       '3. Start the game. `Home` opens VISE, `F4` Kerosene, `Mouse 5` HustleCity\'s wheel. All keys: [KEYS](KEYS.md).', '',
       'If VICEHUSTLING is installed, uninstall it first: HustleCity is built on it, and the two cannot run together.', '',
       'Settings files you already have stay yours. That goes for `truekeys.ini` in the game folder too: to get the keys of this edition, move your own away and press **Install** again.', '',
       '**Windows will warn you**: the program is not signed. Compare it with `SHA256SUMS.txt` from the release (`Get-FileHash` in PowerShell) and decide for yourself. Leave your protection on. If your antivirus names a file, stop and tell us.', '', gone, '', scan, '',
       '**What it changes:** files in your VODKA folder and in the game folder, nothing else in Windows. Whatever it replaces, it keeps first, in `_backups\\Complete-Edition` in the VODKA folder. One file of the game itself is swapped, the one Truekeys needs: the game\'s own is kept beside it as `amd_fidelityfx_loader_xbox_original.dll`.', '', updates, '', older, '',
-      '**How to go back:** **Uninstall** in the same window takes our files out and puts everything back that was there before. VODKA, VISE and the mods you got from their authors stay: those have their own way out. In the game, take the extra bags out of your trunks first (Realistic Trunks). If the power goes out in the middle, the next Install or Uninstall repairs it.', '',
+      '**How to go back:** take a tick off and press **Install**, and that one mod comes out. **Uninstall all** in the same window takes our files out and puts everything back that was there before. VODKA, VISE and the mods you got from their authors stay: those have their own way out. In the game, take the extra bags out of your trunks first (Realistic Trunks). If the power goes out in the middle, the next Install or Uninstall repairs it.', '',
       '### What is in the pack', '', '| Mod | Version | Author | Licence | Changed by us |', '|---|---|---|---|---|')
     for m in mods:
         n = '[%s](%s)' % (m['name'], m['url']) if m['url'] else m['name']
@@ -113,12 +113,12 @@ def texts(snow):
     none = [m for m in others if not m['url']]
     if none:
         p('### Without a page', '', 'We use these too, but know no page of the author. We neither pack nor link them.', '', *['- **%s** %s (%s): %s' % (m['name'], m['version'], m['author'], m['what'].lower()) for m in none], '')
-    p('## 7. Our small changes', '', 'Press **Add our small changes** once the mods are in. It changes only the files of a version it knows, and **Uninstall** takes the changes out again.', '')
+    p('## 7. Our small changes', '', '**Install** makes them too, for every mod that is there by then. After you put in more mods from their authors, press **Install** once more. It changes only the files of a version it knows, says which before it does, and **Uninstall all** takes the changes out again.', '')
     for c in changes: p('- **%s:** %s%s' % (c['mod'], c['what'], ' (settings)' if 'set' in c else ' (only if the installer you have carries it)'))
     p('', '## 8. Leonida Outfitters, last', '')
     entry(p, last)
     p(*pad('[KEYS](KEYS.md)', '[the controller map](KEYS.md#controller)'))
-    p('## If something is wrong', '', '1. Installer, **Verify**.', '2. Take the last mod out that you put in.', '3. `vise.log` in the VODKA folder and `mods\\ViceHook.log` say what failed.', '',
+    p('## If something is wrong', '', '1. Installer, **Verify**, then **Install** if it names a file.', '2. Take the last mod out that you put in.', '3. `vise.log` in the VODKA folder and `mods\\ViceHook.log` say what failed.', '',
       'Fan-made. Not made or endorsed by Rockstar Games or Take-Two Interactive.', '')
     setup = '\n'.join(o)
 
@@ -136,15 +136,15 @@ def texts(snow):
       '   ' + vise['settings'], '   ' + vise['note'],
       '4. Close the game and the launcher.', '', shaders, '', scripts, '',
       '## Two ways to put it in', '',
-      '- **With the installer:** `' + name + '.exe`, `manifest.json` and every `.partN.zip` into one folder, then start the exe.',
-      '- **Without an exe:** the `-files.zip` holds the same files, sorted by the folder they go into. Its README says where to copy them.', '',
+      '- **With the installer:** `' + name + '.exe`, and the `.partN.zip` files into one folder, start the exe, tick what you want, **Install**. The exe alone is enough too: it offers to download what it needs. Updating is the same.',
+      '- **Without an exe:** the `-files.zip` holds the same files, sorted by the folder they go into. Its README says where to copy them, and what to clean up first if an older HustleCity is there.', '',
       '`SETUP.txt` goes through the rest step by step.', '',
       '## What it changes, and how to go back', '',
-      '- It puts files into your VODKA folder and into the game folder, and changes nothing else in Windows.',
+      '- It puts the mods you ticked into your VODKA folder and into the game folder, takes out the ones of ours you untick, and changes nothing else in Windows.',
       '- When it starts, it asks GitHub whether a newer version is out. Nothing about you or your PC is sent, and a newer version is downloaded only after your yes. `SETUP.txt` says exactly what it asks.',
       '- A HustleCity that is there already is updated: its old files go into the backup folder, your progress and settings stay.',
       '- It keeps every file it replaces. One file of the game itself is swapped, the one Truekeys needs; the game\'s own stays beside it under another name.',
-      '- **Uninstall** in the same window puts everything back.',
+      '- **Uninstall all** in the same window puts everything back.',
       '- The exe is not signed, so Windows may warn about it. Compare your download with `SHA256SUMS.txt`. Leave your protection on; if it names a file, stop and tell us.', '',
       *pad('`docs/KEYS.md` in this repo', 'the controller map in `docs/KEYS.md`'), '## What is in it, and who made it', '', '| Mod | Version | Author | Licence |', '|---|---|---|---|')
     for m in mods: p('| %s | %s | %s | %s |' % ('[%s](%s)' % (m['name'], m['url']) if m['url'] else m['name'], m['version'], m['author'], m['licence']))

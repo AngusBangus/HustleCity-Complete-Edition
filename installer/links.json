@@ -23,7 +23,7 @@
       "url": "https://github.com/letilav0/VISE/releases/tag/v1.2.1",
       "version": "1.2.1",
       "where": "Unpack VISE-Runner-Bundle-1.2.1-windows-x64.zip from that page into a folder of its own and start its Install-VISE.cmd for the VODKA folder. Do this before the pack goes in.",
-      "settings": "When it asks which menu you want, take 1, VISE Menu: Kerosene is in our pack. Our two settings for it, the menu on Home and no script data inside the story save, come with \"Add our small changes\".",
+      "settings": "When it asks which menu you want, take 1, VISE Menu: Kerosene is in our pack. Our two settings for it, the menu on Home and no script data inside the story save, go in with Install.",
       "note": "Not in the pack: on December 29, 2026 Windows Defender took two files of VISE 1.2.0 away as trojans, plugins\\vise-vfs.asi and vise_core.dll. Its author calls such alarms false and says that 1.2.1 was changed to cause fewer of them. We do not know whether they are false. Read that page and decide for yourself. If your protection takes a file away, VISE does not work, and its author is the one to ask.",
       "needed": true,
       "look": [
@@ -81,7 +81,7 @@
       "url": "https://libertycity.net/files/gta-6/251014-subwoofer-mtx-subwoofer-for-schafter-s.html",
       "version": "1.5.1",
       "where": "The mod's own readme says so.",
-      "settings": "Then press \"Add our small changes\" in the installer. It only fits 1.5.1.",
+      "settings": "Then press Install in the installer once more: our changes go in. They only fit 1.5.1.",
       "note": "",
       "needed": false,
       "look": [

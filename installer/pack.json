@@ -1,5 +1,5 @@
 {
-  "about": "What may be in the pack: only mods whose licence clearly allows passing them on (docs/MODS.md). Everything else is in links.json. 'files' go in only when they are byte for byte in the author's own download, 'ifTheirs' the same but silently skipped when not, 'changed' are files we changed, 'edit' is a text in one of those or in our own files that is different in this edition ('is' word for word, or 'like' as a pattern that has to fit 'times' times), 'licenceSays' is how that text has to begin when the licence is not plain MIT or GPL, 'credit' is a credit its author wants where people can see it before they download, 'without' are files of our own release that stay out of this edition, 'notOurs' is what must never be in here, wherever it comes from, 'notices' are texts that have to go along, 'source' is the zip in originals\\source with the files 'sourceHas' in it, 'settings' are the author's defaults with our values, 'licenceFile' names the licence text when it is not called LICENSE, 'keep' names what the game's own file is renamed to when ours takes its place. * stays inside a folder, ** goes through folders, a leading / means the top. 'snowOnly' names the mods that only the snow version packs: build.ps1 links them instead unless it is called with -Snow, and then 'where' says where the author's file goes.",
+  "about": "What may be in the pack: only mods whose licence clearly allows passing them on (docs/MODS.md). Everything else is in links.json. 'files' go in only when they are byte for byte in the author's own download, 'ifTheirs' the same but silently skipped when not, 'changed' are files we changed, 'edit' is a text in one of those or in our own files that is different in this edition ('is' word for word, or 'like' as a pattern that has to fit 'times' times), 'licenceSays' is how that text has to begin when the licence is not plain MIT or GPL, 'credit' is a credit its author wants where people can see it before they download, 'without' are files of our own release that stay out of this edition, 'notOurs' is what must never be in here, wherever it comes from, 'notices' are texts that have to go along, 'source' is the zip in originals\\source with the files 'sourceHas' in it, 'settings' are the author's defaults with our values, 'licenceFile' names the licence text when it is not called LICENSE, 'keep' names what the game's own file is renamed to when ours takes its place. * stays inside a folder, ** goes through folders, a leading / means the top. 'needs' names other mods of the pack, by id, that it does not run without: the installer ticks them together. 'was' are the sums of its files in earlier packs of ours: the installer updates those by itself; any other version is the player's own and stays. 'snowOnly' names the mods that only the snow version packs: build.ps1 links them instead unless it is called with -Snow, and then 'where' says where the author's file goes.",
   "snowOnly": [
     "valoriaweather"
   ],
@@ -191,7 +191,7 @@
       "name": "HustleCity",
       "author": "built on VICEHUSTLING by sylvester; CREDITS.txt names everybody",
       "url": "",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "licence": "CC-BY-NC-4.0; the traffic stops in it GPL-3.0",
       "proof": "LICENSE.txt and licenses in its own release",
       "what": "The drug empire. The speedometer is part of it",
@@ -292,7 +292,7 @@
       "name": "Extended Trunk Outfits",
       "author": "Vausito",
       "url": "https://github.com/Vausito/extended-trunk-outfits",
-      "version": "1.0.1",
+      "version": "1.1.2", "was": ["911c6e8913b46477a3c376c4f60c830c475e8c34b4883eb08351eac196b36cf3"],
       "licence": "MIT",
       "proof": "its project page",
       "what": "More outfits in the trunk",
@@ -371,7 +371,7 @@
       "name": "Wear Hat, Mask and Glasses Together",
       "author": "Yuskay0",
       "url": "https://github.com/Yuskay0/Wear-Hat-Mask-Glasses-Together-GTA-VI",
-      "version": "1.0.0",
+      "version": "1.3.1", "was": ["29dad60fdcb83ec8939403af2cbe6ad7c787aa832598804f5db62a12a2ffa5c5"],
       "licence": "MIT",
       "proof": "its project page",
       "what": "All of them at once",

@@ -224,7 +224,7 @@ namespace CompleteEdition
             Directory.CreateDirectory(g1);
             Is(new Setup(m, o, v1, g1).Problems().Count == 1, "without VODKA it does not start");
             Put(v1 + "\\vodka.exe", "x");
-            Is(new Setup(m, o, v1, g1).InstallProblems().Count == 1, "without the game's own loader it does not start");
+            Is(Stops(new Setup(m, o, v1, g1)).Count == 1, "without the game's own loader it does not start");
             Put(g1 + "\\loader.dll", "the game's loader");
             Setup s = new Setup(m, o, v1, g1);
             Is(s.IsThere(m.Links[0]), "sees that a linked mod is there");
@@ -571,10 +571,10 @@ namespace CompleteEdition
             Is(s.MakePlan().NewMaxScripts == 128, "a vise.ini in the scripts folder counts when there is none above it");
             string said;
             for (int i = 0; i < 260; i++) Put(v + "\\scripts\\n" + i + ".luau", "x");
-            said = string.Join("\n", s.InstallProblems().ToArray());
+            said = string.Join("\n", Stops(s).ToArray());
             Is(said.IndexOf(" 264 ") >= 0 && said.IndexOf("at least 8") >= 0, "more than VISE can ever load: says how many have to go");
             m.Local = true;
-            Is(new Setup(m, top, v, g).InstallProblems().Count == 0, "a backup is put back whole, with its own vise.ini");
+            Is(Stops(new Setup(m, top, v, g)).Count == 0, "a backup is put back whole, with its own vise.ini");
         }
 
         // A pack with scripts, a loader, a mod that needs it and a large one, packed by the real code.
@@ -602,6 +602,16 @@ namespace CompleteEdition
             return Manifest.Read(Manifest.Write(b.M));
         }
 
+        static List<string> Stops(Setup s)
+        {
+            List<string> l = s.Problems();
+            if (l.Count > 0) return l;
+            Plan p = s.MakePlan();
+            l.AddRange(p.Problems);
+            l.AddRange(p.PartProblems());
+            return l;
+        }
+
         static HashSet<string> Only(params string[] names) { return new HashSet<string>(names); }
         static ModState Of(Setup s, string name) { return s.States().Find(delegate(ModState x) { return x.Mod.Name == name; }); }
 
@@ -622,7 +632,7 @@ namespace CompleteEdition
             Setup s = new Setup(c, o, v, g);
             Is(Setup.Usual(c, s.States()).Count == 4, "a folder with nothing of the pack: everything is ticked");
             s.Pick = Only("Trunks");
-            Is(s.InstallProblems().Count == 1 && s.InstallProblems()[0].IndexOf("ViceHook") > 0 && Throws(delegate { s.Install(); }) != null && Picture(v) == was, "a mod without the one it needs: said, and nothing goes in");
+            Is(Stops(s).Count == 1 && Stops(s)[0].IndexOf("ViceHook") > 0 && Throws(delegate { s.Install(); }) != null && Picture(v) == was, "a mod without the one it needs: said, and nothing goes in");
             s.Pick = Only("HustleCity");
             File.Move(o + "\\c.part2.zip", o + "\\away.zip");
             Is(s.MakePlan().Missing.Count == 0, "the part file of a mod that is not ticked is not needed");
@@ -633,15 +643,17 @@ namespace CompleteEdition
             Is(Setup.Usual(c, s.States()).SetEquals(Only("HustleCity")), "and the ticks begin with what is there");
 
             s.Pick = Only("HustleCity", "Large");
-            Is(s.InstallProblems().Count == 1 && s.MakePlan().Missing[0].Name == "c.part2.zip", "a part file that is needed and not there: named");
+            Is(Stops(s).Count == 1 && s.MakePlan().Missing[0].Name == "c.part2.zip", "a part file that is needed and not there: named");
             File.Move(o + "\\away.zip", o + "\\c.part2.zip");
             s.Pick = Only("HustleCity", "Large", "Trunks", "ViceHook");
             Is(s.Install() == 4, "three more are ticked: only they go in");
             File.WriteAllText(v + "\\mods\\trunks.ini", "my setting");
             File.WriteAllText(v + "\\scripts\\hc_a.luau", "older");
             Is(Of(s, "HustleCity").Other == 1 && !Of(s, "HustleCity").Same && Of(s, "Trunks").Same, "another version of a file is seen; changed settings are nobody's fault");
-            string full = Picture(v);
+            string full;
             s.Pick = Only("HustleCity");
+            Plan plan = s.MakePlan();
+            Is(string.Join(",", plan.Update.ToArray()) == "HustleCity" && plan.New.Count == 0 && string.Join(",", plan.Away.ToArray()) == "ViceHook,Trunks,Large", "the question can say what is updated and what is taken out");
             Is(s.Install() == 1 + 3 && File.ReadAllText(v + "\\scripts\\hc_a.luau") == "new scripts/hc_a.luau" && !File.Exists(v + "\\mods\\large.bin") && !File.Exists(v + "\\mods\\ViceHook.dll") && !File.Exists(v + "\\mods\\trunks.asi"), "the tick taken off: what we put in comes out, the older file is updated");
             Is(File.ReadAllText(v + "\\mods\\trunks.ini") == "my setting" && !Of(s, "Trunks").There, "the settings of a mod that is taken out stay for the next time");
             s.Uninstall();
@@ -655,12 +667,19 @@ namespace CompleteEdition
             s.Pick = Only();
             Is(s.Install() == 1 && File.Exists(v + "\\mods\\ViceHook.dll"), "nothing ticked: ours comes out, theirs stays");
             s.Uninstall();
+            Put(v + "\\mods\\trunks.asi", "the trunks of our last pack"); Put(v + "\\scripts\\hc_a.luau", "an old one, copied by hand");
+            Is(Of(s, "ViceHook").Theirs && Of(s, "Trunks").Theirs && !Of(s, "HustleCity").Theirs && Setup.Usual(c, s.States()).SetEquals(Only("HustleCity")), "another version that is not from us gets no tick, it may be newer; an old HustleCity does");
+            c.Mod("Trunks").Was.Add(Files.ShaText("the trunks of our last pack"));
+            c = Manifest.Read(Manifest.Write(c));
+            s = new Setup(c, o, v, g);
+            Is(Setup.Usual(c, s.States()).SetEquals(Only("HustleCity", "Trunks")), "a file of an earlier pack of ours is known as older and is updated; the ViceHook it needs is there and stays");
+            File.Delete(v + "\\mods\\trunks.asi"); File.Delete(v + "\\scripts\\hc_a.luau");
             File.Delete(v + "\\mods\\ViceHook.dll");
             s.Pick = null;
             s.Install();
             Put(v + "\\mods\\WardrobeStudio.asi", "x");
             s.Pick = Only("HustleCity");
-            Is(s.InstallProblems().Count == 1 && s.InstallProblems()[0].IndexOf("Outfitters") > 0, "ViceHook is not taken out under Leonida Outfitters");
+            Is(Stops(s).Count == 1 && Stops(s)[0].IndexOf("Outfitters") > 0, "ViceHook is not taken out under Leonida Outfitters");
 
             // the game's own loader, which ours stands in for
             string v2 = top + "\\choice2\\vodka", g2 = top + "\\choice2\\game", o2 = top + "\\out";

@@ -2,7 +2,7 @@
 
 From nothing to the whole edition. Take your time: the first four steps are enough to play.
 
-**This is the version WITHOUT snow.** The same edition with snow has `snow` in its file names instead of `no-snow`. The snow is one mod, [Valoria Weather, Noel](https://github.com/Biscuitfr/Valoria-Weather) by BSC (Valoria), from Dynamic Weather and Seasons by lagman (kGierek). If you want it later, get it from its author's page, or take the snow version. Everything else is the same. To change from one version to the other, press **Uninstall** with the one you have, then install the other.
+**This is the version WITHOUT snow.** The same edition with snow has `snow` in its file names instead of `no-snow`. The snow is one mod, [Valoria Weather, Noel](https://github.com/Biscuitfr/Valoria-Weather) by BSC (Valoria), from Dynamic Weather and Seasons by lagman (kGierek). If you want it later, get it from its author's page, or take the snow version. Everything else is the same. To change from one version to the other, press **Uninstall all** with the one you have, then install the other.
 
 ## 1. What you need
 
@@ -41,17 +41,17 @@ Loads HustleCity and half of the other mods. Without it nothing of this works.
 - Page: https://github.com/letilav0/VISE/releases/tag/v1.2.1
 - Version we use: 1.2.1
 - Where it goes: Unpack VISE-Runner-Bundle-1.2.1-windows-x64.zip from that page into a folder of its own and start its Install-VISE.cmd for the VODKA folder. Do this before the pack goes in.
-- Settings: When it asks which menu you want, take 1, VISE Menu: Kerosene is in our pack. Our two settings for it, the menu on Home and no script data inside the story save, come with "Add our small changes".
+- Settings: When it asks which menu you want, take 1, VISE Menu: Kerosene is in our pack. Our two settings for it, the menu on Home and no script data inside the story save, go in with Install.
 - Not in the pack: on December 29, 2026 Windows Defender took two files of VISE 1.2.0 away as trojans, plugins\vise-vfs.asi and vise_core.dll. Its author calls such alarms false and says that 1.2.1 was changed to cause fewer of them. We do not know whether they are false. Read that page and decide for yourself. If your protection takes a file away, VISE does not work, and its author is the one to ask.
 
 If VISE asks later, at an update, whether it should move the `.asi` files out of `mods`, say **No**: they belong there.
 
-**Many scripts?** VISE only takes as many `.luau` scripts as `max_scripts` under `[luau]` in `vise.ini` allows. With more than that in the folder `scripts` it loads no new ones, and `vise.log` says so. In the source of VISE 1.2.0 the limit is 64 when the file names none, and it can go up to 256; we have not read that of 1.2.1. A `vise.ini` from an older version may still say 32. Close the game before you change it.
+**Many scripts?** VISE only takes as many `.luau` scripts as `max_scripts` under `[luau]` in `vise.ini` allows, and a `vise.ini` from an older version may still say 32. With more than that in the folder `scripts` it loads none of them when the game starts, not ours and not anybody else's: the phone apps do nothing. The installer counts them and raises the number by itself, up to the 256 that VISE can take; the old `vise.ini` is kept. If you copy the files by hand, raise it yourself.
 
 ## 4. The pack
 
-1. Put `HustleCity-Complete-Edition-no-snow.exe` and all `.partN.zip` files from the release into one folder.
-2. Close the game and the launcher. Start the `.exe`, check the two folders, **Install**. If VODKA or VISE is missing or not whole, it says so.
+1. Put `HustleCity-Complete-Edition-no-snow.exe` and all `.partN.zip` files from the release into one folder. The `.exe` alone is enough too: it offers to download what it needs.
+2. Close the game and the launcher. Start the `.exe`, check the two folders, tick what you want (**Tick everything**, or **Only HustleCity**) and press **Install**. If VODKA or VISE is missing or not whole, it says so.
 3. Start the game. `Home` opens VISE, `F4` Kerosene, `Mouse 5` HustleCity's wheel. All keys: [KEYS](KEYS.md).
 
 If VICEHUSTLING is installed, uninstall it first: HustleCity is built on it, and the two cannot run together.
@@ -68,11 +68,11 @@ Settings files you already have stay yours. That goes for `truekeys.ini` in the 
 
 **What it changes:** files in your VODKA folder and in the game folder, nothing else in Windows. Whatever it replaces, it keeps first, in `_backups\Complete-Edition` in the VODKA folder. One file of the game itself is swapped, the one Truekeys needs: the game's own is kept beside it as `amd_fidelityfx_loader_xbox_original.dll`.
 
-**What it asks the internet.** When the installer starts, it asks GitHub once for the public list of this project's releases, to see whether a newer version of the same kind (no snow or snow) is out. Nothing about you, your PC or your game is sent. If a newer one is out, it asks you. Only after your yes does it download the new installer and its part file from GitHub into a new folder beside itself, compare both with the `SHA256SUMS.txt` of that release, and start the new one. Without a connection it says nothing and works the same. It contacts nothing else.
+**What it asks the internet.** When the installer starts, it asks GitHub once for the public list of this project's releases, to see whether a newer version of the same kind (no snow or snow) is out. Nothing about you, your PC or your game is sent. If a newer one is out, it asks you. Only after your yes does it download the new installer from GitHub into a new folder beside itself, compare it with the `SHA256SUMS.txt` of that release, and start it. If a part file it needs is not beside it, it tells you how large the download is, and after your yes gets it from the same release and compares it with the list built into the program. Without a connection it says nothing and works the same with the files that are there. It contacts nothing else.
 
-**If HustleCity is there already,** put in by hand or by an older Complete Edition: just press **Install**. The installer says what it found. Files of older HustleCity versions that this one no longer has are moved into `_backups\Complete-Edition`, because left beside the new ones they stop the phone apps from opening. Nothing is deleted, **Uninstall** puts them back, and your progress and your settings stay. Files of other mods are not touched. One old file of ours, `scripts\quick_draw.luau`, has a name that could be another mod's, so the installer leaves it: delete it yourself if it is from HustleCity.
+**If HustleCity is there already,** put in by hand or by an older Complete Edition: start the installer and press **Install**. It sees what is there, ticks it, and brings it up to date. A mod that you got from somewhere else in another version, maybe a newer one, has no tick and stays as it is. Files of older HustleCity versions that this one no longer has are moved into `_backups\Complete-Edition`, because left beside the new ones they can stop the phone apps from opening. Nothing is deleted, **Uninstall** puts them back, and your progress and your settings stay. Files of other mods are not touched. One old file of ours, `scripts\quick_draw.luau`, has a name that could be another mod's, so the installer leaves it: delete it yourself if it is from HustleCity.
 
-**How to go back:** **Uninstall** in the same window takes our files out and puts everything back that was there before. VODKA, VISE and the mods you got from their authors stay: those have their own way out. In the game, take the extra bags out of your trunks first (Realistic Trunks). If the power goes out in the middle, the next Install or Uninstall repairs it.
+**How to go back:** take a tick off and press **Install**, and that one mod comes out. **Uninstall all** in the same window takes our files out and puts everything back that was there before. VODKA, VISE and the mods you got from their authors stay: those have their own way out. In the game, take the extra bags out of your trunks first (Realistic Trunks). If the power goes out in the middle, the next Install or Uninstall repairs it.
 
 ### What is in the pack
 
@@ -81,14 +81,14 @@ Settings files you already have stay yours. That goes for `truekeys.ini` in the 
 | [ViceHook](https://github.com/0x000NULL/vicehook) | 0.37.0 | Ethan Aldrich (0x000NULL) | MIT |  |
 | [Truekeys](https://github.com/FiveNine/truekeys) | 0.6.3+hc1 | FiveNine | GPL-3.0 | amd_fidelityfx_loader_xbox.dll: Truekeys 0.6.3 built by us with five patches, marked 0.6.3+hc1 (fast clicks of the attack button all count; our build's mark and the meter; a key that grabs and lets go on its next press; a safer look at a prompt's text; the size of the pressure meter). The source is beside the parts. The game's own file of that name is kept as amd_fidelityfx_loader_xbox_original.dll, as the author's app does. truekeys.ini: our key setup, each change named in installer/ours/truekeys-changes.json. input_icons_truekeys.gfx is the author's own, out of his 0.6.3 app |
 | [Kerosene](https://github.com/ACDevkit/Kerosene) | 0.15.0-alpha | ACDevkit and contributors | MIT |  |
-| HustleCity | 0.2.4 | built on VICEHUSTLING by sylvester; CREDITS.txt names everybody | CC-BY-NC-4.0; the traffic stops in it GPL-3.0 |  |
+| HustleCity | 0.2.5 | built on VICEHUSTLING by sylvester; CREDITS.txt names everybody | CC-BY-NC-4.0; the traffic stops in it GPL-3.0 |  |
 | [Outfit-Bag, the bags and charms](https://github.com/1FalseMemory/Outfit-Bag) | 2.0.0 | 1FalseMemory | MIT |  |
 | [Fire Rate Fix](https://github.com/kGierek/fire-rate-fix) | 1.0.0 | kGierek (lagman) | GPL-3.0 | Settings only |
 | [Slide](https://github.com/undefined20m/slide-mod-vi) | 0.36.0 | undefined20m | MIT | No slide while the phone is out; it tells our roll when a slide begins |
-| [Extended Trunk Outfits](https://github.com/Vausito/extended-trunk-outfits) | 1.0.1 | Vausito | MIT |  |
+| [Extended Trunk Outfits](https://github.com/Vausito/extended-trunk-outfits) | 1.1.2 | Vausito | MIT |  |
 | [Back Seat Bags](https://github.com/ZBGC/Back-Seat-Bags) | 1.0.0 | ZBGC | MIT |  |
 | [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) | 0.42.4 | Modmee contributors | GPL-3.0 |  |
-| [Wear Hat, Mask and Glasses Together](https://github.com/Yuskay0/Wear-Hat-Mask-Glasses-Together-GTA-VI) | 1.0.0 | Yuskay0 | MIT |  |
+| [Wear Hat, Mask and Glasses Together](https://github.com/Yuskay0/Wear-Hat-Mask-Glasses-Together-GTA-VI) | 1.3.1 | Yuskay0 | MIT |  |
 | [Realistic Trunks](https://github.com/Tokochev23/realistic-trunks) | 1.0.0 | Tokochev23 | MIT |  |
 | [Bank Heist Mod](https://github.com/SIEMIPIER/Bank-Heist-Mod) | 1.1.0 | SIEMIPIER | Bank Heist Mod License: free to share, with a public credit | scripts/bhm.luau and scripts/lib/bhm_heist.luau: nothing is asked for while the screen is dark (one open request at Load Game closed the game); the buttons shown are those of what was used last, not of what is connected; the marker no longer names another bank's place; somebody the player holds neither calls for help nor gets orders; something thrown is not a shot; the alarm is one person on the phone, whom you can see and stop, not a hidden clock; a Load Game puts cards, a cut alarm and a robbery not yet finished back; no card can be taken through glass or a wall; the first stack in a new loot bag is counted in that bag, not in the full one. Switched on in the settings at the top: minigame_alarm, minigame_cctv and jason_can_drill (its author calls the last one untested) |
 | [Street Names](https://github.com/DarthPotato/street-names) | 0.7.3 | DarthPotato | MIT | Settings only |
@@ -135,7 +135,7 @@ Boxes, bass and rattle in the trunk, F8.
 - Page: https://libertycity.net/files/gta-6/251014-subwoofer-mtx-subwoofer-for-schafter-s.html
 - Version we use: 1.5.1
 - Where it goes: The mod's own readme says so.
-- Settings: Then press "Add our small changes" in the installer. It only fits 1.5.1.
+- Settings: Then press Install in the installer once more: our changes go in. They only fit 1.5.1.
 
 ### Homestead
 
@@ -458,7 +458,7 @@ Snow and seasons.
 
 ## 7. Our small changes
 
-Press **Add our small changes** once the mods are in. It changes only the files of a version it knows, and **Uninstall** takes the changes out again.
+**Install** makes them too, for every mod that is there by then. After you put in more mods from their authors, press **Install** once more. It changes only the files of a version it knows, says which before it does, and **Uninstall all** takes the changes out again.
 
 - **VISE 1.2.1:** no script data inside the story save (settings)
 - **VISE 1.2.1 menu:** its menu on Home, because Insert belongs to Valoria Weather (settings)
@@ -490,7 +490,7 @@ Truekeys sets the keys of this edition. It lets a controller through only while 
 
 **To keep Truekeys and use the controller:** keep the game in front, take your hands off keyboard and mouse, press a button or push a stick all the way, and wait half a second.
 
-**To play without Truekeys,** with the game and the launcher closed:
+**To play without Truekeys,** take its tick off in the installer and press **Install**: the game's own file gets its name back. By hand, with the game and the launcher closed:
 
 1. Open the game folder, the one with `game_scarlett_master.exe`.
 2. Delete `amd_fidelityfx_loader_xbox.dll`. That file is Truekeys.
@@ -503,7 +503,7 @@ Truekeys sets the keys of this edition. It lets a controller through only while 
 
 **Keyboard and mouse without Truekeys:** our guide had you turn VODKA's own keyboard bindings off, and Truekeys does the same by itself: it writes `Enabled = 0  # truekeys; before: ...` into VODKA's `bindings.ini`. Taken out this way, it does not put that back. With a controller alone you do not need it. For keyboard and mouse, turn VODKA's own keyboard bindings on again in the launcher's settings, or set that line back to what stands after `before:`.
 
-**The installer afterwards:** **Verify** names that one file as changed. **Install** puts Truekeys back. **Uninstall** works as before.
+**The installer afterwards:** **Verify** names that one file as changed. **Install** puts Truekeys back. **Uninstall all** works as before.
 
 HustleCity itself works with a controller only in part: [the controller map](KEYS.md#controller) shows what. Since 0.2.2 the wheel opens with RB held and D-pad down, and the D-pad, A and B work in the pack and your files. We are working on the rest. Nobody here has tried this with a controller in the game yet: it is read from our own code, and from Truekeys' source and its README.
 
@@ -518,7 +518,7 @@ Every key is set in a text file that you can open with Notepad. Keep a copy of a
 
 ## If something is wrong
 
-1. Installer, **Verify**.
+1. Installer, **Verify**, then **Install** if it names a file.
 2. Take the last mod out that you put in.
 3. `vise.log` in the VODKA folder and `mods\ViceHook.log` say what failed.
 

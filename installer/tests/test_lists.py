@@ -115,7 +115,7 @@ for snow, (notes, guide) in texts.items():
     check(notes.split('\n')[0].endswith(': SNOW' if snow else ': NO SNOW'), 'the release page says in its title which version it is: ' + kind)
     for what, t in (('release page', notes), ('guide', guide)):
         check(('**This is the version %s snow.**' % ('WITH' if snow else 'WITHOUT')) in t.split('\n## ')[0], 'the %s says at the top, in bold, which version it is: %s' % (what, kind))
-        check('press **Uninstall** with the one you have, then install the other' in t, 'the %s says how to change to the other version: %s' % (what, kind))
+        check('press **Uninstall all** with the one you have, then install the other' in t, 'the %s says how to change to the other version: %s' % (what, kind))
         check('HustleCity-Complete-Edition-%s.exe' % kind in t and 'HustleCity-Complete-Edition.exe' not in t, 'the %s names the files of its own version: %s' % (what, kind))
     for m in pack['mods']:
         named = m['name'] in notes and m['author'] in notes and m['version'] in notes and m['url'] in notes

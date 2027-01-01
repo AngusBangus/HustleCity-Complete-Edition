@@ -4,11 +4,11 @@
 
 <p align="center"><b>A mod collection for GTA VI on PC: HustleCity and the mods we play it with</b><br>Single player only. Free.</p>
 
-<p align="center"><b>Download 0.2.4: <a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases/tag/v0.2.4-no-snow">NO SNOW</a> (the usual one) &nbsp;·&nbsp; <a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases/tag/v0.2.4-snow">SNOW</a> (the same, with the winter weather mod)</b></p>
+<p align="center"><b>Download 0.2.5: <a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases/tag/v0.2.5-no-snow">NO SNOW</a> (the usual one) &nbsp;·&nbsp; <a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases/tag/v0.2.5-snow">SNOW</a> (the same, with the winter weather mod)</b></p>
 
 <p align="center"><a href="https://github.com/AngusBangus/HustleCity-Complete-Edition/releases"><b>Releases</b></a> &nbsp;·&nbsp; <a href="docs/SETUP.md">Set it up</a> &nbsp;·&nbsp; <a href="docs/KEYS.md">Keys</a> &nbsp;·&nbsp; <a href="docs/CREDITS.md">Credits</a> &nbsp;·&nbsp; <a href="docs/MODS.md">All mods</a> &nbsp;·&nbsp; <a href="docs/WHATS-NEXT.md">What comes next</a></p>
 
-HustleCity turns GTA VI into a drug empire you build from a phone and a few grams. This collection puts it together with 14 other mods (15 in the snow version), with keys and settings that fit together. It goes in with one installer, and comes out again the same way.
+HustleCity turns GTA VI into a drug empire you build from a phone and a few grams. This collection puts it together with 14 other mods (15 in the snow version), with keys and settings that fit together. It goes in with one installer: tick the mods you want, all of them or HustleCity alone, and press Install. It sees what is there already, updates it, and takes out what you untick.
 
 <!-- scanners: made by installer/make_setup.py -->
 **Sprint Indoors and Hotel Fast Travel is no longer in the download:** 20 of 52 virus scanners flag version 1.0.0 and 21 of 63 flag 1.1.0, Microsoft among them. We do not know whether they are right. It is linked instead.
@@ -23,7 +23,7 @@ HustleCity turns GTA VI into a drug empire you build from a phone and a few gram
 - **No snow**: the normal one. Its files have `no-snow` in their names.
 - **Snow**: the same, plus one mod, Valoria Weather, Noel: snow and seasons. Its files have `snow` in their names.
 
-Everything else is the same in both. To change from one to the other, press **Uninstall** with the one you have, then install the other.
+Everything else is the same in both. To change from one to the other, press **Uninstall all** with the one you have, then install the other.
 
 ## Before you download
 
@@ -36,7 +36,7 @@ Then get the files from the [release page](https://github.com/AngusBangus/Hustle
 
 **Keep your foreign shaders.** VODKA Continued's launcher has a button **Remove foreign shaders** in **PC Setup**. It also takes out shader files that a mod put there: that is how we lost Realistic Rain on Glass. If you use such a mod, do not press it. A whole shader pack from another VODKA fork is different: the launcher warns that it can turn the world black, and then the button is right.
 
-**Many scripts?** VISE loads no new scripts once there are more than `max_scripts` allows. It is under `[luau]` in `vise.ini`. [SETUP](docs/SETUP.md) says how to raise it.
+**Many scripts?** VISE loads none at all once there are more than `max_scripts` in `vise.ini` allows. The installer raises the number by itself. [SETUP](docs/SETUP.md) says more.
 
 ## What to expect
 
@@ -55,14 +55,14 @@ This collection is only possible because other people made their mods and share 
 | [ViceHook](https://github.com/0x000NULL/vicehook) | 0.37.0 | Ethan Aldrich (0x000NULL) | MIT |
 | [Truekeys](https://github.com/FiveNine/truekeys) | 0.6.3+hc1 | FiveNine | GPL-3.0 |
 | [Kerosene](https://github.com/ACDevkit/Kerosene) | 0.15.0-alpha | ACDevkit and contributors | MIT |
-| **HustleCity** | 0.2.4 | built on VICEHUSTLING by sylvester; CREDITS.txt names everybody | CC-BY-NC-4.0; the traffic stops in it GPL-3.0 |
+| **HustleCity** | 0.2.5 | built on VICEHUSTLING by sylvester; CREDITS.txt names everybody | CC-BY-NC-4.0; the traffic stops in it GPL-3.0 |
 | [Outfit-Bag, the bags and charms](https://github.com/1FalseMemory/Outfit-Bag) | 2.0.0 | 1FalseMemory | MIT |
 | [Fire Rate Fix](https://github.com/kGierek/fire-rate-fix) | 1.0.0 | kGierek (lagman) | GPL-3.0 |
 | [Slide](https://github.com/undefined20m/slide-mod-vi) | 0.36.0 | undefined20m | MIT |
-| [Extended Trunk Outfits](https://github.com/Vausito/extended-trunk-outfits) | 1.0.1 | Vausito | MIT |
+| [Extended Trunk Outfits](https://github.com/Vausito/extended-trunk-outfits) | 1.1.2 | Vausito | MIT |
 | [Back Seat Bags](https://github.com/ZBGC/Back-Seat-Bags) | 1.0.0 | ZBGC | MIT |
 | [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) | 0.42.4 | Modmee contributors | GPL-3.0 |
-| [Wear Hat, Mask and Glasses Together](https://github.com/Yuskay0/Wear-Hat-Mask-Glasses-Together-GTA-VI) | 1.0.0 | Yuskay0 | MIT |
+| [Wear Hat, Mask and Glasses Together](https://github.com/Yuskay0/Wear-Hat-Mask-Glasses-Together-GTA-VI) | 1.3.1 | Yuskay0 | MIT |
 | [Realistic Trunks](https://github.com/Tokochev23/realistic-trunks) | 1.0.0 | Tokochev23 | MIT |
 | [Bank Heist Mod](https://github.com/SIEMIPIER/Bank-Heist-Mod) | 1.1.0 | SIEMIPIER | Bank Heist Mod License: free to share, with a public credit |
 | [Valoria Weather, Noel](https://github.com/Biscuitfr/Valoria-Weather) (snow version only) | 0.4.4 | BSC (Valoria), from Dynamic Weather and Seasons by lagman (kGierek) | GPL-3.0 |
@@ -102,7 +102,7 @@ Truekeys sets the keys of this edition. It lets a controller through only while 
 
 **To keep Truekeys and use the controller:** keep the game in front, take your hands off keyboard and mouse, press a button or push a stick all the way, and wait half a second.
 
-**To play without Truekeys,** with the game and the launcher closed:
+**To play without Truekeys,** take its tick off in the installer and press **Install**: the game's own file gets its name back. By hand, with the game and the launcher closed:
 
 1. Open the game folder, the one with `game_scarlett_master.exe`.
 2. Delete `amd_fidelityfx_loader_xbox.dll`. That file is Truekeys.
@@ -115,7 +115,7 @@ Truekeys sets the keys of this edition. It lets a controller through only while 
 
 **Keyboard and mouse without Truekeys:** our guide had you turn VODKA's own keyboard bindings off, and Truekeys does the same by itself: it writes `Enabled = 0  # truekeys; before: ...` into VODKA's `bindings.ini`. Taken out this way, it does not put that back. With a controller alone you do not need it. For keyboard and mouse, turn VODKA's own keyboard bindings on again in the launcher's settings, or set that line back to what stands after `before:`.
 
-**The installer afterwards:** **Verify** names that one file as changed. **Install** puts Truekeys back. **Uninstall** works as before.
+**The installer afterwards:** **Verify** names that one file as changed. **Install** puts Truekeys back. **Uninstall all** works as before.
 
 HustleCity itself works with a controller only in part: [the controller map](docs/KEYS.md#controller) shows what. Since 0.2.2 the wheel opens with RB held and D-pad down, and the D-pad, A and B work in the pack and your files. We are working on the rest. Nobody here has tried this with a controller in the game yet: it is read from our own code, and from Truekeys' source and its README.
 

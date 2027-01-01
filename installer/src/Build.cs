@@ -183,6 +183,7 @@ namespace CompleteEdition
                     foreach (object y in Manifest.Many(pack, "mods")) if (Manifest.Str((Dictionary<string, object>)y, "id") == (string)x && Array.IndexOf(leaveOut, (string)x) < 0) other = Manifest.Str((Dictionary<string, object>)y, "name");
                     if (other == null) Problems.Add(name + " needs " + x + ", and that is not packed"); else info.Needs.Add(other);
                 }
+                foreach (object x in Manifest.Many(mod, "was")) info.Was.Add((string)x);
                 M.Mods.Add(info);
                 string home = id == "hustlecity" ? edition : Path.Combine(originals, id);
                 if (!Directory.Exists(home)) { Problems.Add(name + ": its own download is not there: " + home); continue; }

@@ -40,6 +40,7 @@ namespace CompleteEdition
     {
         public string Id, Name, What, Version;
         public List<string> Needs = new List<string>();  // names of other mods of this pack it does not run without
+        public List<string> Was = new List<string>();    // sums of its files in earlier packs of ours: these are older, any other is a version of the player's own
     }
 
     // A mod of the pack beside what is in the player's folders.
@@ -47,9 +48,11 @@ namespace CompleteEdition
     {
         public ModInfo Mod;
         public int Good, Other, Gone;                    // its files: the same, another version, not there. Settings files and licence texts do not count
+        public int Own;                                  // of the other versions: those that are not from a pack of ours
         public bool ByUs;                                // this installer put it in
         public bool There { get { return Good + Other > 0; } }
         public bool Same { get { return There && Other + Gone == 0; } }
+        public bool Theirs { get { return Own > 0 && !ByUs; } }     // the player got it somewhere else, maybe a newer one: it stays unless it is ticked by hand
     }
 
     // What comes out of a folder: an old or unticked file of ours. KeepAs: the game's own file goes back to its name.
@@ -68,7 +71,15 @@ namespace CompleteEdition
         public List<string> Problems = new List<string>();
         public long Bytes;
         public int Scripts, MaxScripts, NewMaxScripts;       // NewMaxScripts 0: vise.ini stays as it is
+        public List<string> New = new List<string>(), Update = new List<string>(), Away = new List<string>();     // the same by mod, for the question
         public bool Nothing { get { return Put.Count + Out.Count + Old.Count + NewMaxScripts == 0; } }
+
+        public List<string> PartProblems()
+        {
+            List<string> l = new List<string>();
+            foreach (PartInfo x in Missing) l.Add("Not beside the installer, or not complete: " + x.Name);
+            return l;
+        }
     }
 
     // A mod that has to come from its author.
@@ -159,6 +170,7 @@ namespace CompleteEdition
             i.What = Str(p, "what");
             i.Version = Str(p, "version");
             foreach (object o in Many(p, "needs")) i.Needs.Add((string)o);
+            foreach (object o in Many(p, "was")) i.Was.Add((string)o);
             return i;
         }
 
@@ -355,6 +367,7 @@ namespace CompleteEdition
                 Dictionary<string, object> d = new Dictionary<string, object>();
                 d["id"] = i.Id; d["name"] = i.Name; d["what"] = i.What; d["version"] = i.Version;
                 if (i.Needs.Count > 0) d["needs"] = i.Needs;
+                if (i.Was.Count > 0) d["was"] = i.Was;
                 mods.Add(d);
             }
             StringBuilder b = new StringBuilder();
@@ -756,22 +769,6 @@ namespace CompleteEdition
             return l;
         }
 
-        // Before files go in, also what the plan itself runs into.
-        public List<string> InstallProblems()
-        {
-            List<string> l = Problems();
-            if (l.Count == 0) l.AddRange(MissingOriginals());
-            if (l.Count == 0) { Plan p = MakePlan(); l.AddRange(p.Problems); l.AddRange(PartProblems(p)); }
-            return l;
-        }
-
-        static List<string> PartProblems(Plan p)
-        {
-            List<string> l = new List<string>();
-            foreach (PartInfo x in p.Missing) l.Add("Not beside the installer, or not complete: " + x.Name);
-            return l;
-        }
-
         bool Ticked(string mod) { return Pick == null || Pick.Contains(mod); }
         bool TickedId(string id)
         {
@@ -781,6 +778,9 @@ namespace CompleteEdition
 
         // Does this file say whether its mod is there? Settings stay behind when a mod goes, and licence texts do nothing.
         static bool Counts(FileItem f) { return f.Root != "extra" && !f.Keep && !f.Progress; }
+
+        // Is it there? Where the game has a file of the same name, only if that one is kept beside it: else what stands there is the game's.
+        bool IsIn(FileItem f) { return File.Exists(Target(f.Root, f.Path)) && (f.KeepAs.Length == 0 || File.Exists(Target(f.Root, f.KeepAs))); }
 
         // What this installer put in and did not take out again: root/path.
         HashSet<string> Ours()
@@ -814,11 +814,16 @@ namespace CompleteEdition
                 ModState s;
                 if (!Counts(f) || !by.TryGetValue(f.Mod, out s)) continue;
                 string t = Target(f.Root, f.Path);
-                bool there = File.Exists(t);
+                bool there = IsIn(f);
                 if (there && ours.Contains(f.Entry)) s.ByUs = true;
-                if (!there || f.KeepAs.Length > 0 && !File.Exists(Target(f.Root, f.KeepAs))) s.Gone++;      // the game's own file stands there, not ours
-                else if (new FileInfo(t).Length == f.Size && Files.Sha(t) == f.Sha) s.Good++;
-                else s.Other++;
+                if (!there) s.Gone++;
+                else
+                {
+                    string sum = Files.Sha(t);
+                    if (sum == f.Sha) { s.Good++; continue; }
+                    s.Other++;
+                    if (s.Mod.Id != "hustlecity" && !s.Mod.Was.Contains(sum)) s.Own++;
+                }
             }
             return all;
         }
@@ -826,20 +831,36 @@ namespace CompleteEdition
         // The ticks to begin with: what is there already, or everything in a folder with nothing of the pack in it.
         public static HashSet<string> Usual(Manifest m, List<ModState> states)
         {
-            List<string> there = new List<string>(), all = new List<string>();
-            foreach (ModState s in states) { all.Add(s.Mod.Name); if (s.There) there.Add(s.Mod.Name); }
-            return m.WithNeeds(there.Count > 0 ? there : all);
+            List<string> ours = new List<string>(), all = new List<string>();
+            bool any = false;
+            foreach (ModState s in states)
+            {
+                if (s.There && s.Mod.Id == "hustlecity" || s.There && !s.Theirs) ours.Add(s.Mod.Name);
+                if (s.Theirs) any = true; else all.Add(s.Mod.Name);
+            }
+            return With(m, states, ours.Count > 0 ? ours : any ? m.Mods.FindAll(delegate(ModInfo i) { return i.Id == "hustlecity"; }).ConvertAll(delegate(ModInfo i) { return i.Name; }) : all);
+        }
+
+        // These mods and what they do not run without, but for a mod that is there from somewhere else already.
+        public static HashSet<string> With(Manifest m, List<ModState> states, IEnumerable<string> names)
+        {
+            HashSet<string> asked = new HashSet<string>(names), all = m.WithNeeds(asked);
+            if (states != null) foreach (ModState s in states) if (s.Theirs && s.Gone == 0 && !asked.Contains(s.Mod.Name)) all.Remove(s.Mod.Name);
+            return all;
         }
 
         public Plan MakePlan()
         {
             Plan p = new Plan();
+            p.Problems.AddRange(MissingOriginals());
+            HashSet<string> there = new HashSet<string>();
             for (int i = 0; i < m.Files.Count; i++)
             {
                 FileItem f = m.Files[i];
                 if (i % 50 == 0) Progress(i * 30 / m.Files.Count, "Looking at what is there");
                 if (!Ticked(f.Mod) || f.Progress && !WithProgress) continue;
                 string t = Target(f.Root, f.Path);
+                if (Counts(f) && IsIn(f)) there.Add(f.Mod);
                 if (Directory.Exists(t)) throw new IOException("A folder stands where a file has to go: " + t);
                 if (File.Exists(t))
                 {
@@ -856,10 +877,16 @@ namespace CompleteEdition
                 FileInfo f2 = new FileInfo(Path.Combine(parts, x.Name));
                 if (!f2.Exists || f2.Length != x.Size) p.Missing.Add(x);
             }
+            foreach (FileItem f in p.Put)
+            {
+                List<string> l = there.Contains(f.Mod) ? p.Update : p.New;
+                if (!l.Contains(f.Mod)) l.Add(f.Mod);
+            }
             if (m.Local) return p;      // a backup is put back whole, with its own vise.ini
             if (TickedId("hustlecity"))
                 foreach (string old in Leftovers()) { OutItem o = new OutItem(); o.Root = "vodka"; o.Path = old; o.Mod = "HustleCity"; p.Old.Add(o); }
             TakeOut(p);
+            foreach (OutItem o in p.Out) if (!p.Away.Contains(o.Mod)) p.Away.Add(o.Mod);
             CheckNeeds(p);
             CountScripts(p);
             return p;
@@ -1153,10 +1180,9 @@ namespace CompleteEdition
         {
             Stop(Problems());
             FinishBroken();
-            Stop(MissingOriginals());
             Plan plan = MakePlan();
             Stop(plan.Problems);
-            Stop(PartProblems(plan));
+            Stop(plan.PartProblems());
             List<FileItem> todo = plan.Put;
             if (plan.Nothing) { Log("Everything is in place already."); return 0; }
             foreach (PartInfo p in m.Parts)
@@ -1241,19 +1267,14 @@ namespace CompleteEdition
             return text + " Your progress and your own settings stay.";
         }
 
-        // Our own small changes to mods that came from their authors. A file that is not the known version stays as it is.
-        public int AddChanges()
+        // Our own small changes to mods that came from their authors: what each of these files would become. A file that is not the known version stays as it is.
+        public Dictionary<ChangeItem, string> Changes()
         {
-            Stop(Problems());
-            FinishBroken();
-            string run = NewRun();
-            string stage = Path.Combine(run, "new");
-            List<FileItem> todo = new List<FileItem>();
-            Dictionary<string, string> texts = new Dictionary<string, string>();
+            Dictionary<ChangeItem, string> l = new Dictionary<ChangeItem, string>();
             foreach (ChangeItem c in m.Changes)
             {
                 string t = Target("vodka", c.Path);
-                if (!File.Exists(t)) { Log(c.Mod + ": not there yet"); continue; }
+                if (!File.Exists(t)) { Log(c.Mod + ": not there"); continue; }
                 string was = File.ReadAllText(t), now;
                 if (c.Patch != null)
                 {
@@ -1268,18 +1289,34 @@ namespace CompleteEdition
                     if (missing.Count > 0) { Log(c.Mod + ": its settings file does not know " + string.Join(", ", missing.ToArray()) + ". Left as it is"); continue; }
                     if (now == was) { Log(c.Mod + ": already in"); continue; }
                 }
+                l[c] = now;
+            }
+            return l;
+        }
+
+        public int AddChanges()
+        {
+            Stop(Problems());
+            FinishBroken();
+            Dictionary<ChangeItem, string> wanted = Changes();
+            if (wanted.Count == 0) return 0;
+            string run = NewRun();
+            string stage = Path.Combine(run, "new");
+            List<FileItem> todo = new List<FileItem>();
+            foreach (KeyValuePair<ChangeItem, string> k in wanted)
+            {
+                string t = Target("vodka", k.Key.Path);
                 FileItem f = new FileItem();
                 f.Root = "vodka";
-                f.Path = c.Path;
-                f.Mod = c.Mod;
+                f.Path = k.Key.Path;
+                f.Mod = k.Key.Mod;
                 string s = Path.Combine(stage, f.Entry.Replace('/', Path.DirectorySeparatorChar));
                 Directory.CreateDirectory(Path.GetDirectoryName(s));
-                File.WriteAllText(s, now, new UTF8Encoding(was.Length > 0 && c.Patch == null && HasMark(t)));
+                File.WriteAllText(s, k.Value, new UTF8Encoding(k.Key.Patch == null && HasMark(t)));
                 f.Sha = Files.Sha(s);
                 todo.Add(f);
-                Log(c.Mod + ": " + c.What);
+                Log(k.Key.Mod + ": " + k.Key.What);
             }
-            if (todo.Count == 0) { Directory.Delete(run, true); return 0; }
             try { CheckLengths(todo); }
             catch { Directory.Delete(run, true); throw; }
             PutAll(todo, run, stage, new List<OutItem>());
@@ -1583,7 +1620,7 @@ namespace CompleteEdition
             return true;
         }
 
-        // Ticked or not is asked of the folders when nobody says: what this installer put in, or the whole pack if it put in nothing.
+        // When nobody says which mods: those that are there or that this installer put in, or the whole pack if there are none.
         public CheckResult Check()
         {
             CheckResult r = new CheckResult();
@@ -1592,7 +1629,7 @@ namespace CompleteEdition
             {
                 HashSet<string> ours = Ours();
                 mods = new HashSet<string>();
-                foreach (FileItem f in m.Files) if (Counts(f) && ours.Contains(f.Entry)) mods.Add(f.Mod);
+                foreach (FileItem f in m.Files) if (Counts(f) && (ours.Contains(f.Entry) || IsIn(f))) mods.Add(f.Mod);
                 if (mods.Count == 0) mods = null;
             }
             for (int i = 0; i < m.Files.Count; i++)

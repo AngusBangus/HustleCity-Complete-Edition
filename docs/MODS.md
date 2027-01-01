@@ -76,10 +76,10 @@ Other words:
 | Mod | Version | Made by | What it does | Good to know | Source of this | May it be shared |
 |---|---|---|---|---|---|---|
 | **Leonida Outfitters (Wardrobe Studio)** | 2.3.1 | [SirReborn](https://github.com/SirReborn/leonida-outfitters) | 24,000 clothes, hair, tattoos | **Only remove it with its own Uninstall.bat** | Sure: its own README | **No**, not without permission |
-| **Extended Trunk Outfits** | 1.0.1 | [Vausito](https://github.com/Vausito/extended-trunk-outfits) | More outfits in the trunk |  | Sure: its project page and [LibertyCity](https://libertycity.net/files/gta-6/251175-extras-menu-additional-mod-settings.html) | Yes, MIT, keep the licence text |
+| **Extended Trunk Outfits** | 1.1.2 | [Vausito](https://github.com/Vausito/extended-trunk-outfits) | More outfits in the trunk |  | Sure: its project page and [LibertyCity](https://libertycity.net/files/gta-6/251175-extras-menu-additional-mod-settings.html) | Yes, MIT, keep the licence text |
 | **Back Seat Bags** | 1.0.0 | [ZBGC](https://github.com/ZBGC/Back-Seat-Bags) | A bag on the back seat |  | Likely: its project page, licence also in its file | Yes, MIT, keep the licence text |
 | **Modmee Character Editor** | 0.42.4 | [Modmee contributors](https://github.com/Modmee/modmee-character-editor) | Faces, bodies, hair, F5 |  | Sure: written in modmee.asi | Yes, GPL-3.0, with its source |
-| **Wear Hat, Mask and Glasses Together** | 1.0.0 (its log says 1.3.0) | [Yuskay0](https://github.com/Yuskay0/Wear-Hat-Mask-Glasses-Together-GTA-VI) | All of them at once |  | Sure: its project page, which also names its LibertyCity page | Yes, MIT, keep the licence text |
+| **Wear Hat, Mask and Glasses Together** | 1.3.1 | [Yuskay0](https://github.com/Yuskay0/Wear-Hat-Mask-Glasses-Together-GTA-VI) | All of them at once |  | Sure: its project page, which also names its LibertyCity page | Yes, MIT, keep the licence text |
 
 ## Cars
 

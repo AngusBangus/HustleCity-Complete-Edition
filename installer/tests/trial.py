@@ -20,9 +20,9 @@ def check(ok, what):
     print(('ok    ' if ok else 'FAIL  ') + what)
     if not ok: bad.append(what)
 n = [0]
-def run(what, show=6):
+def run(what, show=6, *more):
     n[0] += 1; log = '%s/%d-%s.log' % (top, n[0], what)
-    c = subprocess.run([exe, '/' + what, '/vodka', V, '/game', G, '/log', log], timeout=600).returncode
+    c = subprocess.run([exe, '/' + what, '/vodka', V, '/game', G, '/log', log, *more], timeout=600).returncode
     t = open(log, encoding='utf-8-sig', errors='replace').read() if os.path.exists(log) else '(no log)'
     print('--- /%s: exit %d, %d lines' % (what, c, t.count('\n'))); print('\n'.join('    ' + l[:230] for l in t.strip().split('\n')[:show]))
     return c, t
@@ -54,6 +54,19 @@ c, t = run('check'); check(c == 1 and 'drug-inv.asi' in t and 'hc_wheel.luau' in
 c, t = run('install'); c, t = run('check'); check(c == 0, 'install again puts it right')
 c, t = run('uninstall', 14); check(c == 0, 'uninstall: good'); after = pic()
 check(after == before, 'uninstall: both folders are what they were before: %s' % [k for k in set(after) ^ set(before)][:6] + str([k for k in before if after.get(k) not in (None, before[k])][:6]))
+# Pick what you want, in a VISE that is set to take fewer scripts than there are: above its number it loads none at all, the player's own included.
+put(V + '/vise.ini', '; VISE\r\n[luau]\r\nmax_scripts = 5\r\nother = 1\r\n'); few = pic()
+def scripts(): return len([k for k in pic() if k.startswith('VODKA/scripts/') and k.count('/') == 2 and k.endswith('.luau')])
+def most(): return int([l for l in open(V + '/vise.ini', encoding='utf-8').read().split('\n') if l.startswith('max_scripts')][0].split('=')[1])
+mine = {k for k, f in want.items() if f['mod'] == 'HustleCity'}
+c, t = run('install', 14, '/pick', 'hustlecity'); now = pic()
+check(c == 0 and all(k in now for k in mine) and not [k for k in want if k not in mine and k in now and k not in few], 'only HustleCity is picked: its %d files go in, no other mod' % len(mine))
+check(scripts() > 5 and most() >= scripts() and 'other = 1' in open(V + '/vise.ini', encoding='utf-8').read(), 'vise.ini took 5 scripts, there are %d now: it takes %d' % (scripts(), most()))
+c, t = run('check'); check(c == 0, 'check looks at what was picked')
+c, t = run('install', 14, '/pick', 'hustlecity,streetnames'); now = pic(); check(c == 0 and 'VODKA/mods/StreetNames.asi' in now and 'VODKA/mods/ViceHook.dll' in now and 'VODKA/plugins/Kerosene.asi' not in now, 'one more is picked: it brings along what it needs, and nothing else')
+c, t = run('install', 14, '/pick', 'hustlecity'); now = pic(); check(c == 0 and 'VODKA/mods/StreetNames.asi' not in now and 'VODKA/mods/ViceHook.dll' not in now and all(k in now for k in mine), 'no longer picked: they come out, HustleCity stays')
+c, t = run('uninstall', 14); after = pic(); check(c == 0 and after == few, 'uninstall: as before, vise.ini too: %s' % [k for k in set(after) ^ set(few)][:6])
+os.remove(V + '/vise.ini'); put(V + '/vise.ini', '; VISE\r\n[scripts]\r\nmax_scripts = 64\r\n')
 # An older HustleCity put in by hand (a release since 0.2.3 carries the list of its old files): cleaned up, nothing else touched, and back with uninstall.
 if m.get('gone'):
     old = [g for g in m['gone'] if g in ('scripts/drug_trap.luau', 'scripts/drug_phone.luau', 'scripts/lib/hc_m_knife.luau', 'scripts/hc_ui/trap_bg.png')]
