@@ -47,15 +47,38 @@ function New-Icon([string]$Png, [string]$Ico, [int[]]$Cut = $null) {
     $Ico
 }
 
-function Initialize-Tools([string]$Temp) {
+# The self test of exactly this code on GitHub's Windows machine (.github/workflows/windows.yml), for a PC where the scanner takes the
+# made-up files of the test away. The scanner is left alone. Nothing changed since the commit, and that run's engine step good: else it stops.
+function Confirm-SelfTestOnGitHub([string]$Repo, [string]$Commit) {
+    $root = Join-Path $PSScriptRoot '..'
+    if (-not $Commit) {
+        if (& git -C $root status --porcelain -- installer .github) { throw 'There are changes that are not committed, so GitHub has not tested this code. Nothing was built.' }
+        $Commit = (& git -C $root rev-parse HEAD)
+    }
+    if ($Commit -notmatch '^[0-9a-f]{40}$') { throw 'The commit is not known. Nothing was built.' }
+    $runs = & gh run list -R $Repo --workflow windows.yml --commit $Commit --json databaseId,headSha,conclusion | Out-String
+    if ($LASTEXITCODE -ne 0 -or -not $runs.Trim()) { throw 'GitHub did not answer. Nothing was built.' }
+    foreach ($r in ($runs | ConvertFrom-Json)) {
+        if ($r.headSha -ne $Commit -or $r.conclusion -ne 'success') { continue }
+        $jobs = (& gh run view $r.databaseId -R $Repo --json jobs | Out-String | ConvertFrom-Json).jobs
+        $step = @($jobs | Where-Object { $_.name -eq 'code' } | ForEach-Object { $_.steps } | Where-Object { $_.name -eq 'The engine, in made-up folders' -and $_.conclusion -eq 'success' })
+        if ($step.Count -eq 1) { Write-Host "Self test: good on GitHub, run $($r.databaseId), commit $($Commit.Substring(0, 7))"; return }
+    }
+    throw "GitHub has no good self test for commit $Commit. Nothing was built."
+}
+
+function Initialize-Tools([string]$Temp, [string]$TestedOn = '') {
     if (-not (Test-Path -LiteralPath $script:Csc)) { throw "csc.exe is not where Windows keeps it: $($script:Csc)" }
     foreach ($f in 'banner.png', 'app.png') { if (-not (Test-Path -LiteralPath "$($script:Art)\$f")) { throw "The picture for the window is missing: $($script:Art)\$f" } }
     $script:Icon = New-Icon "$($script:Art)\app.png" (Join-Path $Temp 'app.ico') @(20, 60, 400)     # the top of the first phone
-    Write-Host 'Self test'
-    $t = Join-Path $Temp 'selftest.exe'
-    Invoke-Csc @('/target:exe', "/out:$t", "$($script:Src)\Core.cs", "$($script:Src)\Build.cs", "$($script:Src)\SelfTest.cs")
-    & $t | Out-Host
-    if ($LASTEXITCODE -ne 0) { throw 'The self test failed. Nothing was built.' }
+    if ($TestedOn) { Confirm-SelfTestOnGitHub $TestedOn }
+    else {
+        Write-Host 'Self test'
+        $t = Join-Path $Temp 'selftest.exe'
+        Invoke-Csc @('/target:exe', "/out:$t", "$($script:Src)\Core.cs", "$($script:Src)\Build.cs", "$($script:Src)\SelfTest.cs")
+        & $t | Out-Host
+        if ($LASTEXITCODE -ne 0) { throw 'The self test failed. Nothing was built.' }
+    }
     $dll = Join-Path $Temp 'hcbuild.dll'
     Invoke-Csc @('/target:library', "/out:$dll", "$($script:Src)\Core.cs", "$($script:Src)\Build.cs")
     # read as bytes, so that the file is not held open and can be deleted afterwards

@@ -25,6 +25,7 @@ param(
     [string[]]$FalseAlarm = @(),    # files where the search was wrong; read the line yourself first
     [string]$Patterns = (Join-Path $PSScriptRoot '..\tools\pii_patterns.txt'),
     [string]$Python = 'python',
+    [string]$TestedOn = '',         # owner/repository: take the self test GitHub ran for this very commit (common.ps1)
     [switch]$List
 )
 . (Join-Path $PSScriptRoot 'common.ps1')
@@ -49,7 +50,7 @@ if ($names.Count -lt 4) { throw "$Patterns looks too short: first names, last na
 $temp = Join-Path ([IO.Path]::GetTempPath()) ('hc-build-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $temp, "$temp\patches" | Out-Null
 try {
-    Initialize-Tools $temp
+    Initialize-Tools $temp $TestedOn
     $utf8 = New-Object Text.UTF8Encoding($false)
     $nameFile = "$temp\names.txt"; [IO.File]::WriteAllLines($nameFile, $names, $utf8)
     $private = "$temp\private.txt"; [IO.File]::WriteAllLines($private, [string[]](@(Get-Content -LiteralPath $Patterns -Encoding UTF8) + @(Get-Content -LiteralPath "$PSScriptRoot\pii_allow.txt" -Encoding UTF8)), $utf8)
