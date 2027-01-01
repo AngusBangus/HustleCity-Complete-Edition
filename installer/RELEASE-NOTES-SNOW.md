@@ -2,13 +2,31 @@
 
 **This is the version WITH snow.** It has one mod more than the version without: [Valoria Weather, Noel](https://github.com/Biscuitfr/Valoria-Weather) by BSC (Valoria), from Dynamic Weather and Seasons by lagman (kGierek) (snow and seasons). `Insert` opens its menu, where the amount of snow is set. The same edition without snow has `no-snow` in its file names. Everything else is the same. To change from one version to the other, press **Uninstall all** with the one you have, then install the other.
 
-## New in 0.2.4
+## New in 0.2.5
 
-- **Texts from HustleCity's people show in the phone's Messages again.** The game's own conversations fill all 63 rows that the list can take, so every row of ours was refused and none of our texts showed there. Now, when the list is full, the game's lowest conversation that you have already read gives its row to one of ours, for up to 8 of ours. A conversation with an unread text never gives up its row, the list never has more than 63 rows, and the game's rows are back when ours are gone. We saw it work in our game. What we could not read is what the game's save keeps about texts; when we put the old plugin back, all 63 of the game's rows were there again.
-- **A meal at full health no longer leaves you under full.** A meal raises the game's full health, and HustleCity took that for healing and cut it. Whoever is whole before the meal now stays whole.
-- **HustleCity's doctors and nurses cannot be killed.** Held or knocked down, they get back up, and you can ask them again a few seconds later.
-- **If you have 0.2.3:** its installer asks GitHub when it starts and offers this version. Nothing is downloaded before your yes.
-- The installer is that of 0.2.3, and the controller support is that of 0.2.2. Nobody has tried it with a controller in the game yet.
+**An installer that lets you pick**
+
+- **Tick what you want, press Install.** All of it, HustleCity alone, or anything between. The list says what is in your folder, what is older, and what Install does with each mod.
+- **Updating and moving over from the standalone HustleCity is the same one click.** Do not uninstall anything first. Old files are moved to the backup folder, your progress and settings stay.
+- **Apps on the phone that stopped opening after an update:** VISE loads no script at all when there are more than its `vise.ini` allows, and the older installers did not look. This one counts them and raises the number, and keeps the old file.
+- **Take a tick off and press Install, and that mod comes out.** Truekeys too, which is what a controller needs: the game gets its own file back.
+- **A newer version that you got from a mod's author stays as it is.**
+- **The exe alone is enough.** It offers to download the part files it needs. HustleCity alone is about 32 MB; the bags are a part of their own.
+
+**In HustleCity, since 0.2.4**
+
+- **Gangs have houses.** Take a gang's last block and its house opens, with a marker on your map. Keep it and give it a job, or rob it and walk. The motor pool, one of the three jobs, does nothing yet.
+- **You pick who runs a beaten gang:** one of theirs, which can end the feud, or your own man.
+- **Burner,** an app of its own for your people's texts, and **Fork It Over,** a food app with a courier.
+- **Lose a fist fight and you are only knocked out:** you wake up nearby with some of your cash gone. Fist fights last longer, bullets are deadlier.
+- **Percocets** hold a bleeding wound for about four minutes.
+- **A switch for every part:** TRAP, Settings. The first row turns the whole mod off and on again; your money, stock, turf and people are kept.
+- Nobody calls the police on a deal that nobody saw.
+- Fixed: no pay for sales after a death with an empty wallet, money that came while you were down, cash lost on a load, a click while you aim at somebody close, the grab after dropping a bottle, a police car that gave up too early.
+
+**Other mods:** Extended Trunk Outfits 1.1.2 (the version before could empty the trunk after a restart) and Wear Hat, Mask and Glasses Together 1.3.1.
+
+The controller support of HustleCity is that of 0.2.2. Nobody has tried it with a controller in the game yet.
 
 **Sprint Indoors and Hotel Fast Travel is no longer in the download:** 20 of 52 virus scanners flag version 1.0.0 and 21 of 63 flag 1.1.0, Microsoft among them. We do not know whether they are right. It is linked instead.
 

@@ -21,15 +21,27 @@ scripts = '**Many scripts?** VISE only takes as many `.luau` scripts as `max_scr
 
 # Said on the front page, on both release pages and in the guide, in the same words.
 # The scanners: the owner read VirusTotal for every program file of the mods on December 30, 2026.
-# What is new: the commits between HustleCity 0.2.3 and 0.2.4: the Messages plugin hc_inbox 1.8 (source/hc_inbox/hc_inbox.c), lib/hc_m_hurt.luau and lib/hc_m_doctors.luau.
-# The Messages list: the owner's game log of December 30, 2026 (63 rows of the game's own, every row of ours refused), then 1.8 in his game and in a test copy the same day.
+# What is new: HustleCity's own RELEASE-NOTES-0.2.5.md. The script limit: tried with the 0.2.4 installer in a made-up folder on December 31, 2026 (38 scripts where vise.ini takes 32, and not a word), and VISE 1.2.0's source.
 # Real Car Logos: seen by the owner in his game on December 30, 2026, with and without it.
-new = ['## New in 0.2.4', '',
-    '- **Texts from HustleCity\'s people show in the phone\'s Messages again.** The game\'s own conversations fill all 63 rows that the list can take, so every row of ours was refused and none of our texts showed there. Now, when the list is full, the game\'s lowest conversation that you have already read gives its row to one of ours, for up to 8 of ours. A conversation with an unread text never gives up its row, the list never has more than 63 rows, and the game\'s rows are back when ours are gone. We saw it work in our game. What we could not read is what the game\'s save keeps about texts; when we put the old plugin back, all 63 of the game\'s rows were there again.',
-    '- **A meal at full health no longer leaves you under full.** A meal raises the game\'s full health, and HustleCity took that for healing and cut it. Whoever is whole before the meal now stays whole.',
-    '- **HustleCity\'s doctors and nurses cannot be killed.** Held or knocked down, they get back up, and you can ask them again a few seconds later.',
-    '- **If you have 0.2.3:** its installer asks GitHub when it starts and offers this version. Nothing is downloaded before your yes.',
-    '- The installer is that of 0.2.3, and the controller support is that of 0.2.2. Nobody has tried it with a controller in the game yet.', '']
+new = ['## New in 0.2.5', '',
+    '**An installer that lets you pick**', '',
+    '- **Tick what you want, press Install.** All of it, HustleCity alone, or anything between. The list says what is in your folder, what is older, and what Install does with each mod.',
+    '- **Updating and moving over from the standalone HustleCity is the same one click.** Do not uninstall anything first. Old files are moved to the backup folder, your progress and settings stay.',
+    '- **Apps on the phone that stopped opening after an update:** VISE loads no script at all when there are more than its `vise.ini` allows, and the older installers did not look. This one counts them and raises the number, and keeps the old file.',
+    '- **Take a tick off and press Install, and that mod comes out.** Truekeys too, which is what a controller needs: the game gets its own file back.',
+    '- **A newer version that you got from a mod\'s author stays as it is.**',
+    '- **The exe alone is enough.** It offers to download the part files it needs. HustleCity alone is about 32 MB; the bags are a part of their own.', '',
+    '**In HustleCity, since 0.2.4**', '',
+    '- **Gangs have houses.** Take a gang\'s last block and its house opens, with a marker on your map. Keep it and give it a job, or rob it and walk. The motor pool, one of the three jobs, does nothing yet.',
+    '- **You pick who runs a beaten gang:** one of theirs, which can end the feud, or your own man.',
+    '- **Burner,** an app of its own for your people\'s texts, and **Fork It Over,** a food app with a courier.',
+    '- **Lose a fist fight and you are only knocked out:** you wake up nearby with some of your cash gone. Fist fights last longer, bullets are deadlier.',
+    '- **Percocets** hold a bleeding wound for about four minutes.',
+    '- **A switch for every part:** TRAP, Settings. The first row turns the whole mod off and on again; your money, stock, turf and people are kept.',
+    '- Nobody calls the police on a deal that nobody saw.',
+    '- Fixed: no pay for sales after a death with an empty wallet, money that came while you were down, cash lost on a load, a click while you aim at somebody close, the grab after dropping a bottle, a police car that gave up too early.', '',
+    '**Other mods:** Extended Trunk Outfits 1.1.2 (the version before could empty the trunk after a restart) and Wear Hat, Mask and Glasses Together 1.3.1.', '',
+    'The controller support of HustleCity is that of 0.2.2. Nobody has tried it with a controller in the game yet.', '']
 logos = '**Real Car Logos is no longer in the list:** with it installed, two newer car packs of Valoria (the RS 7 and the 1965 Mustang) showed wheels and no body in our game, and without it both were whole. The installer never put it in and does not take it out. If you have it and want those cars, take it out the way its own page says.'
 updates = '**What it asks the internet.** When the installer starts, it asks GitHub once for the public list of this project\'s releases, to see whether a newer version of the same kind (no snow or snow) is out. Nothing about you, your PC or your game is sent. If a newer one is out, it asks you. Only after your yes does it download the new installer from GitHub into a new folder beside itself, compare it with the `SHA256SUMS.txt` of that release, and start it. If a part file it needs is not beside it, it tells you how large the download is, and after your yes gets it from the same release and compares it with the list built into the program. Without a connection it says nothing and works the same with the files that are there. It contacts nothing else.'
 older = '**If HustleCity is there already,** put in by hand or by an older Complete Edition: start the installer and press **Install**. It sees what is there, ticks it, and brings it up to date. A mod that you got from somewhere else in another version, maybe a newer one, has no tick and stays as it is. Files of older HustleCity versions that this one no longer has are moved into `_backups\\Complete-Edition`, because left beside the new ones they can stop the phone apps from opening. Nothing is deleted, **Uninstall** puts them back, and your progress and your settings stay. Files of other mods are not touched. One old file of ours, `scripts\\quick_draw.luau`, has a name that could be another mod\'s, so the installer leaves it: delete it yourself if it is from HustleCity.'
