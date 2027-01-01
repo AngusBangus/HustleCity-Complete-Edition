@@ -25,6 +25,7 @@ One pattern a line, `kind: text`; a line without a kind is a name. Kinds: name, 
 link, path. `allow: REGEX` lines name false alarms that are left out (matched against `path:line: kind: what`).
 A hit is never printed in full: `A****` for a word, `a***@e***` for an e-mail, `<user>` for a user folder.
 """
+import hashlib
 import io
 import os
 import re
@@ -182,10 +183,13 @@ class Report:
         self.p = patterns
         self.lines = []
         self.seen = set()
+        self.found = 0          # every find, the allowed ones too
+        self.clean = set()      # contents in which nothing at all was found
         self.files = 0
         self.notes = []
 
     def hit(self, where, line, kind, what):
+        self.found += 1
         where = mask_user_paths(where)                  # the scanned folder may lie under C:\Users\<user> itself
         for w in self.p.user_folders:
             where = re.sub(r"(?i)(?<![a-z0-9])" + re.escape(w) + r"(?![a-z0-9])", "<user>", where)
@@ -395,8 +399,20 @@ def scan_name(rep, where, inner, open_all):
 
 
 def scan_data(rep, where, inner, data):
+    """The same file lies in several of the zips that are handed out. Where nothing was found, the same bytes under the same
+    ending are not searched again. With a find they are: what is allowed in one place is not in another."""
     rep.files += 1
     ext = os.path.splitext(inner.lower())[1]
+    key = (ext, hashlib.sha256(data).digest())
+    if key in rep.clean:
+        return
+    before = rep.found
+    search_data(rep, where, ext, data)
+    if rep.found == before:
+        rep.clean.add(key)
+
+
+def search_data(rep, where, ext, data):
     text = None if ext in (".png", ".jpg", ".jpeg", ".gif", ".wav", ".ogg", ".mp3", ".dll", ".asi", ".exe", ".zip", ".rpf", ".zcd") else kind_of_text(data)
     if text is not None:
         scan_text(rep, where, text, ext)

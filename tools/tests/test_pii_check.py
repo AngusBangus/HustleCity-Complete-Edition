@@ -224,6 +224,25 @@ class Made(unittest.TestCase):
         self.assertIn(b"b.ini:1: absolute path", r.stdout)
         self.assertIn(b"NOT CLEAN", r.stdout)
 
+    def test_the_same_bytes_are_searched_once_when_clean_and_everywhere_when_not(self):
+        d = os.path.join(self.root, "twice")
+        os.makedirs(d, exist_ok=True)
+        good, bad = b"MZ" + b"nothing here " * 50, ("owner " + NAME + "\n").encode()
+        for n in ("one.zip", "two.zip"):
+            with zipfile.ZipFile(os.path.join(d, n), "w") as z:
+                z.writestr("a.dll", good)
+                z.writestr("allowed.txt" if n == "one.zip" else "other.txt", bad)       # allowed there, not here
+        rep, real, asked = pii_check.Report(pii_check.Patterns(self.pat)), pii_check.scan_bytes, []
+        pii_check.scan_bytes = lambda r, where, data, offset=0: (asked.append(where), real(r, where, data, offset))
+        try:
+            pii_check.scan_folder(rep, d, False)
+        finally:
+            pii_check.scan_bytes = real
+        self.assertEqual(len([w for w in asked if w.endswith("a.dll")]), 1, asked)
+        self.assertEqual(rep.files, 4)
+        self.assertTrue(any("two.zip!/other.txt" in x for x in rep.lines), rep.lines)
+        self.assertFalse(any("one.zip" in x for x in rep.lines), rep.lines)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)
