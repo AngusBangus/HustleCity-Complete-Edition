@@ -15,7 +15,7 @@ HustleCity turns GTA VI into a drug empire you build from a phone and a few gram
 
 **Real Car Logos is no longer in the list:** with it installed, two newer car packs of Valoria (the RS 7 and the 1965 Mustang) showed wheels and no body in our game, and without it both were whole. The installer never put it in and does not take it out. If you have it and want those cars, take it out the way its own page says.
 
-**What virus scanners say.** On December 30, 2026 we looked up every program file of the mods in the download of 0.2.1.1 on VirusTotal. Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false. Two files of HustleCity's own are new since then and have not been looked up: `drug-inv.asi` (since 0.2.2) and the Messages plugin `hc_inbox.asi` (changed in 0.2.4). The others are the same files, byte for byte, in 0.2.4 too. The installer's own `.exe` is new with every build and was not looked up. Leave your protection on; if it names a file, stop and tell us.
+**What virus scanners say.** On December 30, 2026 we looked up every program file of the mods in the download of 0.2.1.1 on VirusTotal. Apart from Sprint Indoors, each was flagged by 0 to 3 scanners. We do not know whether those alarms are false. Four files are new since then and have not been looked up: HustleCity's own `drug-inv.asi` and `hc_inbox.asi`, `trunk_outfits.asi` of Extended Trunk Outfits 1.1.2 and `hat_mask_combo.asi` of Wear Hat, Mask and Glasses Together 1.3.1. The others are the same files, byte for byte, in 0.2.5 too. The installer's own `.exe` is new with every build and was not looked up. Leave your protection on; if it names a file, stop and tell us.
 <!-- /scanners -->
 
 ## Two versions
